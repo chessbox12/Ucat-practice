@@ -1,0 +1,15 @@
+{
+  "name": "ucat-practice",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Free UCAT practice tool with original questions.",
+  "type": "module",
+  "engines": { "node": "22.x" },
+  "scripts": {
+    "start": "node server.js",
+    "check": "node scripts/check-qr.mjs"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}
