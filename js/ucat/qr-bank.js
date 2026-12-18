@@ -467,6 +467,8 @@
     timedQuestions: 36,          // real subtest: 36 questions
     timedSeconds: 26 * 60,       // real subtest: 26 minutes (UCAT 2025+ timings)
     questionsPerSet: 4,
+    calculator: true,
+    setupBlurb: "Each set is a table or short passage of data followed by 4 questions, each with 5 options.",
     templates: T.map((t) => ({ id: t.id, topic: t.topic })),
     generateSet, generateSets,
     _setRandom(fn) { rand = fn || Math.random; }, // for tests

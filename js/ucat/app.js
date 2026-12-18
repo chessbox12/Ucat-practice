@@ -18,12 +18,13 @@
   // Real UCAT subtests (UCAT 2025+ timings, standard time). `bank` is the
   // question source once a section is built; null = coming soon.
   const SECTIONS = [
-    { id: "vr", name: "Verbal Reasoning", blurb: "Read short passages and judge what follows from them.", questions: 44, minutes: 22, bank: null },
+    { id: "vr", name: "Verbal Reasoning", blurb: "Read short passages and judge what follows from them.", questions: 44, minutes: 22, bank: () => root.UCAT_VR },
     { id: "dm", name: "Decision Making", blurb: "Logic puzzles, syllogisms, data and probability.", questions: 35, minutes: 37, bank: null },
     { id: "qr", name: "Quantitative Reasoning", blurb: "Tables, rates, percentages and money: maths under time pressure.", questions: 36, minutes: 26, bank: () => root.UCAT_QR },
     { id: "sj", name: "Situational Judgement", blurb: "Rate responses to realistic clinical and study scenarios.", questions: 69, minutes: 26, bank: null },
   ];
   const sectionById = (id) => SECTIONS.find((s) => s.id === id);
+  const hasCalc = (id) => { const b = sectionById(id).bank(); return !!b && b.calculator !== false; };
 
   let opts = {}, el = null, calc = null, test = null, tick = null, view = "home", lastSetup = null;
 
@@ -57,6 +58,7 @@
     lastSetup = { sectionId, mode, numQuestions };
     if (calc) calc.reset();
     persist();
+    if (calc && !hasCalc(sectionId)) calc.close();
     go("test");
   }
   function item(i) { const [si, qi] = test.items[i]; return { set: test.sets[si], q: test.sets[si].questions[qi], si, qi }; }
@@ -96,8 +98,10 @@
   function homeView() {
     const hist = load(STORE_HISTORY, []);
     const active = load(STORE_ACTIVE, null);
-    const qrHist = hist.filter((h) => h.section === "qr");
-    const best = qrHist.length ? Math.max.apply(null, qrHist.map((h) => Math.round((h.correct / h.total) * 100))) : null;
+    const bestFor = (id) => {
+      const hs = hist.filter((h) => h.section === id);
+      return hs.length ? Math.max.apply(null, hs.map((h) => Math.round((h.correct / h.total) * 100))) : null;
+    };
     return `
       <section class="ucat-home">
         ${opts.homeHref ? `<a class="ucat-link" href="${esc(opts.homeHref)}">← ${esc(opts.homeLabel || "Home")}</a>` : ""}
@@ -118,7 +122,7 @@
               <p>${esc(s.blurb)}</p>
               <p class="ucat-meta">Real test: ${s.questions} questions in ${s.minutes} minutes</p>
               ${s.bank ? `<button class="ucat-btn ucat-btn-primary" data-action="setup" data-section="${s.id}">Practise ${esc(s.name)}</button>` : ""}
-              ${s.id === "qr" && best != null ? `<p class="ucat-meta">Best score so far: ${best}%</p>` : ""}
+              ${s.bank && bestFor(s.id) != null ? `<p class="ucat-meta">Best score so far: ${bestFor(s.id)}%</p>` : ""}
             </article>`).join("")}
         </div>
         ${hist.length ? `
@@ -139,11 +143,11 @@
       <section class="ucat-setup">
         <button class="ucat-link" data-action="home">← All sections</button>
         <h1>${esc(s.name)}</h1>
-        <p>Each set is a table or short passage followed by 4 questions. Use the on-screen calculator (button or <kbd>Alt</kbd>+<kbd>C</kbd>).</p>
+        <p>${esc(s.bank().setupBlurb || "")}${hasCalc(s.id) ? ' Use the on-screen calculator (button or <kbd>Alt</kbd>+<kbd>C</kbd>).' : " There is no calculator in this section."}</p>
         <div class="ucat-modes">
           <article class="ucat-mode">
             <h2>Practice</h2>
-            <p>Untimed. Check each answer as you go and read the worked solution.</p>
+            <p>Untimed. Check each answer as you go and read the explanation.</p>
             <div class="ucat-row">
               ${[4, 8, 16].map((n) => `<button class="ucat-btn" data-action="start" data-mode="practice" data-n="${n}">${n} questions</button>`).join("")}
             </div>
@@ -179,7 +183,7 @@
           <span class="ucat-topbar-count">Question ${i + 1} of ${n}</span>
           ${test.deadline ? `<span class="ucat-timer" id="ucatTimer" role="timer" aria-live="off">${mmss(remaining())}</span>` : ""}
           <span class="ucat-topbar-tools">
-            <button class="ucat-btn ucat-btn-small" data-action="calc" title="Calculator (Alt+C)">Calculator</button>
+            ${hasCalc(test.section) ? `<button class="ucat-btn ucat-btn-small" data-action="calc" title="Calculator (Alt+C)">Calculator</button>` : ""}
             ${practice ? "" : `<button class="ucat-btn ucat-btn-small ${test.flagged[i] ? "is-flagged" : ""}" data-action="flag" title="Flag for review (Alt+F)" aria-pressed="${test.flagged[i]}">${test.flagged[i] ? "Flagged" : "Flag"}</button>`}
           </span>
         </div>
@@ -367,7 +371,7 @@
       if (is("n")) { e.preventDefault(); if (test.mode === "practice" && !test.checked[test.cur]) return; moveTo(test.cur + 1); }
       else if (is("p")) { e.preventDefault(); moveTo(test.cur - 1); }
       else if (is("f") && test.mode === "timed") { e.preventDefault(); test.flagged[test.cur] = !test.flagged[test.cur]; persist(); render(); }
-      else if (is("c")) { e.preventDefault(); calc.toggle(); }
+      else if (is("c") && hasCalc(test.section)) { e.preventDefault(); calc.toggle(); }
       return;
     }
     if (e.key === "Escape") overlay(null);
