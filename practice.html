@@ -1,23 +1,33 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-AU">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Practice · UCAT Mentor</title>
-  <meta name="description" content="Free UCAT practice: original Verbal Reasoning, Decision Making and Quantitative Reasoning questions, timed like the real test, with worked explanations." />
+  <title>UCAT Studio · Free UCAT practice</title>
+  <meta name="description" content="Free UCAT ANZ practice: original sample questions, a practice builder, timed mocks with official timings, review notebook, progress tracking, lessons and a study planner." />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/css/ucat.css?v=2" />
-  <style>html, body { margin: 0; height: 100%; } body { background: #f6f7fb; } @media (prefers-color-scheme: dark) { body { background: #0f141c; } }</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/studio.css?v=2" />
+  <style>html, body { margin: 0; min-height: 100%; } body { background: #FAFAF7; } @media (prefers-color-scheme: dark) { body { background: #161E2F; } }</style>
 </head>
 <body>
-  <noscript>UCAT Mentor needs JavaScript to run the practice questions.</noscript>
-  <!-- The whole app renders inside this element (see js/ucat/app.js). -->
+  <noscript>UCAT Studio needs JavaScript to run.</noscript>
+  <!-- The whole app renders inside this element (see js/ucat/studio/app.js). -->
   <div id="ucatApp"></div>
-  <script src="/js/ucat/qr-bank.js?v=2"></script>
-  <script src="/js/ucat/vr-bank.js?v=1"></script>
-  <script src="/js/ucat/dm-bank.js?v=1"></script>
+  <script src="/js/ucat/qr-bank.js?v=3"></script>
+  <script src="/js/ucat/vr-bank.js?v=2"></script>
+  <script src="/js/ucat/dm-bank.js?v=2"></script>
   <script src="/js/ucat/calculator.js?v=1"></script>
-  <script src="/js/ucat/app.js?v=4"></script>
-  <script>UCATApp.mount(document.getElementById("ucatApp"), { homeHref: "/", homeLabel: "UCAT Mentor home" });</script>
+  <script src="/js/ucat/studio/core.js?v=2"></script>
+  <script src="/js/ucat/studio/ui.js?v=2"></script>
+  <script src="/js/ucat/studio/app.js?v=2"></script>
+  <script src="/js/ucat/studio/practice.js?v=2"></script>
+  <script src="/js/ucat/studio/player.js?v=2"></script>
+  <script src="/js/ucat/studio/hub.js?v=2"></script>
+  <script src="/js/ucat/studio/learn.js?v=2"></script>
+  <script src="/js/ucat/studio/admin.js?v=1"></script>
+  <script>UCATApp.mount(document.getElementById("ucatApp"), { homeHref: "/" });</script>
 </body>
 </html>

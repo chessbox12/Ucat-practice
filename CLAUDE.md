@@ -11,6 +11,8 @@ A free UCAT practice site, kept as a **separate project** from the MMI Mentor si
 ```bash
 npm install && npm start     # local server on :3000 (server.js)
 npm run check                # fuzz-tests all question generators (must pass before pushing)
+PORT=3111 node server.js &   # then browser tests (Playwright, preinstalled in Claude envs):
+node tests/e2e/routes.cjs [dark]; node tests/e2e/practice.cjs; node tests/e2e/mock.cjs   # + review, keys, perm, visual
 ```
 
 ## Layout
@@ -19,26 +21,31 @@ npm run check                # fuzz-tests all question generators (must pass bef
 |------|------|
 | `index.html`, `css/site.css` | Standalone landing page (not needed after a merge) |
 | `practice.html` | Host page: one `<div id="ucatApp">` + scripts, calls `UCATApp.mount(el, { homeHref })` |
-| `js/ucat/app.js` | The whole practice app (home, setup, test, review screen, results, history). Mountable, renders only inside its root |
-| `js/ucat/qr-bank.js` | Quantitative Reasoning question generators (`window.UCAT_QR`) |
-| `js/ucat/vr-bank.js` | Verbal Reasoning passages + questions, hand-written (`window.UCAT_VR`) |
-| `js/ucat/dm-bank.js` | Decision Making generators + hand-written strong-argument items (`window.UCAT_DM`) |
+| `js/ucat/studio/core.js` | UCAT Studio data layer: exam config (official ANZ 2026 timings + access arrangements), catalogue built from the banks with seeded RNG, marking, local auth (`A.auth`), async `A.db` (sessions, notes, bookmarks, tasks, reports). Shaped like a server API so Supabase can replace it |
+| `js/ucat/studio/ui.js` | Icons, dialogs (focus trap), confirm, toasts, tooltips, form helpers |
+| `js/ucat/studio/app.js` | Hash router (`#/app/...`), guards, shell (collapsible sidebar, drawer, theme menu), auth pages, onboarding, settings, help, `mount()` |
+| `js/ucat/studio/practice.js` | Practice builder, results page (time chart, table), question review workspace |
+| `js/ucat/studio/player.js` | Readiness, question player, mock phase engine (instructions → questions → breaks from stored deadlines), navigator, multi-tab lock |
+| `js/ucat/studio/hub.js` | Mock exams, overview dashboard, review notebook, progress charts |
+| `js/ucat/studio/learn.js` | 12 original lessons, study planner (week/list, drag + undo) |
+| `js/ucat/studio/admin.js` | Content admin (admins only): editor, versions, preview, publish with approval, archive, JSON import, reports |
+| `js/ucat/qr-bank.js`, `vr-bank.js`, `dm-bank.js` | Sample question generators / hand-written banks (`window.UCAT_QR/VR/DM`) |
 | `js/ucat/calculator.js` | Basic draggable calculator (`window.UCATCalc`) |
-| `css/ucat.css` | All app styles, scoped to `.ucat-root` / `ucat-` classes; dark mode via `prefers-color-scheme` or `body.dark-theme` |
-| `scripts/check-qr.mjs`, `check-vr.mjs`, `check-dm.mjs` | Bank validators (`npm run check` runs all three) |
-| `server.js` | Minimal Express (`/`, `/practice`, `/api/health`) mirroring mmi-tutoring |
-| `render.yaml` | Render static site with `/practice` rewrite |
+| `css/studio.css` | All app styles, scoped to `.ucat-root`. Theme matches the MMI Mentor site (Inter, #FAFAF7 / #0A2540 navy, pill buttons, MMI dark palette, page slide-in + hover lift). Dark via `.ucat-dark` (Light/Dark/System pref) |
+| `scripts/check-*.mjs` | Bank validators (`npm run check`) |
+| `tests/e2e/*.cjs` | Playwright acceptance scripts against localhost:3111 |
+| `server.js`, `render.yaml` | Minimal Express + Render static config |
 
 ## Rules
 
 - **Questions must be original.** Never copy or paraphrase questions from the official UCAT practice tests or commercial banks (Medify, MedEntry, etc.). Write new scenarios.
 - QR questions are **generated, not typed**: each template is a hand-written scenario with randomised numbers, and answers/distractors are computed. Distractors should be values from realistic mistakes (forgot the allowance, wrong base for %, etc.). Run `npm run check` after editing.
 - Each question: `{ prompt, options: [strings], answer: index, explanation }`. Sets = 1 stimulus + 4 questions (like the real QR and VR).
-- A bank exposes `generateSets(n)`, `questionsPerSet`, `timedQuestions`, `timedSeconds`, `calculator` (bool), `setupBlurb`. Add a section by writing a bank and pointing its `SECTIONS` entry in `app.js` at it.
+- A bank exposes `generateSets(n)`, `questionsPerSet`, `timedQuestions`, `timedSeconds`, `calculator` (bool), `setupBlurb`. Optional for the setup wizard's Category step: `categories: [{id,label}]` plus either `generateSet(categoryId)` (generated banks) or `matches(catId, set, q)` + `count(catId)` (finite hand-written banks, so lengths are capped). Add a section by writing a bank and pointing its `SECTIONS` entry in `app.js` at it.
 - Multi-statement questions (DM): `{ kind: "multi", prompt, statements: [5], answers: [bool x5], explanation }`, answered Yes/No per statement, scored 2 marks all right / 1 mark one wrong / 0 otherwise. Answers for these are stored as arrays; use the `marks()` / `isAnswered()` helpers in `app.js`, never compare `answer` directly. History stores marks in `correct`/`total`.
 - DM generators self-verify: syllogisms by enumerating every arrangement of 3 sets (every named group assumed non-empty), ordering puzzles by brute force over all 120 orders (clues added until exactly one order fits). Keep it that way for any new generated type.
 - VR passages are hand-written, 150–380 words, 4 questions each (True/False/Can't tell or 4-option). Keep the answer key balanced (check-vr prints the tally) and mark invented places/organisations "(fictional)" in the title. Can't tell = the passage genuinely doesn't settle it; avoid statements that hinge on hedges like "around".
-- Merge-readiness: keep every class/id `ucat-`prefixed, every localStorage key `ucat`-prefixed (`ucatActiveTest`, `ucatHistory`), and keep the app mountable into any element. Don't depend on page-level globals beyond `UCAT_*` / `UCATApp` / `UCATCalc`.
+- Merge-readiness: keep every class/id `ucat-`prefixed, every storage key `ucat`-prefixed (`ucatAccounts`, `ucatAuth`, `ucatData:<uid>`, `ucatSess:<uid>:<sid>`, `ucatContent`, `ucatReports`, `ucatLock:<sid>`, `ucatSplit`, sessionStorage `ucatTab`), and keep the app mountable into any element. Don't depend on page-level globals beyond `UCAT_*` / `UCATApp` / `UCATCalc`.
 - Real test timings (UCAT 2025+, standard): VR 44q/22min, DM 35q/37min, QR 36q/26min, SJ 69q/26min. Abstract Reasoning no longer exists. Re-check ucat.ac.uk / ucat.edu.au each year.
 - Bump `?v=N` on changed CSS/JS in the HTML pages.
 
@@ -52,6 +59,6 @@ npm run check                # fuzz-tests all question generators (must pass bef
 
 > Keep this current at the end of every session (snapshot, not changelog).
 
-**Dec 2026, v0.3:** Three sections live. **Quantitative Reasoning**: 10 original scenario templates, 4 generated questions each, calculator. **Verbal Reasoning** (Dec 18, PR #1): 16 original passages (64 questions, balanced key), no calculator, unseen passages first (`ucatVrSeen`). **Decision Making** (Dec 18): 6 types, mixed in real-test proportions for a 35 q / 37 min test: syllogisms (5-statement Yes/No, generated + verified), interpreting a data table (5-statement Yes/No, generated), Venn diagrams (SVG, generated), probability (exact fractions, generated), ordering logic puzzles (generated, unique solution), strong arguments (10 hand-written). Calculator available. All sections: Practice (4/8/16 q, untimed, explanation per question) and Timed (full section or mini 12 q with proportional time) with flagging, review screen, Alt+N/P/F (Alt+C where there's a calculator), resume after refresh, results with per-set marks and full review, local history. SJ shows "Coming soon". No auth (fully free, localStorage only). Brand "UCAT Mentor" is a working name.
+**Dec 18 2026, UCAT Studio (PR #4, branch `claude/qbank-flow`, not merged):** Rebuilt from leos's "UCAT Studio" spec as a full app: sign up / log in, 3-step onboarding, overview, practice builder (types, pool, difficulty, 10/20/30/custom in whole groups, tutor/untimed/timed), player (resizable split, navigator, calculator, flag, official Alt shortcuts, tutor check, expiry), results + review workspace (notes autosave, mistake category, bookmark, report), mock exams with section phases and official timings, notebook, progress charts (with table alternatives), lessons, planner, settings, content admin. **Local-first** (leos's choice): accounts and data live in the browser behind an async `A.db`; swap to Supabase once leos creates a project (then server-side marking/timing, email reset, sync). First account on a device becomes admin. No scaled scores or percentiles. SJ has no questions yet (PR #3 SJ is on hold). Theme matches MMI Mentor per leos (Dec 18). Old `js/ucat/app.js` + `css/ucat.css` removed. Tested: `npm run check` + the e2e scripts (desktop, phone, dark, mocks with fake clock, refresh resume, permissions).
 
-**Not done / next:** (1) owner to create the Render Blueprint service and pick a domain (still pending Dec 18); (2) Situational Judgement next (hand-written scenarios, appropriateness/importance ratings with partial marks); (3) more VR passages and strong-argument items, QR chart stimuli.
+**Not done / next:** merge PR #4 (needs leos), rebuild gh-pages; Supabase backend; leos to add question sets; Render service + domain still pending.

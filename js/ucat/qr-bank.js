@@ -470,6 +470,8 @@
     calculator: true,
     setupBlurb: "Each set is a table or short passage of data followed by 4 questions, each with 5 options.",
     templates: T.map((t) => ({ id: t.id, topic: t.topic })),
+    // Practice categories: one per scenario template (label = the set title).
+    categories: T.map((t) => ({ id: t.id, label: t.make().title })),
     generateSet, generateSets,
     _setRandom(fn) { rand = fn || Math.random; }, // for tests
   };
