@@ -233,7 +233,7 @@
         <div class="ucat-week" role="list">${days.map((d) => { const list = tasks.filter((t) => t.date === d).sort((a, b) => (a.time || "").localeCompare(b.time || "")); return `<section class="ucat-day ${d === today ? "is-today" : ""}" data-day="${d}" role="listitem" aria-label="${esc(U.fmtDay(d, { weekday: "long", day: "numeric", month: "long" }))}">
           <h3>${esc(U.fmtDay(d, { weekday: "short" }))} <span>${U.parseDay(d).getDate()}</span>${d === today ? ' <span class="ucat-sr">(today)</span>' : ""}</h3>
           <div class="ucat-day-tasks">${list.map(card).join("")}</div><button type="button" class="ucat-linkbtn ucat-day-add" data-act="pl-add" data-date="${d}">${ic("plus")}<span class="ucat-sr">Add task on ${esc(U.fmtDay(d))}</span></button></section>`; }).join("")}</div>
-        <p class="ucat-muted">Drag a task to another day to reschedule it, or open it to change the date.</p></div>`;
+        <p class="ucat-muted ucat-small">Tip: drag tasks between days.</p></div>`;
     },
     after(root, ctx) {
       root.querySelectorAll(".ucat-task[draggable]").forEach((t) => t.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/plain", t.dataset.id); e.dataTransfer.effectAllowed = "move"; }));

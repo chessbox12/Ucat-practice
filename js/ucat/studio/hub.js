@@ -10,13 +10,13 @@
 
   // ================================================================ mocks: definitions
   const MOCKS = [
-    { id: "diagnostic", kind: "diagnostic", title: "Introductory diagnostic", blurb: "A short mix of Verbal Reasoning, Decision Making and Quantitative Reasoning at real-test pace.", plan: [["vr", 8], ["dm", 6], ["qr", 8]] },
+    { id: "diagnostic", kind: "diagnostic", title: "Diagnostic", blurb: "A short mix of Verbal Reasoning, Decision Making and Quantitative Reasoning at real-test pace.", plan: [["vr", 8], ["dm", 6], ["qr", 8]] },
     { id: "full-a", kind: "full", title: "Full mock A", blurb: "Every subtest with sample questions, in official order and timing.", plan: "full" },
     { id: "full-b", kind: "full", title: "Full mock B", blurb: "A second full mock with a different selection of sample questions.", plan: "full" },
-    { id: "section-vr", kind: "section", section: "vr", title: "Verbal Reasoning section mock", blurb: "One full Verbal Reasoning subtest.", plan: [["vr", 44]] },
-    { id: "section-dm", kind: "section", section: "dm", title: "Decision Making section mock", blurb: "One full Decision Making subtest.", plan: [["dm", 35]] },
-    { id: "section-qr", kind: "section", section: "qr", title: "Quantitative Reasoning section mock", blurb: "One full Quantitative Reasoning subtest.", plan: [["qr", 36]] },
-    { id: "section-sj", kind: "section", section: "sj", title: "Situational Judgement section mock", blurb: "One full Situational Judgement subtest.", plan: [["sj", 69]] },
+    { id: "section-vr", kind: "section", section: "vr", title: "Verbal Reasoning", blurb: "One full Verbal Reasoning subtest.", plan: [["vr", 44]] },
+    { id: "section-dm", kind: "section", section: "dm", title: "Decision Making", blurb: "One full Decision Making subtest.", plan: [["dm", 35]] },
+    { id: "section-qr", kind: "section", section: "qr", title: "Quantitative Reasoning", blurb: "One full Quantitative Reasoning subtest.", plan: [["qr", 36]] },
+    { id: "section-sj", kind: "section", section: "sj", title: "Situational Judgement", blurb: "One full Situational Judgement subtest.", plan: [["sj", 69]] },
   ];
   A.mocks = MOCKS;
   /* Resolves a mock's sections and fixed question selection (same every attempt). */
@@ -68,12 +68,12 @@
       return `<div class="ucat-page">
         <div class="ucat-tabs" role="tablist" aria-label="Mock type"><a role="tab" href="${A.href("/app/mocks", { tab: "full", status })}" aria-selected="${tab === "full"}" class="${tab === "full" ? "is-on" : ""}">Full mocks</a><a role="tab" href="${A.href("/app/mocks", { tab: "section", status })}" aria-selected="${tab === "section"}" class="${tab === "section" ? "is-on" : ""}">Section mocks</a></div>
         <div class="ucat-row ucat-filters">
-          ${tab === "section" ? `<label>Section <select data-mq="section"><option value="">All sections</option>${SECTIONS().map((s) => `<option value="${s.id}" ${secF === s.id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>` : ""}
-          <label>Status <select data-mq="status"><option value="">Any status</option><option value="not-started" ${status === "not-started" ? "selected" : ""}>Not started</option><option value="in-progress" ${status === "in-progress" ? "selected" : ""}>In progress</option><option value="completed" ${status === "completed" ? "selected" : ""}>Completed</option></select></label>
+          ${tab === "section" ? `<label><span class="ucat-sr">Section</span><select data-mq="section"><option value="">All sections</option>${SECTIONS().map((s) => `<option value="${s.id}" ${secF === s.id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>` : ""}
+          <label><span class="ucat-sr">Status</span><select data-mq="status"><option value="">Any status</option><option value="not-started" ${status === "not-started" ? "selected" : ""}>Not started</option><option value="in-progress" ${status === "in-progress" ? "selected" : ""}>In progress</option><option value="completed" ${status === "completed" ? "selected" : ""}>Completed</option></select></label>
           <span class="ucat-muted">Timing: ${esc(A.accommodation(ctx.prefs.accommodation).name)} · <a href="${A.href("/app/settings", { tab: "exam" })}">change</a></span>
         </div>
         ${list.length ? `<div class="ucat-mock-grid">${list.map(({ m, st, plan }) => mockCard(m, st, plan)).join("")}</div>` : UI.empty("No mocks match", "Try a different status or section.", `<a class="ucat-btn" href="${A.href("/app/mocks", { tab })}">Clear filters</a>`)}
-        <p class="ucat-muted">Mocks use original sample questions and follow the ${esc(A.examConfig.label)}. Results show raw marks only; no scaled scores are estimated.</p>
+        <p class="ucat-muted ucat-small">Official ${esc(A.examConfig.label)} timings · raw marks only</p>
       </div>`;
     },
     after(root) { root.querySelectorAll("[data-mq]").forEach((s) => s.addEventListener("change", () => { A.setQuery({ [s.dataset.mq]: s.value }); A.rerender(); })); },
@@ -86,18 +86,14 @@
     const empty = !plan.parts.length;
     return `<article class="ucat-card ucat-mock">
       <div class="ucat-card-head"><h2>${esc(m.title)}</h2>${badge}</div>
-      <p>${esc(m.blurb)}</p>
-      <dl class="ucat-dl ucat-dl-inline"><dt>Format</dt><dd>${esc(A.examConfig.label)}${m.kind === "diagnostic" ? " (shortened)" : ""}</dd><dt>Subtests</dt><dd>${empty ? "None yet" : esc(secNames)}</dd>
-        <dt>Duration</dt><dd>${empty ? "–" : U.dur(plan.totalSec)}</dd><dt>Questions</dt><dd>${plan.count}</dd>
-        ${r ? `<dt>Latest result</dt><dd>${U.fmtMarks(r.marks)} / ${r.max} raw marks · ${U.fmtDate(st.latest.submittedAt)}</dd>` : ""}</dl>
-      ${plan.missing.length && !empty ? `<p class="ucat-note">${ic("info")} ${esc(plan.missing.map((x) => A.section(x).name).join(", "))} isn't included yet: there are no sample questions for it.</p>` : ""}
-      ${empty ? `<p class="ucat-note">${ic("info")} No sample questions for this subtest yet.</p>` : ""}
+      ${empty ? `<p class="ucat-muted">Coming soon</p>` : `<p class="ucat-mock-meta">${ic("clock")} ${U.dur(plan.totalSec)} <span>·</span> ${plan.count} Qs <span>·</span> ${esc(plan.parts.map((x) => A.section(x.section).short).join(" "))}</p>`}
+      ${r ? `<p class="ucat-small"><strong>${U.fmtMarks(r.marks)}/${r.max}</strong> <span class="ucat-muted">last time</span></p>` : ""}
       <div class="ucat-row">${empty ? "" : st.status === "in-progress" ? `<a class="ucat-btn ucat-btn-primary" href="${A.href("/app/practice/session/" + st.live.id)}">Resume</a>` : st.status === "completed" ? `<a class="ucat-btn ucat-btn-primary" href="${A.href("/app/results/" + st.latest.id, { from: "mocks" })}">Review</a><button type="button" class="ucat-btn" data-act="m-retake" data-id="${m.id}">Retake</button>` : `<a class="ucat-btn ucat-btn-primary" href="${A.href("/app/mocks/" + m.id)}">View details</a>`}
         ${st.status !== "not-started" && !empty ? `<a class="ucat-linkbtn" href="${A.href("/app/mocks/" + m.id)}">Details</a>` : ""}</div>
     </article>`;
   }
   async function retake(m) {
-    const ok = await UI.confirm({ title: `Retake ${m.title}?`, confirm: "Retake mock", body: `<p>You've seen these questions before, so your result may be higher than a fresh attempt would be.</p><p>Your earlier results stay as they are. The new attempt is labelled as a retake.</p>` });
+    const ok = await UI.confirm({ title: `Retake ${m.title}?`, confirm: "Retake mock", body: `<p>You've seen these questions, so expect a higher score. Old results are kept.</p>` });
     if (ok) A.go("/app/mocks/" + m.id, { retake: 1 });
   }
 
@@ -156,18 +152,18 @@
           <p class="ucat-muted">${days != null ? (days > 0 ? `<strong>${plural(days, "day")}</strong> until your exam on ${U.fmtDay(p.examDate, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}.` : days === 0 ? "<strong>Your exam is today.</strong> Good luck." : `Your exam date (${U.fmtDay(p.examDate)}) has passed.`) : "No exam date set."}
           <button type="button" class="ucat-linkbtn" data-act="o-date">${p.examDate ? "Change date" : "Set exam date"}</button></p></div></section>
         <section class="ucat-stats" aria-label="Your numbers">
-          ${stat("Questions answered", answeredRecs.length, "Questions you answered in submitted sessions (practice and mocks). Opening a question without answering doesn't count; abandoned sessions are left out.")}
-          ${stat("First-attempt accuracy", firsts.length ? U.pct(firsts.filter((r) => r.outcome === "correct").length, firsts.length) + "%" : "–", "Of the questions you've submitted, the share you got fully right the first time. Retries are excluded.")}
-          ${stat("Practice time this week", U.dur(weekSec), "Active time in sessions submitted since Monday: time a question was on screen while the tab was visible.")}
-          ${stat("Sessions this week", thisWeek.length, "Practice sessions and mocks submitted since Monday. Abandoned sessions aren't counted.")}
+          ${stat("Answered", answeredRecs.length, "Questions answered in finished sessions.")}
+          ${stat("Accuracy", firsts.length ? U.pct(firsts.filter((r) => r.outcome === "correct").length, firsts.length) + "%" : "–", "Fully right on your first try.")}
+          ${stat("This week", U.dur(weekSec), "Practice time since Monday.")}
+          ${stat("Sessions", thisWeek.length, "Finished since Monday.")}
         </section>
         ${live.length ? `<section class="ucat-card" aria-labelledby="ov-live"><h2 id="ov-live">Unfinished ${live.length === 1 ? "session" : "sessions"}</h2>${live.map((s) => `<div class="ucat-resume-row">
           <div><strong>${esc(s.title)}</strong><span class="ucat-muted">${s.kind === "mock" ? "Mock" : esc(R.modes[s.mode].name)} · ${s.answered} of ${s.count} answered · ${s.status === "ready" ? "not started" : "last active " + U.fmtDateTime(s.lastActivity)}</span></div>
           <div class="ucat-row"><a class="ucat-btn ucat-btn-primary" href="${A.href("/app/practice/session/" + s.id)}">Resume</a><button type="button" class="ucat-btn" data-act="o-discard" data-id="${s.id}" data-title="${esc(s.title)}">Discard</button></div></div>`).join("")}</section>` : ""}
         <div class="ucat-ov-grid">
           ${suggestionHtml(records, sessions)}
-          <section class="ucat-card" aria-labelledby="ov-tasks"><div class="ucat-card-head"><h2 id="ov-tasks">Today's tasks</h2><a class="ucat-linkbtn" href="${A.href("/app/planner", { date: today })}">View planner</a></div>
-            ${todays.length ? `<ul class="ucat-tasklist">${todays.map((t) => `<li><label class="ucat-check"><input type="checkbox" data-task="${t.id}" ${t.done ? "checked" : ""}><span class="${t.done ? "is-done" : ""}">${esc(t.title)}</span></label><span class="ucat-muted">${t.section ? esc(A.section(t.section).short) + " · " : ""}${t.minutes} min</span>${A.taskLink ? A.taskLink(t) : ""}</li>`).join("")}</ul>` : UI.empty("Nothing planned for today", "Add tasks in the Study Planner.", `<a class="ucat-btn ucat-btn-sm" href="${A.href("/app/planner", { date: today })}">Open planner</a>`)}
+          <section class="ucat-card" aria-labelledby="ov-tasks"><div class="ucat-card-head"><h2 id="ov-tasks">Today</h2><a class="ucat-linkbtn" href="${A.href("/app/planner", { date: today })}">Planner</a></div>
+            ${todays.length ? `<ul class="ucat-tasklist">${todays.map((t) => `<li><label class="ucat-check"><input type="checkbox" data-task="${t.id}" ${t.done ? "checked" : ""}><span class="${t.done ? "is-done" : ""}">${esc(t.title)}</span></label><span class="ucat-muted">${t.section ? esc(A.section(t.section).short) + " · " : ""}${t.minutes} min</span>${A.taskLink ? A.taskLink(t) : ""}</li>`).join("")}</ul>` : UI.empty("Nothing planned", "", `<a class="ucat-btn ucat-btn-sm" href="${A.href("/app/planner", { date: today })}">${ic("plus")} Add a task</a>`)}
           </section>
         </div>
         <section aria-labelledby="ov-sec"><h2 id="ov-sec" class="ucat-section-h">Sections</h2><div class="ucat-sec-grid">${SECTIONS().map((s) => sectionCard(s, records)).join("")}</div></section>
@@ -222,18 +218,17 @@
       const x = enough[0], acc = U.pct(x.ok, x.n);
       body = `<p class="ucat-sugg-title">${esc(A.section(x.section).name)}: ${esc(A.typeName(x.section, x.type))}</p>
         <p>Your first-attempt accuracy here is ${acc}%, the lowest of your question types with enough data. A focused 10-question tutor session would help.</p>
-        <p class="ucat-muted">Based on ${plural(x.n, "first attempt")}.</p>
         <a class="ucat-btn ucat-btn-primary" href="${A.href("/app/practice", { section: x.section, types: x.type, len: "10", mode: "tutor", pool: "all" })}">Configure practice</a>`;
     } else if (!diagDone && firsts.length < 20) {
-      body = `<p class="ucat-sugg-title">Take the introductory diagnostic</p><p>There isn't enough practice data yet to spot strengths or weaknesses. The diagnostic gives a quick first picture across three subtests.</p><p class="ucat-muted">${plural(firsts.length, "question")} answered so far.</p>
+      body = `<p class="ucat-sugg-title">Start with a quick diagnostic</p><p>VR, DM and QR · about 20 min</p>
         <a class="ucat-btn ucat-btn-primary" href="${A.href("/app/mocks/diagnostic")}">View diagnostic</a>`;
     } else {
       const counts = SECTIONS().filter((s) => A.published(s.id).length).map((s) => ({ s, n: firsts.filter((r) => r.section === s.id).length })).sort((a, b) => a.n - b.n);
       const x = counts[0];
-      body = `<p class="ucat-sugg-title">${esc(x.s.name)}: mixed practice</p><p>You've answered the fewest ${esc(x.s.name)} questions, so a 20-question timed set there will round out your data.</p><p class="ucat-muted">Based on ${plural(x.n, "first attempt")} in this section.</p>
+      body = `<p class="ucat-sugg-title">${esc(x.s.name)}: mixed practice</p><p>Your least-practised section · 20 questions</p>
         <a class="ucat-btn ucat-btn-primary" href="${A.href("/app/practice", { section: x.s.id, len: "20", mode: "timed", pool: "unattempted" })}">Configure practice</a>`;
     }
-    return `<section class="ucat-card ucat-sugg" aria-labelledby="ov-sugg"><h2 id="ov-sugg">Suggested next</h2>${body}</section>`;
+    return `<section class="ucat-card ucat-sugg" aria-label="Suggested next"><p class="ucat-eyebrow">Up next</p>${body}</section>`;
   }
 
   function sectionCard(sec, records) {
@@ -246,10 +241,11 @@
     const pts = Object.values(bySession).sort((a, b) => a.at - b.at).slice(-8);
     const has = A.published(sec.id).length > 0;
     return `<article class="ucat-card ucat-sec-card"><div class="ucat-card-head"><h3>${ic(sec.id)} ${esc(sec.name)}</h3></div>
-      ${has ? `<dl class="ucat-dl ucat-dl-inline"><dt>First-attempt accuracy</dt><dd>${acc == null ? "–" : acc + "%"}</dd><dt>Answered</dt><dd>${answered.length}</dd><dt>Avg active time</dt><dd>${avg == null ? "–" : avg + " s"}</dd></dl>
-        ${pts.length >= 3 ? sparkline(pts.map((p) => (p.ok / p.n) * 100), sec.name) : `<p class="ucat-muted ucat-small">A trend appears after 3 sessions.</p>`}
-        <div class="ucat-row"><a class="ucat-btn ucat-btn-sm ucat-btn-primary" href="${A.href("/app/practice", { section: sec.id })}">Practise</a><a class="ucat-linkbtn" href="${A.href("/app/progress", { section: sec.id })}">View progress</a></div>`
-        : `<p class="ucat-muted">No sample questions yet.</p>`}
+      ${has ? `<p class="ucat-sec-big"><strong>${acc == null ? "–" : acc + "%"}</strong> <span class="ucat-muted ucat-small">accuracy</span></p>
+        <p class="ucat-muted ucat-small">${answered.length} done${avg == null ? "" : ` · ${avg} s each`}</p>
+        ${pts.length >= 3 ? sparkline(pts.map((p) => (p.ok / p.n) * 100), sec.name) : ""}
+        <div class="ucat-row"><a class="ucat-btn ucat-btn-sm ucat-btn-primary" href="${A.href("/app/practice", { section: sec.id })}">Practise</a><a class="ucat-linkbtn" href="${A.href("/app/progress", { section: sec.id })}">Stats</a></div>`
+        : `<p class="ucat-muted">Coming soon</p>`}
     </article>`;
   }
   function sparkline(vals, name) {
@@ -301,14 +297,14 @@
       const types = q.section ? A.types[q.section] || [] : [];
       return `<div class="ucat-page ucat-notebook">
         <div class="ucat-tabs" role="tablist" aria-label="Notebook">${NB_TABS.map(([id, l]) => `<a role="tab" href="${A.href("/app/notebook", Object.assign({}, q, { tab: id }))}" aria-selected="${tab === id}" class="${tab === id ? "is-on" : ""}">${l} <span class="ucat-count">${counts[id]}</span></a>`).join("")}</div>
-        <div class="ucat-row ucat-filters">
+        ${counts[tab] || filtered ? `<div class="ucat-row ucat-filters">
           <label>Section <select data-nf="section"><option value="">All</option>${SECTIONS().map((s) => `<option value="${s.id}" ${q.section === s.id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>
           <label>Type <select data-nf="type" ${q.section ? "" : 'disabled title="Choose a section first"'}><option value="">All</option>${types.map((t) => `<option value="${t.id}" ${q.type === t.id ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select></label>
           <label>Mistake category <select data-nf="cat"><option value="">All</option>${R.mistakeCategories.map((c) => `<option value="${c.id}" ${q.cat === c.id ? "selected" : ""}>${c.name}</option>`).join("")}</select></label>
           <label>Date <select data-nf="date"><option value="">Any time</option><option value="7" ${q.date === "7" ? "selected" : ""}>Last 7 days</option><option value="30" ${q.date === "30" ? "selected" : ""}>Last 30 days</option></select></label>
           <label>Status <select data-nf="rev"><option value="">All</option><option value="no" ${q.rev === "no" ? "selected" : ""}>Not reviewed</option><option value="yes" ${q.rev === "yes" ? "selected" : ""}>Reviewed</option></select></label>
           <button type="button" class="ucat-linkbtn" data-act="n-clear" ${filtered ? "" : "disabled"}>Clear filters</button>
-        </div>
+        </div>` : ""}
         <div class="ucat-bulk" ${ctx.state.sel.size ? "" : "hidden"} role="region" aria-label="Selected items"><span><strong id="nbSelCount">${ctx.state.sel.size}</strong> selected</span>
           <button type="button" class="ucat-btn ucat-btn-sm ucat-btn-primary" data-act="n-practise">Practise selected</button><button type="button" class="ucat-btn ucat-btn-sm" data-act="n-bulk-reviewed">Mark reviewed</button><button type="button" class="ucat-btn ucat-btn-sm ucat-btn-ghost" data-act="n-sel-clear">Clear selection</button></div>
         ${list.length ? `<div class="ucat-card ucat-table-wrap"><table class="ucat-tbl ucat-nb-table"><thead><tr><th scope="col"><input type="checkbox" data-act="n-sel-all" aria-label="Select all shown" ${list.every((x) => ctx.state.sel.has(x.id)) ? "checked" : ""}></th><th scope="col">Question</th><th scope="col">Section · type</th><th scope="col">Latest outcome</th><th scope="col">Category</th><th scope="col">Note</th><th scope="col">Last reviewed</th><th scope="col"><span class="ucat-sr">Actions</span></th></tr></thead><tbody>
@@ -322,7 +318,7 @@
               ${x.bookmarked ? `<button type="button" class="ucat-btn ucat-btn-sm ucat-btn-ghost" data-act="n-unbookmark" data-id="${esc(x.id)}">Remove bookmark</button>` : ""}</div></td></tr>`).join("")}
           </tbody></table></div>`
         : `<div class="ucat-card">${UI.empty(filtered ? "Nothing matches these filters" : emptyTitle(tab), filtered ? "Try clearing the filters." : emptyText(tab), filtered ? '<button type="button" class="ucat-btn" data-act="n-clear">Clear filters</button>' : `<a class="ucat-btn ucat-btn-primary" href="${A.href("/app/practice")}">Start practice</a>`)}</div>`}
-        <p class="ucat-muted">Mistakes are questions whose latest submitted answer was incorrect, partly correct or blank. Marking one reviewed doesn't change that result.</p>
+
       </div>`;
     },
     after(root, ctx) {
@@ -343,7 +339,7 @@
   };
   function syncBulk(root, ctx) { const bar = root.querySelector(".ucat-bulk"); bar.hidden = !ctx.state.sel.size; root.querySelector("#nbSelCount").textContent = ctx.state.sel.size; }
   const emptyTitle = (t) => ({ bookmarked: "No bookmarks yet", mistakes: "No mistakes to review", notes: "No notes yet", reviewed: "Nothing reviewed yet" }[t]);
-  const emptyText = (t) => ({ bookmarked: "Bookmark questions from a results review or with “Add to notebook” in tutor mode.", mistakes: "Questions you get wrong in submitted sessions appear here automatically.", notes: "Notes you write while reviewing a question appear here.", reviewed: "Items you mark as reviewed appear here." }[t]);
+  const emptyText = (t) => ({ bookmarked: "Tap the bookmark on any question.", mistakes: "Wrong answers land here.", notes: "Add notes when reviewing.", reviewed: "" }[t]);
   async function practiseSelected(ctx) {
     const chosen = ctx.state.items.filter((x) => ctx.state.sel.has(x.id));
     const usable = chosen.filter((x) => x.q && x.q.status === "published");
@@ -393,7 +389,7 @@
           <label>Attempts ${sel("attempts", [["", "First attempts"], ["all", "All attempts"]], q.attempts)}</label>
         </div>
         ${rangeErr ? `<p class="ucat-err">${ic("warn")} ${rangeErr}</p>` : ""}
-        <p class="ucat-muted">${plural(recs.length, "question record")} in this view. ${q.attempts === "all" ? "Includes retries and repeat attempts." : "Only the first time you submitted each question."}</p>
+        <p class="ucat-muted ucat-small">${plural(recs.length, "question")}</p>
         <div class="ucat-chart-grid">
           ${chartCard("Accuracy over time", "Share of questions answered fully correctly each day. Unanswered questions count as not correct.", lineChart(accSeries, { max: 100, unit: "%", hide, fmt: (v) => Math.round(v) + "%" }), accSeries, hide, (v) => Math.round(v) + "%")}
           ${chartCard("Average response time", "Average active seconds per answered question each day.", lineChart(timeSeries, { unit: "s", hide, fmt: (v) => Math.round(v) + " s" }), timeSeries, hide, (v) => Math.round(v) + " s")}

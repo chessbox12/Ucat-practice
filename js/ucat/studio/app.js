@@ -277,7 +277,7 @@
     return `<div class="ucat-auth"><div class="ucat-auth-card">
       <div class="ucat-logo ucat-logo-auth"><span class="ucat-logo-mark" aria-hidden="true">U</span><span>UCAT Studio</span></div>
       ${inner}
-      <p class="ucat-auth-note">${ic("info")} Accounts are stored in this browser only for now, so use the same device to keep your progress. ${opts.homeHref ? `<a href="${esc(opts.homeHref)}">Back to home</a>` : ""}</p>
+      <p class="ucat-auth-note">${ic("info")} Saved on this device. ${opts.homeHref ? `<a href="${esc(opts.homeHref)}">Back to home</a>` : ""}</p>
     </div></div>`;
   }
   function pwRules(pw) {
@@ -402,22 +402,22 @@
       ctx.state.d = d;
       const steps = ["Exam", "Study", "Start"];
       let body = "";
-      if (d.step === 1) body = `<h2 id="ob-h">Your exam</h2><p class="ucat-muted">This sets timings for mocks and practice. You can change it later in Settings.</p>
+      if (d.step === 1) body = `<h2 id="ob-h">Your exam</h2>
         <div class="ucat-grid2">
         ${UI.field({ id: "ob-region", label: "Region", type: "select", value: d.region, attrs: 'name="region"', options: [{ value: "ANZ", label: "Australia and New Zealand (UCAT ANZ)" }] })}
         ${UI.field({ id: "ob-year", label: "Exam format", type: "select", value: d.examYear, attrs: 'name="examYear"', options: [{ value: 2026, label: A.examConfig.label + ", verified " + A.examConfig.verifiedOn }] })}
         </div>
         ${UI.field({ id: "ob-date", label: "Exam date (optional)", type: "date", value: d.examDate, attrs: `name="examDate" ${d.notBooked ? "disabled" : ""}` })}
         <label class="ucat-check"><input type="checkbox" name="notBooked" ${d.notBooked ? "checked" : ""}> I haven't booked yet</label>
-        ${UI.field({ id: "ob-acc", label: "Timing arrangement", type: "select", value: d.accommodation, attrs: 'name="accommodation"', options: A.examConfig.accommodations.map((a) => ({ value: a.id, label: a.name })), help: `Only choose an access arrangement the UCAT ANZ Office has approved for you. <a href="${A.examConfig.sources.extended}" target="_blank" rel="noopener">Official timings</a>` })}`;
-      else if (d.step === 2) body = `<h2 id="ob-h">Your study plan</h2><p class="ucat-muted">Used to suggest a weekly rhythm. Nothing here is required.</p>
-        <fieldset class="ucat-fieldset"><legend>Preferred study days</legend><div class="ucat-chips">${DAYS.map((n, i) => `<label class="ucat-chip"><input type="checkbox" name="studyDays" value="${i}" ${d.studyDays.includes(i) ? "checked" : ""}><span>${n}</span></label>`).join("")}</div></fieldset>
-        ${UI.field({ id: "ob-goal", label: "Weekly time goal", type: "select", value: d.weeklyMinutes, attrs: 'name="weeklyMinutes"', options: [60, 120, 180, 300, 420, 600].map((m) => ({ value: m, label: `${m / 60} hour${m === 60 ? "" : "s"} a week` })) })}
-        <fieldset class="ucat-fieldset"><legend>Sections you'd like to focus on (optional)</legend><div class="ucat-chips">${A.examConfig.sections.map((s) => `<label class="ucat-chip"><input type="checkbox" name="weakSections" value="${s.id}" ${d.weakSections.includes(s.id) ? "checked" : ""}><span>${esc(s.name)}</span></label>`).join("")}</div></fieldset>`;
-      else body = `<h2 id="ob-h">How would you like to start?</h2>
+        ${UI.field({ id: "ob-acc", label: "Timing arrangement", type: "select", value: d.accommodation, attrs: 'name="accommodation"', options: A.examConfig.accommodations.map((a) => ({ value: a.id, label: a.name })), help: `Only if UCAT approved extra time. <a href="${A.examConfig.sources.extended}" target="_blank" rel="noopener">Details</a>` })}`;
+      else if (d.step === 2) body = `<h2 id="ob-h">Your study plan <span class="ucat-muted ucat-small">(optional)</span></h2>
+        <fieldset class="ucat-fieldset"><legend>Study days</legend><div class="ucat-chips">${DAYS.map((n, i) => `<label class="ucat-chip"><input type="checkbox" name="studyDays" value="${i}" ${d.studyDays.includes(i) ? "checked" : ""}><span>${n}</span></label>`).join("")}</div></fieldset>
+        ${UI.field({ id: "ob-goal", label: "Weekly goal", type: "select", value: d.weeklyMinutes, attrs: 'name="weeklyMinutes"', options: [60, 120, 180, 300, 420, 600].map((m) => ({ value: m, label: `${m / 60} hour${m === 60 ? "" : "s"} a week` })) })}
+        <fieldset class="ucat-fieldset"><legend>Focus on</legend><div class="ucat-chips">${A.examConfig.sections.map((s) => `<label class="ucat-chip"><input type="checkbox" name="weakSections" value="${s.id}" ${d.weakSections.includes(s.id) ? "checked" : ""}><span>${esc(s.name)}</span></label>`).join("")}</div></fieldset>`;
+      else body = `<h2 id="ob-h">How do you want to start?</h2>
         <div class="ucat-choice-list" role="radiogroup" aria-labelledby="ob-h">
-          <label class="ucat-choice"><input type="radio" name="start" value="diagnostic" ${d.start === "diagnostic" ? "checked" : ""}><span><strong>Take the introductory diagnostic</strong><small>A short timed mix of VR, DM and QR to see where you stand. About 20 minutes.</small></span></label>
-          <label class="ucat-choice"><input type="radio" name="start" value="dashboard" ${d.start === "dashboard" ? "checked" : ""}><span><strong>Explore the dashboard</strong><small>Look around first and start practising when you're ready.</small></span></label>
+          <label class="ucat-choice"><input type="radio" name="start" value="diagnostic" ${d.start === "diagnostic" ? "checked" : ""}><span><strong>Take the introductory diagnostic</strong><small>VR, DM and QR · about 20 min</small></span></label>
+          <label class="ucat-choice"><input type="radio" name="start" value="dashboard" ${d.start === "dashboard" ? "checked" : ""}><span><strong>Explore the dashboard</strong><small>Look around first</small></span></label>
         </div>`;
       return `<div class="ucat-auth ucat-onboard"><div class="ucat-auth-card is-wide">
         <div class="ucat-logo ucat-logo-auth"><span class="ucat-logo-mark" aria-hidden="true">U</span><span>Welcome, ${esc((ctx.user.name || "").split(" ")[0])}</span></div>
@@ -474,8 +474,8 @@
         ${UI.field({ id: "st-date", label: "Exam date", type: "date", value: p.examDate || "", attrs: 'name="examDate"', help: "Leave empty if you haven't booked." })}
         ${UI.field({ id: "st-acc", label: "Timing arrangement", type: "select", value: p.accommodation, attrs: 'name="accommodation"', options: A.examConfig.accommodations.map((a) => ({ value: a.id, label: a.name })) })}
         <p class="ucat-note">${ic("info")} Changes apply to sessions and mocks you start from now on. Past results and any mock in progress keep the settings they started with.</p>`;
-      if (tab === "study") form = `<fieldset class="ucat-fieldset"><legend>Preferred study days</legend><div class="ucat-chips">${DAYS.map((n, i) => `<label class="ucat-chip"><input type="checkbox" name="studyDays" value="${i}" ${p.studyDays.includes(i) ? "checked" : ""}><span>${n}</span></label>`).join("")}</div></fieldset>
-        ${UI.field({ id: "st-goal", label: "Weekly time goal", type: "select", value: p.weeklyMinutes, attrs: 'name="weeklyMinutes"', options: [60, 120, 180, 300, 420, 600].map((m) => ({ value: m, label: `${m / 60} hour${m === 60 ? "" : "s"} a week` })) })}`;
+      if (tab === "study") form = `<fieldset class="ucat-fieldset"><legend>Study days</legend><div class="ucat-chips">${DAYS.map((n, i) => `<label class="ucat-chip"><input type="checkbox" name="studyDays" value="${i}" ${p.studyDays.includes(i) ? "checked" : ""}><span>${n}</span></label>`).join("")}</div></fieldset>
+        ${UI.field({ id: "st-goal", label: "Weekly goal", type: "select", value: p.weeklyMinutes, attrs: 'name="weeklyMinutes"', options: [60, 120, 180, 300, 420, 600].map((m) => ({ value: m, label: `${m / 60} hour${m === 60 ? "" : "s"} a week` })) })}`;
       if (tab === "appearance") form = `<fieldset class="ucat-fieldset"><legend>Theme</legend><div class="ucat-chips">${[["light", "Light"], ["dark", "Dark"], ["system", "System"]].map(([v, l]) => `<label class="ucat-chip"><input type="radio" name="theme" value="${v}" ${p.theme === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div></fieldset>
         <label class="ucat-check"><input type="checkbox" name="sidebarCollapsed" ${p.sidebarCollapsed ? "checked" : ""}> Start with the sidebar collapsed (icons only)</label>`;
       if (tab === "accessibility") form = `${UI.field({ id: "st-text", label: "Text size in practice and lessons", type: "select", value: p.textSize, attrs: 'name="textSize"', options: [{ value: "normal", label: "Standard" }, { value: "large", label: "Large" }, { value: "xl", label: "Extra large" }] })}

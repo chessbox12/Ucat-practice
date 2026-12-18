@@ -40,7 +40,7 @@ const { setup, signupOnboard, B, txt } = require('./lib.cjs');
   console.log('import result:', (await p.locator('#impOut').innerText()).replace(/\s+/g, ' '));
   await p.goto(B + '#/app/admin?status=review'); await p.waitForTimeout(300); console.log('review list:', (await p.locator('.ucat-main').innerText()).replace(/\s+/g, ' ').slice(0, 400));
   // second account is not admin
-  await p.click('[data-act=profile-menu]'); await p.click('[data-act=sign-out]'); await p.waitForTimeout(500); console.log('after sign-out', p.url().split('#')[1]);
+  await p.click('[data-act=profile-menu]'); await p.click('[data-act=sign-out]'); await p.waitForTimeout(200); await p.locator('.ucat-modal [data-dlg=ok]').click(); await p.waitForTimeout(500); console.log('after sign-out', p.url().split('#')[1]);
   await signupOnboard(p, 'stu@example.com', 'overview');
   await p.goto(B + '#/app/admin'); await p.waitForTimeout(300); console.log('student admin:', (await txt(p)).slice(-200));
   console.log('dark errs', errs.join('\n')); await b.close();

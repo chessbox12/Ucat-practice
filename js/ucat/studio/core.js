@@ -100,9 +100,9 @@
     recentDays: 7,
     previouslyIncorrect: "Your latest submitted answer to the question was incorrect, partly correct or left blank.",
     modes: {
-      tutor: { name: "Tutor", blurb: "Check each answer as you go. Checked answers lock and show the explanation." },
-      untimed: { name: "Untimed", blurb: "No countdown. Change answers freely; marks and explanations appear after you submit." },
-      timed: { name: "Timed", blurb: "A countdown at your chosen pace. Marks and explanations appear after you submit or time runs out." },
+      tutor: { name: "Tutor", blurb: "Instant feedback" },
+      untimed: { name: "Untimed", blurb: "No clock, marked at the end" },
+      timed: { name: "Timed", blurb: "Real exam pace" },
     },
     mistakeCategories: [
       { id: "misread", name: "Misread information" }, { id: "method", name: "Method gap" },

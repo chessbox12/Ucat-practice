@@ -168,7 +168,7 @@
   function builderHtml(ctx) {
     const c = computeBuilder(ctx), st = c.st;
     const sections = A.examConfig.sections;
-    const pools = [["all", "All eligible questions"], ["unattempted", "Unattempted"], ["incorrect", "Previously incorrect"], ["bookmarked", "Bookmarked"]];
+    const pools = [["all", "All"], ["unattempted", "New"], ["incorrect", "Missed"], ["bookmarked", "Bookmarked"]];
     const typeNames = c.selTypes.map((t) => A.typeName(st.section, t));
     const short = c.blocker === "short";
     const canStart = !c.blocker || (short && false);
@@ -179,51 +179,49 @@
       <div class="ucat-builder-grid">
         <form class="ucat-builder-form" novalidate onsubmit="return false">
           <section class="ucat-card" aria-labelledby="bt-h">
-            <div class="ucat-card-head"><h2 id="bt-h">Question types</h2><div class="ucat-row"><button type="button" class="ucat-btn ucat-btn-sm" data-act="b-all" data-fk="b-all">Select all</button><button type="button" class="ucat-btn ucat-btn-sm" data-act="b-clear" data-fk="b-clear">Clear selection</button></div></div>
-            ${c.rows.length ? `<div class="ucat-table-wrap"><table class="ucat-tbl"><thead><tr><th scope="col"><span class="ucat-sr">Selected</span></th><th scope="col">Question type</th><th scope="col">Available</th><th scope="col">Answered before</th><th scope="col">First-attempt accuracy ${UI.tip("Share of these questions you got fully right the first time you submitted them. Retries are not counted.")}</th></tr></thead><tbody>
-              ${c.rows.map((r) => `<tr><td><input type="checkbox" id="bt-${r.t.id}" name="types" value="${r.t.id}" ${c.selTypes.includes(r.t.id) ? "checked" : ""} data-fk="t-${r.t.id}"></td><th scope="row"><label for="bt-${r.t.id}">${esc(r.t.name)}</label></th><td>${r.available}</td><td>${r.answered}</td><td>${r.acc == null ? '<span class="ucat-muted">No data yet</span>' : `${r.acc}% <span class="ucat-muted">(${r.n})</span>`}</td></tr>`).join("")}
+            <div class="ucat-card-head"><h2 id="bt-h">Question types</h2><div class="ucat-row"><button type="button" class="ucat-btn ucat-btn-sm" data-act="b-all" data-fk="b-all">All</button><button type="button" class="ucat-btn ucat-btn-sm" data-act="b-clear" data-fk="b-clear">None</button></div></div>
+            ${c.rows.length ? `<div class="ucat-table-wrap"><table class="ucat-tbl"><thead><tr><th scope="col"><span class="ucat-sr">Selected</span></th><th scope="col">Type</th><th scope="col">Qs</th><th scope="col">Done</th><th scope="col">Accuracy ${UI.tip("Fully right on your first try.")}</th></tr></thead><tbody>
+              ${c.rows.map((r) => `<tr><td><input type="checkbox" id="bt-${r.t.id}" name="types" value="${r.t.id}" ${c.selTypes.includes(r.t.id) ? "checked" : ""} data-fk="t-${r.t.id}"></td><th scope="row"><label for="bt-${r.t.id}">${esc(r.t.name)}</label></th><td>${r.available}</td><td>${r.answered}</td><td>${r.acc == null ? '<span class="ucat-muted">–</span>' : `${r.acc}% <span class="ucat-muted">(${r.n})</span>`}</td></tr>`).join("")}
             </tbody></table></div>` : UI.empty("No question types", "This section has no sample questions yet.")}
             ${!c.selTypes.length && c.rows.length ? `<p class="ucat-err">${ic("warn")} Choose at least one question type.</p>` : ""}
           </section>
-          <section class="ucat-card"><fieldset class="ucat-fieldset"><legend><h2>Question pool</h2></legend>
+          <section class="ucat-card"><fieldset class="ucat-fieldset"><legend><h2>Filter ${UI.tip("Missed = your latest answer was wrong, partly right or blank.")}</h2></legend>
             <div class="ucat-radio-row">${pools.map(([v, l]) => `<label class="ucat-pill"><input type="radio" name="pool" value="${v}" ${st.pool === v ? "checked" : ""} data-fk="pool-${v}"><span>${l}</span></label>`).join("")}</div>
-            <p class="ucat-help">${st.pool === "incorrect" ? esc("Previously incorrect: " + R.previouslyIncorrect) : st.pool === "unattempted" ? "Questions you've never submitted an answer for." : st.pool === "bookmarked" ? "Questions you've bookmarked in review." : "Every published question of the selected types."}</p></fieldset></section>
-          <section class="ucat-card"><fieldset class="ucat-fieldset"><legend><h2>Difficulty</h2></legend>
+</fieldset>
+          <fieldset class="ucat-fieldset ucat-fieldset-sub"><legend><span class="ucat-sr">Difficulty</span></legend>
             <div class="ucat-radio-row"><label class="ucat-pill"><input type="checkbox" name="diffAll" ${!c.diffs.length ? "checked" : ""} data-fk="d-all"><span>All</span></label>${A.difficulties.map((d) => `<label class="ucat-pill"><input type="checkbox" name="diff" value="${d.id}" ${c.diffs.includes(d.id) ? "checked" : ""} data-fk="d-${d.id}"><span>${d.name}</span></label>`).join("")}</div>
-            <p class="ucat-help">Difficulty labels are our own editorial estimates, not official UCAT classifications.</p></fieldset></section>
-          <section class="ucat-card"><fieldset class="ucat-fieldset"><legend><h2>Session length</h2></legend>
+</fieldset></section>
+          <section class="ucat-card"><fieldset class="ucat-fieldset"><legend><h2>Questions</h2></legend>
             <div class="ucat-radio-row">${R.lengths.map((n) => `<label class="ucat-pill"><input type="radio" name="len" value="${n}" ${st.len === String(n) ? "checked" : ""} data-fk="len-${n}"><span>${n}</span></label>`).join("")}<label class="ucat-pill"><input type="radio" name="len" value="custom" ${st.len === "custom" ? "checked" : ""} data-fk="len-custom"><span>Custom</span></label></div>
-            ${st.len === "custom" ? `<div class="ucat-inline-field ${c.lenErr ? "has-error" : ""}"><label for="b-custom">Number of questions</label><input id="b-custom" name="custom" inputmode="numeric" value="${esc(st.custom)}" data-fk="custom" aria-describedby="b-custom-help" ${c.lenErr ? 'aria-invalid="true"' : ""}><span class="ucat-help" id="b-custom-help">${c.lenErr ? ic("warn") + " " + esc(c.lenErr) : `${c.qs.length} available with these filters`}</span></div>` : ""}
-            ${c.sel && c.sel.adjusted ? `<p class="ucat-note">${ic("info")} ${plural(c.sel.actual, "question")} instead of ${c.n}: questions that share a passage or data set are kept together, so the session uses ${plural(c.sel.groups, "complete group")}.</p>` : ""}
-            ${c.blocker === "short" ? `<div class="ucat-note is-warn">${ic("warn")} Only ${plural(c.sel.available, "question")} match these filters. <button type="button" class="ucat-btn ucat-btn-sm" data-act="b-use-available" data-fk="use-avail">Use available questions</button></div>` : ""}
-            ${st.recent && !c.qs.length && c.qsNoRecent.length ? `<div class="ucat-note is-warn">${ic("warn")} Excluding questions seen in the last 7 days leaves none. <button type="button" class="ucat-btn ucat-btn-sm" data-act="b-drop-recent" data-fk="drop-recent">Include recent questions</button></div>` : ""}
+            ${st.len === "custom" ? `<div class="ucat-inline-field ${c.lenErr ? "has-error" : ""}"><label for="b-custom" class="ucat-sr">Number of questions</label><input id="b-custom" name="custom" inputmode="numeric" value="${esc(st.custom)}" data-fk="custom" aria-describedby="b-custom-help" ${c.lenErr ? 'aria-invalid="true"' : ""}><span class="ucat-help" id="b-custom-help">${c.lenErr ? ic("warn") + " " + esc(c.lenErr) : `of ${c.qs.length}`}</span></div>` : ""}
+            ${c.sel && c.sel.adjusted ? `<p class="ucat-note">${ic("info")} ${c.sel.actual} questions, so passages stay whole.</p>` : ""}
+            ${c.blocker === "short" ? `<div class="ucat-note is-warn">${ic("warn")} Only ${c.sel.available} available. <button type="button" class="ucat-btn ucat-btn-sm" data-act="b-use-available" data-fk="use-avail">Use ${c.sel.available}</button></div>` : ""}
+            ${st.recent && !c.qs.length && c.qsNoRecent.length ? `<div class="ucat-note is-warn">${ic("warn")} None left after skipping recent ones. <button type="button" class="ucat-btn ucat-btn-sm" data-act="b-drop-recent" data-fk="drop-recent">Include them</button></div>` : ""}
           </fieldset></section>
           <section class="ucat-card"><fieldset class="ucat-fieldset"><legend><h2>Mode</h2></legend>
             <div class="ucat-mode-grid">${Object.entries(R.modes).map(([id, m]) => `<label class="ucat-choice"><input type="radio" name="mode" value="${id}" ${st.mode === id ? "checked" : ""} data-fk="mode-${id}"><span><strong>${m.name}</strong><small>${esc(m.blurb)}</small></span></label>`).join("")}</div></fieldset>
-            ${st.mode === "timed" ? `<div class="ucat-timing"><h3>Timing <span class="ucat-badge">Practice setting</span></h3>
-              <p>Suggested: <strong>${c.sel ? U.dur(Math.round(c.sel.actual * per)) : "–"}</strong> <span class="ucat-muted">(${c.sel ? c.sel.actual : 0} questions × ${Math.round(per * 10) / 10} s, the real ${esc(c.sec.short)} pace for ${esc(accName)})</span></p>
-              <div class="ucat-dur ${c.durErr ? "has-error" : ""}"><span id="b-dur-l">Custom duration</span><label><span class="ucat-sr">Minutes</span><input name="mins" inputmode="numeric" value="${esc(st.mins)}" placeholder="min" aria-labelledby="b-dur-l" data-fk="mins"></label> : <label><span class="ucat-sr">Seconds</span><input name="secs" inputmode="numeric" value="${esc(st.secs)}" placeholder="sec" data-fk="secs"></label>
-                ${st.mins !== "" || st.secs !== "" ? `<button type="button" class="ucat-linkbtn" data-act="b-suggested" data-fk="sugg">Use suggested</button>` : ""}</div>
+            ${st.mode === "timed" ? `<div class="ucat-timing"><p>Time limit: <strong>${c.sel ? U.dur(Math.round(c.sel.actual * per)) : "–"}</strong> ${UI.tip(`Real ${c.sec.short} pace: ${Math.round(per * 10) / 10} s a question (${accName}).`)}</p>
+              <div class="ucat-dur ${c.durErr ? "has-error" : ""}"><span id="b-dur-l">Custom</span><label><span class="ucat-sr">Minutes</span><input name="mins" inputmode="numeric" value="${esc(st.mins)}" placeholder="min" aria-labelledby="b-dur-l" data-fk="mins"></label> : <label><span class="ucat-sr">Seconds</span><input name="secs" inputmode="numeric" value="${esc(st.secs)}" placeholder="sec" data-fk="secs"></label>
+                ${st.mins !== "" || st.secs !== "" ? `<button type="button" class="ucat-linkbtn" data-act="b-suggested" data-fk="sugg">Reset</button>` : ""}</div>
               ${c.durErr ? `<p class="ucat-err">${ic("warn")} ${esc(c.durErr)}</p>` : ""}</div>` : ""}
           </section>
-          <section class="ucat-card"><h2>More options</h2>
-            <label class="ucat-check"><input type="checkbox" name="recent" ${st.recent ? "checked" : ""} data-fk="recent"> Exclude questions seen in the last ${R.recentDays} days</label>
-            <label class="ucat-check"><input type="checkbox" name="shuffle" ${st.shuffle === "1" ? "checked" : ""} data-fk="shuffle"> Shuffle question groups <span class="ucat-muted">(questions inside a passage stay in order; answer options never move)</span></label>
+          <section class="ucat-card"><h2>Options</h2>
+            <label class="ucat-check"><input type="checkbox" name="recent" ${st.recent ? "checked" : ""} data-fk="recent"> Skip questions seen this week</label>
+            <label class="ucat-check"><input type="checkbox" name="shuffle" ${st.shuffle === "1" ? "checked" : ""} data-fk="shuffle"> Shuffle</label>
           </section>
         </form>
         <aside class="ucat-card ucat-summary" aria-labelledby="bs-h">
-          <h2 id="bs-h">Session summary</h2>
+          <h2 id="bs-h" class="ucat-sr">Summary</h2>
+          <p class="ucat-sum-big"><strong>${c.sel && !c.blocker ? c.sel.actual : "–"}</strong> <span>${esc(c.sec.short)} questions</span></p>
           <dl class="ucat-dl">
-            <dt>Section</dt><dd>${esc(c.sec.name)}</dd>
-            <dt>Types</dt><dd>${typeNames.length ? (typeNames.length === c.rows.length ? "All types" : esc(typeNames.join(", "))) : '<span class="ucat-err-text">None selected</span>'}</dd>
-            <dt>Pool</dt><dd>${esc(pools.find((p) => p[0] === st.pool)[1])}${c.diffs.length ? ", " + esc(c.diffs.map(A.difficultyName).join(", ")) : ""}</dd>
-            <dt>Questions</dt><dd><strong>${c.sel && !c.blocker ? c.sel.actual : "–"}</strong>${c.sel && c.sel.adjusted ? ` <span class="ucat-muted">(asked for ${c.n})</span>` : ""}</dd>
+            ${typeNames.length && typeNames.length !== c.rows.length ? `<dt>Types</dt><dd>${esc(typeNames.join(", "))}</dd>` : !typeNames.length ? `<dt>Types</dt><dd><span class="ucat-err-text">None</span></dd>` : ""}
+            ${st.pool !== "all" || c.diffs.length ? `<dt>Filter</dt><dd>${esc(pools.find((p) => p[0] === st.pool)[1])}${c.diffs.length ? ", " + esc(c.diffs.map(A.difficultyName).join(", ")) : ""}</dd>` : ""}
             <dt>Mode</dt><dd>${esc(R.modes[st.mode].name)}</dd>
-            <dt>Duration</dt><dd>${st.mode === "timed" ? (c.dur ? U.dur(c.dur) + (st.mins !== "" || st.secs !== "" ? " (custom)" : " (suggested)") : "–") : "No countdown"}</dd>
+            <dt>Time</dt><dd>${st.mode === "timed" ? (c.dur ? U.dur(c.dur) : "–") : "No limit"}</dd>
           </dl>
           ${c.blocker && c.blocker !== "short" ? `<p class="ucat-note is-warn" id="b-why">${ic("info")} ${esc(c.blocker)}</p>` : short ? `<p class="ucat-note is-warn" id="b-why">${ic("info")} Not enough questions for that length.</p>` : ""}
           <div class="ucat-summary-actions"><button type="button" class="ucat-btn" data-act="b-reset" data-fk="reset">Reset</button>
-            <button type="button" class="ucat-btn ucat-btn-primary" data-act="b-start" data-fk="start" ${canStart ? "" : 'disabled aria-describedby="b-why"'}>Start session</button></div>
+            <button type="button" class="ucat-btn ucat-btn-primary" data-act="b-start" data-fk="start" ${canStart ? "" : 'disabled aria-describedby="b-why"'}>Start</button></div>
         </aside>
       </div></div>`;
   }
@@ -344,18 +342,17 @@
           <a class="ucat-btn" href="${reviewHref(s.items[0].qid, "all")}">Review all</a>
           <button type="button" class="ucat-btn" data-act="r-retry" ${missed ? "" : 'disabled title="Nothing to retry"'}>Retry missed (${missed})</button>
           <button type="button" class="ucat-btn" data-act="r-similar">Practise similar</button>
-          <a class="ucat-btn ucat-btn-ghost" href="${A.href("/app/overview")}">Back to overview</a>
         </div>
       </section>
       <section class="ucat-stats" aria-label="Summary">
-        ${tile("Correct", r.correct, `of ${r.total}`)}${tile("Incorrect", r.incorrect + r.partial, r.partial ? `${r.partial} partly correct` : "")}${tile("Unanswered", r.unanswered)}
-        ${tile("Raw marks", `${U.fmtMarks(r.marks)} / ${r.max}`, "", "Marks earned, including partial credit (Decision Making Yes/No sets earn 1 of 2 marks with one statement wrong). Not a scaled UCAT score.")}
-        ${tile("Accuracy", acc + "%", "fully correct", "Questions answered fully correctly divided by all questions in the session. Partly correct and unanswered questions count as not correct.")}
-        ${tile("Active time", U.dur(r.activeSeconds), r.elapsedSeconds !== r.activeSeconds ? `${U.dur(r.elapsedSeconds)} elapsed` : "", "Active time counts time a question was on screen while this tab was visible. Elapsed time runs from Begin to submission.")}
+        ${tile("Score", `${U.fmtMarks(r.marks)} / ${r.max}`, "raw marks", "Includes partial marks. Not a scaled UCAT score.")}
+        ${tile("Correct", `${r.correct} / ${r.total}`, [r.partial ? `${r.partial} partly` : "", r.unanswered ? `${r.unanswered} blank` : ""].filter(Boolean).join(" · "))}
+        ${tile("Accuracy", acc + "%", "", "Fully correct ÷ all questions.")}
+        ${tile("Time", U.dur(r.activeSeconds), "", "Time with a question on screen.")}
       </section>
       ${s.kind === "mock" ? mockBreakdown(s) : ""}
       <section class="ucat-card"><div class="ucat-card-head"><h2>Time per question</h2>
-        <div class="ucat-seg ucat-seg-sm" role="group" aria-label="Chart grouping"><button type="button" aria-pressed="${q.chart !== "group"}" class="${q.chart !== "group" ? "is-on" : ""}" data-act="r-chart" data-mode="q">Question</button><button type="button" aria-pressed="${q.chart === "group"}" class="${q.chart === "group" ? "is-on" : ""}" data-act="r-chart" data-mode="group">Group by passage</button></div></div>
+        <div class="ucat-seg ucat-seg-sm" role="group" aria-label="Chart grouping"><button type="button" aria-pressed="${q.chart !== "group"}" class="${q.chart !== "group" ? "is-on" : ""}" data-act="r-chart" data-mode="q">Question</button><button type="button" aria-pressed="${q.chart === "group"}" class="${q.chart === "group" ? "is-on" : ""}" data-act="r-chart" data-mode="group">By passage</button></div></div>
         ${A.timeChart(s, q.chart === "group")}
       </section>
       <section class="ucat-card" aria-labelledby="rq-h">
@@ -384,7 +381,7 @@
         for (let i = sec.start; i < sec.end; i++) { const r = s.result.items[i]; m += r.marks; mx += r.max; if (r.outcome === "correct") ok++; if (r.outcome === "unanswered") un++; t += s.responses[i].activeSeconds; }
         const used = s.mock.done[k] && s.mock.done[k].usedSec != null ? s.mock.done[k].usedSec : t;
         return `<tr><th scope="row">${esc(A.section(sec.section).name)}</th><td>${U.fmtMarks(m)} / ${mx}</td><td>${U.pct(ok, n)}%</td><td>${un}</td><td>${U.dur(used)}</td><td>${U.dur(sec.seconds)}</td></tr>`;
-      }).join("")}</tbody></table></div><p class="ucat-muted">Raw marks only. Official UCAT scores are scaled from 300 to 900 by a method that isn't published, so no conversion is shown.</p></section>`;
+      }).join("")}</tbody></table></div><p class="ucat-muted ucat-small">Raw marks only (official scaling isn't published).</p></section>`;
   }
 
   /* Bar chart of active seconds per question (or per passage group). */
@@ -513,7 +510,6 @@
     UI.dialog(`<h2 id="ucatDlgTitle">Report a problem</h2><form class="ucat-form" novalidate>
       <fieldset class="ucat-fieldset"><legend>What's wrong?</legend>${R.reportCategories.map((c, k) => `<label class="ucat-check"><input type="radio" name="category" value="${c.id}" ${k === 0 ? "checked" : ""}> ${c.name}</label>`).join("")}</fieldset>
       ${UI.field({ id: "rp-text", label: "Details (optional)", type: "textarea", attrs: 'name="text" rows="4"' })}
-      <p class="ucat-help">Reports go to the content team. Your result won't change automatically.</p>
       <p class="ucat-form-error" role="alert" hidden></p>
       <div class="ucat-dlg-actions"><button type="button" class="ucat-btn" data-dlg="close">Cancel</button><button type="submit" class="ucat-btn ucat-btn-primary">Send report</button></div></form>`, {
       onAction() {},

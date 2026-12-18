@@ -128,7 +128,7 @@
   UI.formData = (form) => { const o = {}; new FormData(form).forEach((v, k) => { if (k in o) { o[k] = [].concat(o[k], v); } else o[k] = v; }); return o; };
   UI.isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(s).trim());
 
-  UI.empty = (title, text, action) => `<div class="ucat-empty"><p class="ucat-empty-title">${esc(title)}</p><p>${text}</p>${action || ""}</div>`;
+  UI.empty = (title, text, action) => `<div class="ucat-empty"><p class="ucat-empty-title">${esc(title)}</p>${text ? `<p>${text}</p>` : ""}${action || ""}</div>`;
   UI.badge = (text, tone) => `<span class="ucat-badge ${tone ? "is-" + tone : ""}">${esc(text)}</span>`;
   UI.outcome = (o) => {
     const map = { correct: ["check", "good", "Correct"], partial: ["check", "warn", "Partly correct"], incorrect: ["x", "bad", "Incorrect"], unanswered: ["info", "muted", "Unanswered"] };

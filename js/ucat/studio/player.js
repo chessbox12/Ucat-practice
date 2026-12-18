@@ -267,16 +267,15 @@
       <h1 data-pfocus tabindex="-1">${esc(s.title)}</h1>
       <dl class="ucat-dl">
         <dt>${secs.length > 1 ? "Subtests" : "Section"}</dt><dd>${esc(secs.join(", "))}</dd>
-        <dt>Questions</dt><dd>${s.items.length}${s.config && s.config.adjusted ? ` <span class="ucat-muted">(adjusted from ${s.config.requested} to keep passages whole)</span>` : ""}</dd>
+        <dt>Questions</dt><dd>${s.items.length}${s.config && s.config.adjusted ? ` <span class="ucat-muted">(passages kept whole)</span>` : ""}</dd>
         <dt>Mode</dt><dd>${mock ? "Exam conditions" : esc(mode.name)}</dd>
         <dt>Timing</dt><dd>${mock ? s.sections.map((x) => `${esc(A.section(x.section).short)} ${U.dur(x.seconds)}`).join(" · ") + (s.breakSec ? ` · ${U.dur(s.breakSec)} of rest breaks` : "") : s.mode === "timed" ? U.dur(s.durationSec) + " countdown" : "No countdown"}</dd>
       </dl>
-      <h2>Before you begin</h2>
-      <ul class="ucat-ready-list">${mock ? `<li>Each subtest starts with a timed instruction screen, then its own countdown. Time keeps running if you leave or refresh.</li><li>You can move around, flag and review within a subtest, but you can't go back to a subtest once it ends.</li><li>When a subtest's time runs out it ends straight away and the next one begins.</li>${s.breakSec ? "<li>Rest breaks appear between subtests. You can end a break early.</li>" : ""}`
-        : s.mode === "tutor" ? "<li>Choose an answer, then press Check answer to lock it in and see the explanation.</li><li>There's no countdown; elapsed time is shown for reference.</li>"
-        : s.mode === "untimed" ? "<li>Change answers as often as you like. Marks and explanations appear after you submit.</li><li>There's no countdown; elapsed time is shown for reference.</li>"
-        : "<li>The countdown starts when you press Begin and keeps running if you leave or refresh.</li><li>Change answers until you submit or time runs out. Marks and explanations appear afterwards.</li>"}
-        <li>Use the Navigator to jump between questions and see which are unanswered or flagged. Press <kbd>?</kbd> for keyboard shortcuts.</li></ul>
+      <ul class="ucat-ready-list">${mock ? `<li>${ic("clock")} The clock keeps running if you leave</li><li>${ic("flag")} No going back once a subtest ends</li>`
+        : s.mode === "tutor" ? `<li>${ic("check")} Check each answer as you go</li>`
+        : s.mode === "untimed" ? `<li>${ic("check")} Marked when you finish</li>`
+        : `<li>${ic("clock")} The clock keeps running if you leave</li>`}
+        <li>${ic("keyboard")} Press <kbd>?</kbd> for shortcuts</li></ul>
       <div class="ucat-form-actions"><button type="button" class="ucat-btn" data-act="p-back">${mock ? "Back to mocks" : "Back to configuration"}</button><button type="button" class="ucat-btn ucat-btn-primary" data-act="p-begin">Begin</button></div>
     </div></div>`);
   }

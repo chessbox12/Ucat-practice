@@ -528,3 +528,15 @@
 .ucat-tag.is-good { border-color: var(--u-good); color: var(--u-good); }
 .ucat-eyebrow .ucat-outcome, .ucat-eyebrow .ucat-badge { text-transform: none; letter-spacing: 0; }
 .ucat-ms-review tr.is-good td:nth-child(2) { color: var(--u-good); } .ucat-ms-review tr.is-bad td:nth-child(2) { color: var(--u-bad); }
+.ucat-sum-big { margin: 0 0 6px; display: flex; align-items: baseline; gap: 8px; }
+.ucat-sum-big strong { font-size: 2.4rem; letter-spacing: -0.03em; line-height: 1; }
+.ucat-sum-big span { color: var(--u-muted); font-weight: 500; }
+.ucat-sec-big { margin: 4px 0 0; display: flex; align-items: baseline; gap: 6px; }
+.ucat-sec-big strong { font-size: 1.8rem; letter-spacing: -0.02em; }
+.ucat-fieldset-sub { margin-top: 12px !important; }
+.ucat-ready-list { list-style: none; padding: 0; display: grid; gap: 10px; margin: 6px 0 18px; }
+.ucat-ready-list li { display: flex; gap: 10px; align-items: center; color: var(--u-muted); }
+.ucat-ready-list .ucat-i { color: var(--u-text); }
+.ucat-mock-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; color: var(--u-muted); font-size: .92rem; margin: 0; }
+.ucat-mock-meta span { color: var(--u-line-strong); }
+.ucat-mock-meta .ucat-i { width: 16px; height: 16px; }
