@@ -152,9 +152,9 @@ body.dark-theme .ucat-root, body.dark-theme .ucat-calc {
 .ucat-score { background: var(--u-card); border: 1px solid var(--u-line); border-radius: var(--u-radius); padding: 16px; display: flex; flex-direction: column; color: var(--u-muted); }
 .ucat-score-big { font-size: 2rem; font-weight: 800; color: var(--u-text); font-variant-numeric: tabular-nums; }
 .ucat-review { padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
-.ucat-review li { background: var(--u-card); border: 1px solid var(--u-line); border-left: 4px solid; border-radius: 10px; }
-.ucat-review li.is-right { border-left-color: var(--u-good); }
-.ucat-review li.is-wrong { border-left-color: var(--u-bad); }
+.ucat-review > li { background: var(--u-card); border: 1px solid var(--u-line); border-left: 4px solid; border-radius: 10px; }
+.ucat-review > li.is-right { border-left-color: var(--u-good); }
+.ucat-review > li.is-wrong { border-left-color: var(--u-bad); }
 .ucat-review summary { cursor: pointer; padding: 12px 14px; }
 .ucat-review-mark { font-weight: 800; margin-right: 4px; }
 .is-right .ucat-review-mark { color: var(--u-good); }
@@ -187,3 +187,31 @@ body.dark-theme .ucat-root, body.dark-theme .ucat-calc {
   .ucat-calc { right: 12px; bottom: 80px; }
 }
 @media (prefers-reduced-motion: reduce) { .ucat-root *, .ucat-calc * { transition: none !important; animation: none !important; } }
+
+/* Decision Making: multi-statement Yes/No, premises, Venn diagrams */
+.ucat-ms { display: flex; flex-direction: column; gap: 8px; }
+.ucat-ms-row { display: flex; align-items: center; gap: 12px; justify-content: space-between; padding: 10px 12px; border: 1px solid var(--u-line); border-radius: 10px; }
+.ucat-ms-row.is-correct { border-color: var(--u-good); background: var(--u-good-soft); }
+.ucat-ms-row.is-wrong { border-color: var(--u-bad); background: var(--u-bad-soft); }
+.ucat-ms-btns { display: flex; gap: 6px; flex: none; }
+.ucat-ms-btn { position: relative; cursor: pointer; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--u-line); font-weight: 700; background: var(--u-card); }
+.ucat-ms-btn input { position: absolute; opacity: 0; pointer-events: none; }
+.ucat-ms-btn:hover { border-color: var(--u-accent); }
+.ucat-ms-btn:focus-within { outline: 3px solid var(--u-accent); outline-offset: 2px; }
+.ucat-ms-btn.is-chosen { background: var(--u-accent); color: var(--u-accent-ink); border-color: var(--u-accent); }
+.ucat-ms-btn.is-key { box-shadow: 0 0 0 2px var(--u-good); }
+.ucat-ms-review { padding-left: 20px; }
+.ucat-ms-review li { margin-bottom: 6px; }
+.ucat-ms-review span { display: block; color: var(--u-muted); font-size: 0.9rem; }
+.ucat-premises { padding-left: 20px; margin: 8px 0 0; }
+.ucat-premises li { margin-bottom: 6px; font-weight: 600; }
+.ucat-dm-question { font-size: 1.1rem; font-weight: 700; }
+.ucat-venn { width: 100%; max-width: 380px; height: auto; display: block; margin: 8px auto 0; }
+.ucat-venn circle { fill-opacity: 0.14; stroke-width: 2; }
+.ucat-venn-c1 { fill: #0f766e; stroke: #0f766e; }
+.ucat-venn-c2 { fill: #7c3aed; stroke: #7c3aed; }
+.ucat-venn-c3 { fill: #d97706; stroke: #d97706; }
+.ucat-venn-box { fill: none; stroke: var(--u-line); }
+.ucat-venn-n { font: 700 16px system-ui, sans-serif; fill: var(--u-text); }
+.ucat-venn-label { font: 600 13px system-ui, sans-serif; fill: var(--u-muted); }
+@media (max-width: 520px) { .ucat-ms-row { flex-direction: column; align-items: flex-start; } }
