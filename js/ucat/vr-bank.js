@@ -395,6 +395,11 @@
     calculator: false,           // no calculator in the real VR subtest
     setupBlurb: "Each passage is followed by 4 questions: decide whether a statement is True, False or Can't tell from the passage alone, or pick the best of 4 answers. Use only what the passage says, not outside knowledge.",
     passages: PASSAGES,
+    // Practice categories filter questions by kind; count() caps the size of
+    // a practice set because the passage bank is finite.
+    categories: [{ id: "mc", label: "Reading comprehension" }, { id: "tf", label: "True / False / Can't tell" }],
+    matches: (catId, set, q) => q.kind === catId,
+    count: (catId) => PASSAGES.reduce((n, p) => n + p.questions.filter((x) => !catId || x.type === catId).length, 0),
     generateSets,
     _setRandom(fn) { rand = fn || Math.random; },
   };
