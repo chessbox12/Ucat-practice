@@ -19,7 +19,7 @@
   // question source once a section is built; null = coming soon.
   const SECTIONS = [
     { id: "vr", name: "Verbal Reasoning", blurb: "Read short passages and judge what follows from them.", questions: 44, minutes: 22, bank: () => root.UCAT_VR },
-    { id: "dm", name: "Decision Making", blurb: "Logic puzzles, syllogisms, data and probability.", questions: 35, minutes: 37, bank: null },
+    { id: "dm", name: "Decision Making", blurb: "Logic puzzles, syllogisms, data and probability.", questions: 35, minutes: 37, bank: () => root.UCAT_DM },
     { id: "qr", name: "Quantitative Reasoning", blurb: "Tables, rates, percentages and money: maths under time pressure.", questions: 36, minutes: 26, bank: () => root.UCAT_QR },
     { id: "sj", name: "Situational Judgement", blurb: "Rate responses to realistic clinical and study scenarios.", questions: 69, minutes: 26, bank: null },
   ];
@@ -63,6 +63,31 @@
   }
   function item(i) { const [si, qi] = test.items[i]; return { set: test.sets[si], q: test.sets[si].questions[qi], si, qi }; }
 
+  /* Marks: single-answer = 1. Multi-statement (5 Yes/No) = 2 if all right,
+   * 1 if exactly one is wrong (or unanswered), else 0 — UCAT DM style. */
+  const isMulti = (q) => q.kind === "multi";
+  const maxMarks = (q) => (isMulti(q) ? 2 : 1);
+  function marks(q, a) {
+    if (a == null) return 0;
+    if (!isMulti(q)) return a === q.answer ? 1 : 0;
+    const wrong = q.answers.filter((v, k) => a[k] !== v).length;
+    return wrong === 0 ? 2 : wrong === 1 ? 1 : 0;
+  }
+  const isAnswered = (q, a) => (isMulti(q) ? Array.isArray(a) && a.every((v) => v != null) : a != null);
+  function totals() {
+    let got = 0, max = 0;
+    test.items.forEach((_, i) => { const { q } = item(i); got += marks(q, test.answers[i]); max += maxMarks(q); });
+    return { got, max };
+  }
+  const YN = (v) => (v == null ? "—" : v ? "Yes" : "No");
+  function answerText(q, a) {
+    if (isMulti(q)) return a ? a.map(YN).join(", ") : "not answered";
+    return a == null ? "not answered" : L[a] + ". " + esc(q.options[a]);
+  }
+  function correctText(q) {
+    return isMulti(q) ? q.answers.map(YN).join(", ") : L[q.answer] + ". " + esc(q.options[q.answer]);
+  }
+
   function accrue() {
     if (!test || test.finished) return;
     const t = now(); test.spent[test.cur] += (t - test.lastTick) / 1000; test.lastTick = t;
@@ -73,9 +98,9 @@
     test.finished = true; test.endedAt = now();
     clearInterval(tick); tick = null;
     if (calc) calc.close();
-    const correct = test.items.reduce((n, _, i) => n + (test.answers[i] === item(i).q.answer ? 1 : 0), 0);
+    const t = totals();
     const hist = load(STORE_HISTORY, []);
-    hist.unshift({ id: test.id, section: test.section, mode: test.mode, at: test.endedAt, correct, total: test.items.length, seconds: Math.round((test.endedAt - test.startedAt) / 1000) });
+    hist.unshift({ id: test.id, section: test.section, mode: test.mode, at: test.endedAt, correct: t.got, total: t.max, seconds: Math.round((test.endedAt - test.startedAt) / 1000) });
     save(STORE_HISTORY, hist.slice(0, HISTORY_MAX));
     drop(STORE_ACTIVE);
     go("results");
@@ -169,7 +194,7 @@
     const sec = sectionById(test.section);
     const practice = test.mode === "practice", checked = practice && test.checked[i];
     const chosen = test.answers[i];
-    const opts = q.options.map((o, k) => {
+    const opts = isMulti(q) ? multiHtml(q, chosen, checked) : q.options.map((o, k) => {
       let cls = "ucat-option";
       if (chosen === k) cls += " is-chosen";
       if (checked && k === q.answer) cls += " is-correct";
@@ -191,10 +216,10 @@
           <div class="ucat-stimulus"><h2 class="ucat-set-title">${esc(set.title)}</h2>${set.stimulusHtml}</div>
           <div class="ucat-question">
             <p class="ucat-prompt">${esc(q.prompt)}</p>
-            <div class="ucat-options" role="radiogroup">${opts}</div>
+            <div class="ucat-options" ${isMulti(q) ? "" : 'role="radiogroup"'}>${opts}</div>
             ${checked ? `
-              <div class="ucat-feedback ${chosen === q.answer ? "is-right" : "is-wrong"}" role="status">
-                <strong>${chosen === q.answer ? "Correct." : chosen == null ? `Not answered. The answer is ${L[q.answer]}.` : `Not quite. The answer is ${L[q.answer]}.`}</strong>
+              <div class="ucat-feedback ${marks(q, chosen) === maxMarks(q) ? "is-right" : "is-wrong"}" role="status">
+                <strong>${feedbackHead(q, chosen)}</strong>
                 <p>${esc(q.explanation)}</p>
               </div>` : ""}
           </div>
@@ -204,7 +229,7 @@
           <span class="ucat-spacer"></span>
           <button class="ucat-btn" data-action="prev" ${i === 0 ? "disabled" : ""} title="Previous (Alt+P)">Previous</button>
           ${practice && !checked
-            ? `<button class="ucat-btn ucat-btn-primary" data-action="check" ${chosen == null ? "disabled" : ""}>Check answer</button>`
+            ? `<button class="ucat-btn ucat-btn-primary" data-action="check" ${isAnswered(q, chosen) ? "" : "disabled"}>Check answer</button>`
             : i < n - 1
               ? `<button class="ucat-btn ucat-btn-primary" data-action="next" title="Next (Alt+N)">Next</button>`
               : `<button class="ucat-btn ucat-btn-primary" data-action="${practice ? "finish" : "navigator"}">${practice ? "See results" : "Review and end"}</button>`}
@@ -213,16 +238,32 @@
       </section>`;
   }
 
+  function multiHtml(q, chosen, checked) {
+    return `<div class="ucat-ms">` + q.statements.map((st, k) => {
+      const v = chosen ? chosen[k] : null;
+      const state = checked ? (v === q.answers[k] ? " is-correct" : " is-wrong") : "";
+      const btn = (val, label) => `<label class="ucat-ms-btn${v === val ? " is-chosen" : ""}${checked && q.answers[k] === val ? " is-key" : ""}"><input type="radio" name="ucat-ms-${k}" value="${val ? "Y" : "N"}" ${v === val ? "checked" : ""} ${checked ? "disabled" : ""}>${label}</label>`;
+      return `<div class="ucat-ms-row${state}" role="radiogroup" aria-label="Statement ${k + 1}"><span class="ucat-ms-text">${esc(st)}</span><span class="ucat-ms-btns">${btn(true, "Yes")}${btn(false, "No")}</span></div>`;
+    }).join("") + `</div>`;
+  }
+  function feedbackHead(q, a) {
+    if (isMulti(q)) {
+      const m = marks(q, a);
+      return m === 2 ? "All correct: 2 marks." : m === 1 ? "One wrong: 1 mark." : `0 marks. Correct answers: ${correctText(q)}.`;
+    }
+    return a === q.answer ? "Correct." : a == null ? `Not answered. The answer is ${L[q.answer]}.` : `Not quite. The answer is ${L[q.answer]}.`;
+  }
+
   function navigatorHtml() {
     const n = test.items.length;
-    const unanswered = test.answers.filter((a) => a == null).length;
+    const unanswered = test.items.filter((_, k) => !isAnswered(item(k).q, test.answers[k])).length;
     const flagged = test.flagged.filter(Boolean).length;
     return `
       <div class="ucat-dialog" role="dialog" aria-modal="true" aria-labelledby="ucatNavTitle">
         <h2 id="ucatNavTitle">Review your answers</h2>
         <p>${n - unanswered} answered · ${unanswered} not answered · ${flagged} flagged${test.deadline ? ` · ${mmss(remaining())} left` : ""}</p>
         <div class="ucat-nav-grid">
-          ${test.items.map((_, k) => `<button class="ucat-nav-cell ${test.answers[k] != null ? "is-answered" : ""} ${test.flagged[k] ? "is-flagged" : ""} ${k === test.cur ? "is-current" : ""}" data-action="goto" data-i="${k}" aria-label="Question ${k + 1}${test.answers[k] == null ? ", not answered" : ""}${test.flagged[k] ? ", flagged" : ""}">${k + 1}</button>`).join("")}
+          ${test.items.map((_, k) => `<button class="ucat-nav-cell ${isAnswered(item(k).q, test.answers[k]) ? "is-answered" : ""} ${test.flagged[k] ? "is-flagged" : ""} ${k === test.cur ? "is-current" : ""}" data-action="goto" data-i="${k}" aria-label="Question ${k + 1}${isAnswered(item(k).q, test.answers[k]) ? "" : ", not answered"}${test.flagged[k] ? ", flagged" : ""}">${k + 1}</button>`).join("")}
         </div>
         <div class="ucat-legend"><span class="ucat-nav-cell is-answered"></span> Answered <span class="ucat-nav-cell"></span> Not answered <span class="ucat-nav-cell is-flagged"></span> Flagged</div>
         <div class="ucat-row ucat-row-end">
@@ -235,7 +276,7 @@
   }
 
   function confirmHtml() {
-    const unanswered = test.answers.filter((a) => a == null).length;
+    const unanswered = test.items.filter((_, k) => !isAnswered(item(k).q, test.answers[k])).length;
     return `
       <div class="ucat-dialog" role="alertdialog" aria-modal="true" aria-labelledby="ucatEndTitle">
         <h2 id="ucatEndTitle">End ${test.mode === "timed" ? "the test" : "this practice"}?</h2>
@@ -250,11 +291,12 @@
   function resultsView() {
     const n = test.items.length;
     const rows = test.items.map((_, i) => ({ i, ...item(i), a: test.answers[i] }));
-    const correct = rows.filter((r) => r.a === r.q.answer).length;
-    const pctScore = Math.round((correct / n) * 100);
+    const { got, max } = totals();
+    const pctScore = Math.round((got / max) * 100);
+    const multi = rows.some((r) => isMulti(r.q));
     const total = Math.round((test.endedAt - test.startedAt) / 1000);
     const topics = {};
-    rows.forEach((r) => { const t = (topics[r.set.title] = topics[r.set.title] || { c: 0, n: 0, s: 0 }); t.n++; t.s += test.spent[r.i]; if (r.a === r.q.answer) t.c++; });
+    rows.forEach((r) => { const t = (topics[r.set.title] = topics[r.set.title] || { c: 0, n: 0, s: 0 }); t.n++; t.s += test.spent[r.i]; t.c += marks(r.q, r.a); t.m = (t.m || 0) + maxMarks(r.q); });
     const sec = sectionById(test.section);
     const target = (sec.minutes * 60) / sec.questions;
     return `
@@ -262,13 +304,13 @@
         <button class="ucat-link" data-action="home">← All sections</button>
         <h1>${esc(sec.name)} results</h1>
         <div class="ucat-score-row">
-          <div class="ucat-score"><span class="ucat-score-big">${correct}/${n}</span><span>${pctScore}% correct</span></div>
+          <div class="ucat-score"><span class="ucat-score-big">${got}/${max}</span><span>${pctScore}% ${multi ? "of marks" : "correct"}</span></div>
           <div class="ucat-score"><span class="ucat-score-big">${mmss(total)}</span><span>total time</span></div>
           <div class="ucat-score"><span class="ucat-score-big">${Math.round(total / n)}s</span><span>per question (real test pace: ${Math.round(target)}s)</span></div>
         </div>
         <h2>By set</h2>
-        <table class="ucat-table"><thead><tr><th>Set</th><th>Correct</th><th>Time per question</th></tr></thead><tbody>
-          ${Object.keys(topics).map((t) => `<tr><td>${esc(t)}</td><td>${topics[t].c}/${topics[t].n}</td><td>${Math.round(topics[t].s / topics[t].n)}s</td></tr>`).join("")}
+        <table class="ucat-table"><thead><tr><th>Set</th><th>${multi ? "Marks" : "Correct"}</th><th>Time per question</th></tr></thead><tbody>
+          ${Object.keys(topics).map((t) => `<tr><td>${esc(t)}</td><td>${topics[t].c}/${topics[t].m}</td><td>${Math.round(topics[t].s / topics[t].n)}s</td></tr>`).join("")}
         </tbody></table>
         <div class="ucat-row">
           <button class="ucat-btn ucat-btn-primary" data-action="again">Try a new ${test.mode === "timed" ? "test" : "set"}</button>
@@ -277,12 +319,12 @@
         <h2>Review every question</h2>
         <ol class="ucat-review">
           ${rows.map((r) => `
-            <li class="${r.a === r.q.answer ? "is-right" : "is-wrong"}">
+            <li class="${marks(r.q, r.a) === maxMarks(r.q) ? "is-right" : "is-wrong"}">
               <details>
-                <summary><span class="ucat-review-mark">${r.a === r.q.answer ? "✓" : "✗"}</span> Q${r.i + 1} · ${esc(r.set.title)}: ${esc(r.q.prompt)}</summary>
+                <summary><span class="ucat-review-mark">${marks(r.q, r.a) === maxMarks(r.q) ? "✓" : marks(r.q, r.a) > 0 ? "½" : "✗"}</span> Q${r.i + 1} · ${esc(r.set.title)}: ${isMulti(r.q) ? `${r.q.statements.length} statements (${marks(r.q, r.a)}/2 marks)` : esc(r.q.prompt)}</summary>
                 <div class="ucat-review-body">
                   <div class="ucat-stimulus ucat-stimulus-small">${r.set.stimulusHtml}</div>
-                  <p>Your answer: <strong>${r.a == null ? "not answered" : L[r.a] + ". " + esc(r.q.options[r.a])}</strong><br>Correct answer: <strong>${L[r.q.answer]}. ${esc(r.q.options[r.q.answer])}</strong></p>
+                  ${isMulti(r.q) ? `<ol class="ucat-ms-review">${r.q.statements.map((st, k) => `<li>${esc(st)} <span>Your answer: <strong>${YN(r.a && r.a[k])}</strong> · Correct: <strong>${YN(r.q.answers[k])}</strong></span></li>`).join("")}</ol><p>Marks: <strong>${marks(r.q, r.a)}/2</strong></p>` : `<p>Your answer: <strong>${answerText(r.q, r.a)}</strong><br>Correct answer: <strong>${correctText(r.q)}</strong></p>`}
                   <p class="ucat-explain">${esc(r.q.explanation)}</p>
                 </div>
               </details>
@@ -342,7 +384,7 @@
       case "navigator": overlay(navigatorHtml()); break;
       case "goto": moveTo(Number(b.dataset.i)); break;
       case "goto-first": {
-        const k = b.dataset.kind === "flagged" ? test.flagged.indexOf(true) : test.answers.indexOf(null);
+        const k = b.dataset.kind === "flagged" ? test.flagged.indexOf(true) : test.items.findIndex((_, j) => !isAnswered(item(j).q, test.answers[j]));
         if (k >= 0) moveTo(k);
         break;
       }
@@ -353,8 +395,22 @@
   }
 
   function onChange(e) {
-    if (e.target.name !== "ucat-opt" || !test || test.finished) return;
+    if (!test || test.finished) return;
     if (test.mode === "practice" && test.checked[test.cur]) return;
+    const ms = /^ucat-ms-(\d)$/.exec(e.target.name);
+    if (ms) {
+      const q = item(test.cur).q, k = Number(ms[1]);
+      const a = Array.isArray(test.answers[test.cur]) ? test.answers[test.cur] : q.statements.map(() => null);
+      a[k] = e.target.value === "Y";
+      test.answers[test.cur] = a;
+      persist();
+      const row = el.querySelectorAll(".ucat-ms-row")[k];
+      row.querySelectorAll(".ucat-ms-btn").forEach((lab) => lab.classList.toggle("is-chosen", lab.querySelector("input").checked));
+      const chk = el.querySelector('[data-action="check"]');
+      if (chk) chk.disabled = !isAnswered(q, a);
+      return;
+    }
+    if (e.target.name !== "ucat-opt") return;
     test.answers[test.cur] = Number(e.target.value);
     persist();
     // Update classes in place (no re-render) so focus stays on the radio.
