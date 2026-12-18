@@ -21,7 +21,7 @@
     { id: "vr", name: "Verbal Reasoning", blurb: "Read short passages and judge what follows from them.", questions: 44, minutes: 22, bank: () => root.UCAT_VR },
     { id: "dm", name: "Decision Making", blurb: "Logic puzzles, syllogisms, data and probability.", questions: 35, minutes: 37, bank: () => root.UCAT_DM },
     { id: "qr", name: "Quantitative Reasoning", blurb: "Tables, rates, percentages and money: maths under time pressure.", questions: 36, minutes: 26, bank: () => root.UCAT_QR },
-    { id: "sj", name: "Situational Judgement", blurb: "Rate responses to realistic clinical and study scenarios.", questions: 69, minutes: 26, bank: null },
+    { id: "sj", name: "Situational Judgement", blurb: "Rate responses to realistic clinical and study scenarios.", questions: 69, minutes: 26, bank: () => root.UCAT_SJ },
   ];
   const sectionById = (id) => SECTIONS.find((s) => s.id === id);
   const hasCalc = (id) => { const b = sectionById(id).bank(); return !!b && b.calculator !== false; };
@@ -69,6 +69,7 @@
   const maxMarks = (q) => (isMulti(q) ? 2 : 1);
   function marks(q, a) {
     if (a == null) return 0;
+    if (q.kind === "rating") return a === q.answer ? 1 : Math.abs(a - q.answer) === 1 ? 0.5 : 0; // SJ partial credit
     if (!isMulti(q)) return a === q.answer ? 1 : 0;
     const wrong = q.answers.filter((v, k) => a[k] !== v).length;
     return wrong === 0 ? 2 : wrong === 1 ? 1 : 0;
@@ -79,6 +80,7 @@
     test.items.forEach((_, i) => { const { q } = item(i); got += marks(q, test.answers[i]); max += maxMarks(q); });
     return { got, max };
   }
+  const fmtMarks = (x) => (Math.round(x * 10) / 10).toString();
   const YN = (v) => (v == null ? "—" : v ? "Yes" : "No");
   function answerText(q, a) {
     if (isMulti(q)) return a ? a.map(YN).join(", ") : "not answered";
@@ -154,7 +156,7 @@
           <section class="ucat-history">
             <h2>Recent attempts</h2>
             <table class="ucat-table ucat-history-table"><thead><tr><th>Date</th><th>Section</th><th>Mode</th><th>Score</th><th>Time</th></tr></thead><tbody>
-              ${hist.slice(0, 10).map((h) => `<tr><td>${new Date(h.at).toLocaleDateString(undefined, { day: "numeric", month: "short" })}</td><td>${esc(sectionById(h.section).name)}</td><td>${h.mode === "timed" ? "Timed" : "Practice"}</td><td>${h.correct}/${h.total} (${Math.round((h.correct / h.total) * 100)}%)</td><td>${mmss(h.seconds)}</td></tr>`).join("")}
+              ${hist.slice(0, 10).map((h) => `<tr><td>${new Date(h.at).toLocaleDateString(undefined, { day: "numeric", month: "short" })}</td><td>${esc(sectionById(h.section).name)}</td><td>${h.mode === "timed" ? "Timed" : "Practice"}</td><td>${fmtMarks(h.correct)}/${h.total} (${Math.round((h.correct / h.total) * 100)}%)</td><td>${mmss(h.seconds)}</td></tr>`).join("")}
             </tbody></table>
             <button class="ucat-btn ucat-btn-quiet" data-action="clear-history">Clear history</button>
           </section>` : ""}
@@ -251,6 +253,7 @@
       const m = marks(q, a);
       return m === 2 ? "All correct: 2 marks." : m === 1 ? "One wrong: 1 mark." : `0 marks. Correct answers: ${correctText(q)}.`;
     }
+    if (q.kind === "rating" && a != null && a !== q.answer) return marks(q, a) ? `Close: half a mark. The answer is ${L[q.answer]}.` : `Not quite. The answer is ${L[q.answer]}.`;
     return a === q.answer ? "Correct." : a == null ? `Not answered. The answer is ${L[q.answer]}.` : `Not quite. The answer is ${L[q.answer]}.`;
   }
 
@@ -293,7 +296,7 @@
     const rows = test.items.map((_, i) => ({ i, ...item(i), a: test.answers[i] }));
     const { got, max } = totals();
     const pctScore = Math.round((got / max) * 100);
-    const multi = rows.some((r) => isMulti(r.q));
+    const multi = rows.some((r) => isMulti(r.q) || r.q.kind === "rating");
     const total = Math.round((test.endedAt - test.startedAt) / 1000);
     const topics = {};
     rows.forEach((r) => { const t = (topics[r.set.title] = topics[r.set.title] || { c: 0, n: 0, s: 0 }); t.n++; t.s += test.spent[r.i]; t.c += marks(r.q, r.a); t.m = (t.m || 0) + maxMarks(r.q); });
@@ -304,13 +307,13 @@
         <button class="ucat-link" data-action="home">← All sections</button>
         <h1>${esc(sec.name)} results</h1>
         <div class="ucat-score-row">
-          <div class="ucat-score"><span class="ucat-score-big">${got}/${max}</span><span>${pctScore}% ${multi ? "of marks" : "correct"}</span></div>
+          <div class="ucat-score"><span class="ucat-score-big">${fmtMarks(got)}/${max}</span><span>${pctScore}% ${multi ? "of marks" : "correct"}</span></div>
           <div class="ucat-score"><span class="ucat-score-big">${mmss(total)}</span><span>total time</span></div>
           <div class="ucat-score"><span class="ucat-score-big">${Math.round(total / n)}s</span><span>per question (real test pace: ${Math.round(target)}s)</span></div>
         </div>
         <h2>By set</h2>
         <table class="ucat-table"><thead><tr><th>Set</th><th>${multi ? "Marks" : "Correct"}</th><th>Time per question</th></tr></thead><tbody>
-          ${Object.keys(topics).map((t) => `<tr><td>${esc(t)}</td><td>${topics[t].c}/${topics[t].m}</td><td>${Math.round(topics[t].s / topics[t].n)}s</td></tr>`).join("")}
+          ${Object.keys(topics).map((t) => `<tr><td>${esc(t)}</td><td>${fmtMarks(topics[t].c)}/${topics[t].m}</td><td>${Math.round(topics[t].s / topics[t].n)}s</td></tr>`).join("")}
         </tbody></table>
         <div class="ucat-row">
           <button class="ucat-btn ucat-btn-primary" data-action="again">Try a new ${test.mode === "timed" ? "test" : "set"}</button>

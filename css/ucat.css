@@ -215,3 +215,6 @@ body.dark-theme .ucat-root, body.dark-theme .ucat-calc {
 .ucat-venn-n { font: 700 16px system-ui, sans-serif; fill: var(--u-text); }
 .ucat-venn-label { font: 600 13px system-ui, sans-serif; fill: var(--u-muted); }
 @media (max-width: 520px) { .ucat-ms-row { flex-direction: column; align-items: flex-start; } }
+
+/* Situational Judgement */
+.ucat-sj-lead { font-weight: 700; margin-top: 12px; }
