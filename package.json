@@ -7,7 +7,7 @@
   "engines": { "node": "22.x" },
   "scripts": {
     "start": "node server.js",
-    "check": "node scripts/check-qr.mjs"
+    "check": "node scripts/check-qr.mjs && node scripts/check-vr.mjs"
   },
   "dependencies": {
     "express": "^5.2.1"
