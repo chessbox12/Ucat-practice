@@ -339,6 +339,11 @@
     calculator: true,
     setupBlurb: "Standalone questions: syllogisms, logic puzzles, Venn diagrams, probability, interpreting data and choosing the strongest argument. Yes/No questions with 5 statements are worth 2 marks (1 mark if you get 4 right).",
     types: TYPES.map((t) => t.id),
+    categories: [
+      { id: "syllogism", label: "Syllogisms" }, { id: "ordering", label: "Logic puzzles" },
+      { id: "venn", label: "Venn diagrams" }, { id: "probability", label: "Probability" },
+      { id: "table", label: "Interpreting information" }, { id: "argument", label: "Strong arguments" },
+    ],
     generateSet, generateSets,
     _setRandom(fn) { rand = fn || Math.random; },
   };
