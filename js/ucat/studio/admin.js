@@ -1,4 +1,4 @@
-/* UCAT Studio: content administration (admin accounts only).
+/* UCAT Mentor: content administration (admin accounts only).
  * Questions, versions, preview through the student player, archive,
  * JSON bulk import and question reports. */
 (function (root) {

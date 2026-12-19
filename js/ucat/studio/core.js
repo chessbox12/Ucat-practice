@@ -1,4 +1,4 @@
-/* UCAT Studio core: utilities, exam configuration, question catalogue,
+/* UCAT Mentor core: utilities, exam configuration, question catalogue,
  * marking and the data layer.
  *
  * The data layer is "local-first": every read/write goes through the async
@@ -159,14 +159,14 @@
           const s = QR.generateSet(t.id);
           const sid = `qr-${t.id}-${seed}`;
           addStim(sid, "qr", s.title, s.stimulusHtml);
-          s.questions.forEach((bq, i) => addQ(Object.assign({ id: `${sid}-q${i + 1}`, section: "qr", type: t.id, stimulusId: sid, pos: i, difficulty: i === 0 ? "intro" : i === 3 ? "chall" : QR_DIFF[t.id] }, fromBankQ(bq))));
+          s.questions.forEach((bq, i) => addQ(Object.assign({ id: `${sid}-q${i + 1}`, section: "qr", type: t.id, stimulusId: sid, pos: i, preview: seed === 1, difficulty: i === 0 ? "intro" : i === 3 ? "chall" : QR_DIFF[t.id] }, fromBankQ(bq))));
         }
       });
       QR._setRandom(null);
     }
     if (VR) {
       const TF = ["True", "False", "Can't tell"], TFI = { T: 0, F: 1, C: 2 };
-      VR.passages.forEach((p) => {
+      VR.passages.forEach((p, pi) => {
         const sid = `vr-${p.id}`;
         addStim(sid, "vr", p.title, p.text.map((para) => "<p>" + U.esc(para) + "</p>").join(""));
         const rand = U.rng(U.hash("vr|" + p.id));
@@ -174,7 +174,7 @@
           let f;
           if (q.type === "tf") f = { format: "single", prompt: q.statement, options: TF.slice(), answer: TFI[q.a], explanation: q.explanation };
           else { const opts = U.shuffle(q.options, rand); f = { format: "single", prompt: q.prompt, options: opts, answer: opts.indexOf(q.options[0]), explanation: q.explanation }; }
-          addQ(Object.assign({ id: `${sid}-q${i + 1}`, section: "vr", type: q.type, stimulusId: sid, pos: i, difficulty: q.type === "tf" ? (q.a === "C" ? "chall" : "inter") : i < 2 ? "inter" : "chall" }, f));
+          addQ(Object.assign({ id: `${sid}-q${i + 1}`, section: "vr", type: q.type, stimulusId: sid, pos: i, preview: pi < 4, difficulty: q.type === "tf" ? (q.a === "C" ? "chall" : "inter") : i < 2 ? "inter" : "chall" }, f));
         });
       });
     }
@@ -190,7 +190,7 @@
           seen.add(key);
           const sid = `dm-${type}-${seed}`;
           addStim(sid, "dm", s.title, s.stimulusHtml);
-          addQ(Object.assign({ id: `${sid}-q1`, section: "dm", type, stimulusId: sid, pos: 0, difficulty: DM_DIFF[type] }, fromBankQ(bq)));
+          addQ(Object.assign({ id: `${sid}-q1`, section: "dm", type, stimulusId: sid, pos: 0, preview: seed <= 2, difficulty: DM_DIFF[type] }, fromBankQ(bq)));
         }
       });
       DM._setRandom(null);
@@ -218,7 +218,11 @@
   };
   A.question = (id) => C.questions[id];
   A.stimulus = (id) => C.stimuli[id];
-  A.published = (section) => C.order.map((id) => C.questions[id]).filter((q) => q && q.status === "published" && (!section || q.section === section));
+  /* Guests (preview mode) see the small preview sample only. */
+  A.published = (section) => {
+    const guest = A.auth && A.auth.isGuest && A.auth.isGuest();
+    return C.order.map((id) => C.questions[id]).filter((q) => q && q.status === "published" && (!section || q.section === section) && (!guest || q.preview));
+  };
 
   // ================================================================ marking
   const M = (A.marking = {});
@@ -236,13 +240,33 @@
     const max = M.max(q);
     return { marks, max, outcome: marks === max ? "correct" : marks > 0 ? "partial" : "incorrect" };
   };
+  /* One scoring summary used by every page. `rows` are per-question results
+   * ({marks, max, outcome}) across any number of sessions. Percentages are
+   * computed from totals, never by averaging rounded session percentages.
+   *   marksPct = marks earned / marks available (partial credit counts)
+   *   fullPct  = fully correct / questions presented (skipped count as not correct) */
+  M.tally = (rows) => {
+    const t = { presented: 0, answered: 0, skipped: 0, full: 0, partial: 0, incorrect: 0, marks: 0, max: 0 };
+    rows.forEach((r) => {
+      t.presented++; t.marks += r.marks || 0; t.max += r.max || 0;
+      if (r.outcome === "unanswered") t.skipped++; else t.answered++;
+      if (r.outcome === "correct") t.full++; else if (r.outcome === "partial") t.partial++; else if (r.outcome === "incorrect") t.incorrect++;
+    });
+    t.marksPct = t.max ? Math.round((t.marks / t.max) * 100) : null;
+    t.fullPct = t.presented ? Math.round((t.full / t.presented) * 100) : null;
+    return t;
+  };
   M.outcomeName = { correct: "Correct", partial: "Partly correct", incorrect: "Incorrect", unanswered: "Unanswered" };
 
   // ================================================================ storage helpers
+  /* Guest (preview) data lives in sessionStorage so it stays in this tab only
+   * and never mixes with an account's data. Every other key is localStorage. */
+  const isGuestKey = (k) => /^ucat(Data|Sess|Draft|NoteDraft):guest/.test(k) || k === "ucatGuest";
+  const store = (k) => (isGuestKey(k) ? root.sessionStorage : root.localStorage);
   const LS = {
-    get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
-    set(k, v) { localStorage.setItem(k, JSON.stringify(v)); }, // throws on quota: callers surface "Save failed"
-    del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+    get(k, d) { try { const v = JSON.parse(store(k).getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
+    set(k, v) { store(k).setItem(k, JSON.stringify(v)); }, // throws on quota: callers surface "Save failed"
+    del(k) { try { store(k).removeItem(k); } catch (e) {} },
   };
   A.ls = LS;
   const delay = (v) => new Promise((res) => setTimeout(() => res(v), 0));
@@ -257,8 +281,21 @@
     }
     return "h" + U.hash(text).toString(16);
   }
-  const auth = (A.auth = {
+  const GUEST = "ucatGuest";
+  const guestUser = () => { const g = LS.get(GUEST, null); return g ? { id: g.id, name: "Guest", email: "", role: "guest", guest: true, createdAt: g.at } : null; };
+  /* Preview mode: no account, no form. Data stays in this tab (sessionStorage). */
+  A.guest = {
+    current: guestUser,
+    start() { if (!guestUser()) LS.set(GUEST, { id: "guest" + U.uid(""), at: U.now() }); return guestUser(); },
+    exit() {
+      const g = guestUser(); if (!g) return;
+      try { Object.keys(root.sessionStorage).filter((k) => k.indexOf(":" + g.id) !== -1).forEach((k) => root.sessionStorage.removeItem(k)); } catch (e) {}
+      LS.del(GUEST);
+    },
+  };
+  const localAuth = (A.localAuth = {
     mode: "local",
+    ready: () => Promise.resolve(),
     passwordRules: [
       { test: (p) => p.length >= 8, text: "At least 8 characters" },
       { test: (p) => /[A-Za-z]/.test(p) && /[0-9]/.test(p), text: "Contains a letter and a number" },
@@ -273,6 +310,7 @@
       const accts = LS.get(ACCOUNTS, []);
       email = String(email).trim().toLowerCase();
       if (accts.some((a) => a.email === email)) return fail("email_taken", "An account with this email already exists on this device. Sign in instead.");
+      A.guest.exit();
       const salt = U.uid("s");
       const u = { id: U.uid("u"), name: name.trim(), email, salt, hash: await sha(salt + password), role: accts.length ? "student" : "admin", createdAt: U.now() };
       accts.push(u); LS.set(ACCOUNTS, accts); LS.set(AUTH, { userId: u.id, at: U.now() });
@@ -282,11 +320,22 @@
       email = String(email).trim().toLowerCase();
       const u = LS.get(ACCOUNTS, []).find((a) => a.email === email);
       if (!u || u.hash !== (await sha(u.salt + password))) return fail("bad_credentials", "That email and password don't match an account on this device.");
+      A.guest.exit();
       LS.set(AUTH, { userId: u.id, at: U.now() });
       return delay(auth.current());
     },
     async signOut() { LS.del(AUTH); A.db._cache = null; return delay(true); },
-    async requestReset() { return fail("unavailable", "Password reset by email isn't connected yet, so no email was sent."); },
+    async requestReset() { return fail("unavailable", "Accounts on this site are stored in this browser, so there's no email reset yet. No email was sent."); },
+    async updatePassword() { return fail("unavailable", "Password changes need online accounts, which aren't switched on yet."); },
+    storageNote: "Accounts are stored in this browser only, not online.",
+    /* Checks a browser-only account's password without signing in (used before importing its progress online). */
+    async verify({ email, password }) {
+      email = String(email || "").trim().toLowerCase();
+      const u = LS.get(ACCOUNTS, []).find((a) => a.email === email);
+      if (!u || u.hash !== (await sha(u.salt + password))) return fail("bad_credentials", "That email and password don't match an account saved in this browser.");
+      return { id: u.id, name: u.name, email: u.email };
+    },
+    hasLocalAccounts: () => LS.get(ACCOUNTS, []).length > 0,
     async updateName(name) {
       const s = LS.get(AUTH, null), accts = LS.get(ACCOUNTS, []);
       const u = s && accts.find((a) => a.id === s.userId);
@@ -294,6 +343,18 @@
       u.name = name.trim(); LS.set(ACCOUNTS, accts); return delay(auth.current());
     },
   });
+  /* Facade used by every page: a signed-in account (local or cloud) wins,
+   * otherwise the preview guest, otherwise nobody. */
+  A.backend = { auth: localAuth, db: null };
+  const auth = (A.auth = new Proxy({}, {
+    get(_, k) {
+      const b = A.backend.auth;
+      if (k === "current") return () => b.current() || guestUser();
+      if (k === "isGuest") return () => !b.current() && !!guestUser();
+      if (k === "signOut") return async () => { if (!b.current() && guestUser()) { A.guest.exit(); return true; } return b.signOut(); };
+      return b[k];
+    },
+  }));
 
   // ================================================================ data layer
   /* Per-user blob: prefs, session index, bookmarks, notes, lessons, tasks.
@@ -306,6 +367,7 @@
   function blob(uid) {
     const b = LS.get(dataKey(uid), null) || {};
     b.prefs = Object.assign(defaultPrefs(), b.prefs || {});
+    if (uid.indexOf("guest") === 0) b.prefs.onboarded = true;
     b.sessions = b.sessions || [];
     b.bookmarks = b.bookmarks || {};
     b.notes = b.notes || {};
@@ -317,7 +379,7 @@
   function defaultPrefs() {
     return {
       onboarded: false, region: "ANZ", examYear: 2026, examDate: null, notBooked: false, accommodation: "standard",
-      studyDays: [1, 2, 3, 4, 5], weeklyMinutes: 300, weakSections: [], theme: "system", sidebarCollapsed: false,
+      studyDays: [1, 2, 3, 4, 5], weeklyMinutes: 300, weakSections: [], theme: "system",
       textSize: "normal", reducedMotion: false, lastPractice: {}, lastSection: "vr",
     };
   }
@@ -369,7 +431,7 @@
     return s;
   }
 
-  const db = (A.db = {
+  const db = (A.localDb = {
     mode: "local",
     async prefs() { const u = me(); return delay(blob(u.id).prefs); },
     async savePrefs(patch) { const u = me(); const b = blob(u.id); b.prefs = Object.assign(b.prefs, patch); saveBlob(u.id, b); return delay(b.prefs); },
@@ -510,6 +572,10 @@
       r.status = status; r.history.push({ at: U.now(), status, by: u.name }); LS.set(REPORTS, all); return delay(r);
     },
   });
+
+  A.backend.db = db;
+  /* Guests always use the local (tab-only) store, even when cloud accounts are on. */
+  A.db = new Proxy({}, { get(_, k) { return (A.auth.isGuest() ? db : A.backend.db)[k]; }, set(_, k, v) { A.backend.db[k] = v; return true; } });
 
   function stripMeta(q) { const o = Object.assign({}, q); delete o.versions; return o; }
 

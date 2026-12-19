@@ -1,4 +1,4 @@
-/* UCAT Studio: readiness screen, question player and mock-exam engine.
+/* UCAT Mentor: readiness screen, question player and mock-exam engine.
  *
  * One player runs practice sessions (tutor / untimed / timed) and mocks.
  * Mocks have per-section phases (instructions -> questions -> optional rest
@@ -16,6 +16,7 @@
   const LOCK_TTL = 6000;
 
   let P = null; // live player state: { s, tick, readOnly, save, stimScroll, lastPersist, warned }
+  let P_BOOKMARKS = {}; // bookmarks for the tutor-feedback "Add to notebook" button
 
   // ================================================================ mock phase engine
   function mockSection(s) { return s.sections[s.mock.sectionIndex]; }
@@ -75,21 +76,24 @@
   root.addEventListener("pagehide", () => { if (P && P.s && !P.readOnly) { const l = A.ls.get(lockKey(P.s.id), null); if (l && l.tab === TAB) A.ls.del(lockKey(P.s.id)); } });
 
   // ================================================================ persistence
-  function setSaveState(st) {
-    P.save = st;
+  function setSaveState(st, live) {
+    live = live || P; if (!live) return;
+    live.save = st;
+    if (live !== P) return; // player was left while saving
     const el = A.root().querySelector("#ucatSave");
     if (!el) return;
     el.className = "ucat-save is-" + st;
     el.innerHTML = st === "saving" ? "Saving…" : st === "saved" ? ic("check") + " Saved" : st === "failed" ? `${ic("warn")} Save failed <button type="button" class="ucat-linkbtn" data-act="p-retry-save">Retry</button>` : "";
   }
   async function persist(quiet) {
-    if (!P || P.readOnly || P.s.status !== "active") return;
-    if (!quiet) setSaveState("saving");
-    try { await A.db.saveSession(P.s); P.lastPersist = Date.now(); if (!quiet || P.save === "failed") setSaveState("saved"); }
+    const live = P; // the page can be left (P reset) while the save is in flight
+    if (!live || live.readOnly || live.s.status !== "active") return;
+    if (!quiet) setSaveState("saving", live);
+    try { await A.db.saveSession(live.s); live.lastPersist = Date.now(); if (!quiet || live.save === "failed") setSaveState("saved", live); }
     catch (ex) {
-      if (ex.code === "locked") { reload(); return; }
-      try { A.ls.set("ucatPending:" + P.s.id, P.s); } catch (e) {}
-      setSaveState("failed");
+      if (ex.code === "locked") { if (live === P) reload(); return; }
+      try { A.ls.set("ucatPending:" + live.s.id, live.s); } catch (e) {}
+      setSaveState("failed", live);
     }
   }
   async function reload() { const s = await A.db.getSession(P.s.id); P.s = s; if (s.status === "submitted") A.go("/app/results/" + s.id, null, { replace: true }); else renderPlayer(); }
@@ -99,7 +103,10 @@
     title: (ctx) => (ctx.state.s ? ctx.state.s.title : "Session"),
     bare: true, noAutoFocus: true,
     async render(ctx) {
-      let s = await A.db.getSession(ctx.params.id);
+      let s;
+      try { s = await A.db.getSession(ctx.params.id); }
+      catch (e) { stopTick(); P = null; throw e; } // unknown id: never keep ticking a previous session
+      P_BOOKMARKS = await A.db.bookmarks().catch(() => ({}));
       if (s.status === "submitted") { setTimeout(() => A.go("/app/results/" + s.id, s.kind === "mock" ? { from: "mocks" } : null, { replace: true }), 0); return ""; }
       if (s.kind === "mock" && catchUp(s, Date.now())) {
         if (s.mock.phase === "done") s = await A.db.submitSession(s.id, s);
@@ -113,7 +120,7 @@
       if (s.status === "active") { const owner = lockOwner(s.id); P.readOnly = !!owner && owner !== TAB; if (!P.readOnly) takeLock(s.id); }
       return playerHtml();
     },
-    after() { afterRender(); startTick(); },
+    after(root, ctx) { if (!P || P.s.id !== ctx.params.id) return; afterRender(); startTick(); },
     leave() { stopTick(); if (P && !P.readOnly && P.s.status === "active") { accrue(); persist(true); } if (A.calc) A.calc.close(); },
     actions: {
       "p-begin": (b) => begin(b),
@@ -246,7 +253,7 @@
       <dl class="ucat-dl"><dt>Your answer</dt><dd>${mine}</dd><dt>Correct answer</dt><dd>${key}</dd></dl>
       <h3>Explanation</h3><p>${esc(q.explanation)}</p>
       ${q.method ? `<h3>Efficient method</h3><p>${esc(q.method)}</p>` : ""}${q.trap ? `<h3>Common trap</h3><p>${esc(q.trap)}</p>` : ""}
-      <button type="button" class="ucat-btn ucat-btn-sm" data-act="p-bookmark" data-qid="${esc(qid)}" aria-pressed="false">${ic("bookmark")} Add to notebook</button>
+      <button type="button" class="ucat-btn ucat-btn-sm" data-act="p-bookmark" data-qid="${esc(qid)}" aria-pressed="${!!P_BOOKMARKS[qid]}">${ic("bookmark")} ${P_BOOKMARKS[qid] ? "In your notebook" : "Add to notebook"}</button>
     </div>`;
   }
 
@@ -453,6 +460,7 @@
   async function bookmark(b) {
     const on = b.getAttribute("aria-pressed") !== "true";
     await A.db.setBookmark(b.dataset.qid, on);
+    if (on) P_BOOKMARKS[b.dataset.qid] = { at: Date.now() }; else delete P_BOOKMARKS[b.dataset.qid];
     b.setAttribute("aria-pressed", String(on)); b.innerHTML = ic("bookmark") + (on ? " In your notebook" : " Add to notebook");
     UI.toast(on ? "Added to your notebook." : "Removed from your notebook.");
   }
@@ -548,7 +556,7 @@
   function shortcutsDialog() {
     UI.dialog(`<h2 id="ucatDlgTitle">Keyboard shortcuts</h2><h3>Official UCAT shortcuts</h3>
       <dl class="ucat-dl">${A.examConfig.shortcuts.map((x) => `<dt><kbd>${esc(x.keys)}</kbd></dt><dd>${esc(x.action)}</dd>`).join("")}</dl>
-      <h3>UCAT Studio extras</h3><dl class="ucat-dl"><dt><kbd>?</kbd></dt><dd>Show this list</dd><dt><kbd>Esc</kbd></dt><dd>Close a dialog</dd></dl>
+      <h3>UCAT Mentor extras</h3><dl class="ucat-dl"><dt><kbd>?</kbd></dt><dd>Show this list</dd><dt><kbd>Esc</kbd></dt><dd>Close a dialog</dd></dl>
       <p class="ucat-muted">Shortcuts pause while the calculator is open or you're typing.</p>
       <div class="ucat-dlg-actions"><button type="button" class="ucat-btn ucat-btn-primary" data-dlg="close">Close</button></div>`);
   }
