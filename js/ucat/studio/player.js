@@ -187,14 +187,14 @@
     const mockLabel = s.kind === "mock" ? ` <span class="ucat-muted">· Subtest ${s.mock.sectionIndex + 1} of ${s.sections.length}</span>` : "";
     return `<div class="ucat-player" data-mode="${s.mode}">
       <header class="ucat-p-head">
-        <div class="ucat-p-title"><strong>${esc(sec.name)}</strong>${mockLabel}<span class="ucat-p-count">Question ${pos} of ${n}</span></div>
+        <div class="ucat-p-title"><strong title="${esc(sec.name)}">${esc(sec.short || sec.name)}</strong>${mockLabel}<span class="ucat-p-count"><span class="ucat-sr">Question </span>${pos}<span aria-hidden="true">/</span><span class="ucat-sr"> of </span>${n}</span></div>
         <div class="ucat-p-tools">
           <span id="ucatSave" class="ucat-save is-${P.save}" role="status" aria-live="polite"></span>
-          ${timer ? `<span class="ucat-p-timer ${timer.low ? "is-low" : ""}" id="ucatTimer" title="${timer.title}"><span class="ucat-sr">${timer.title}: </span><span id="ucatTimerVal">${timer.text}</span></span>` : ""}
-          ${sec.calculator ? `<button type="button" class="ucat-btn ucat-btn-sm" data-act="p-calc" title="Calculator (Alt+C)">${ic("calc")} <span class="ucat-hide-sm">Calculator</span></button>` : ""}
-          <button type="button" class="ucat-btn ucat-btn-sm ${resp.flagged ? "is-flagged" : ""}" data-act="p-flag" aria-pressed="${resp.flagged}" title="Flag for review (Alt+F)" ${P.readOnly ? "disabled" : ""}>${ic("flag")} <span class="ucat-hide-sm">${resp.flagged ? "Flagged" : "Flag"}</span></button>
-          <button type="button" class="ucat-iconbtn" data-act="p-keys" aria-label="Keyboard shortcuts">${ic("keyboard")}</button>
-          <button type="button" class="ucat-btn ucat-btn-sm" data-act="p-exit">Exit</button>
+          ${timer ? `<span class="ucat-p-timer ${timer.low ? "is-low" : ""}" id="ucatTimer" title="${timer.title}">${ic("clock")}<span class="ucat-sr">${timer.title}: </span><span id="ucatTimerVal">${timer.text}</span></span>` : ""}
+          ${sec.calculator ? `<button type="button" class="ucat-iconbtn" data-act="p-calc" aria-label="Calculator" data-tip="Calculator (Alt+C)">${ic("calc")}</button>` : ""}
+          <button type="button" class="ucat-iconbtn ${resp.flagged ? "is-flagged" : ""}" data-act="p-flag" aria-pressed="${resp.flagged}" aria-label="Flag for review" data-tip="Flag (Alt+F)" ${P.readOnly ? "disabled" : ""}>${ic("flag")}</button>
+          <button type="button" class="ucat-iconbtn ucat-hide-sm" data-act="p-keys" aria-label="Keyboard shortcuts" data-tip="Shortcuts (?)">${ic("keyboard")}</button>
+          <button type="button" class="ucat-iconbtn" data-act="p-exit" aria-label="Exit" data-tip="Save and exit">${ic("close")}</button>
         </div>
       </header>
       <div class="ucat-sr" aria-live="assertive" id="ucatAnnounce"></div>
@@ -211,11 +211,11 @@
         </section>
       </div>
       <footer class="ucat-p-foot">
-        <button type="button" class="ucat-btn" data-act="p-finish">${s.kind === "mock" ? "End subtest" : "Finish session"}</button>
+        <button type="button" class="ucat-btn ucat-btn-ghost" data-act="p-finish">${s.kind === "mock" ? "End subtest" : "Finish"}</button>
         <span class="ucat-spacer"></span>
-        <button type="button" class="ucat-btn" data-act="p-prev" ${i <= a ? "disabled" : ""} title="Previous (Alt+P)">‹ Previous</button>
-        <button type="button" class="ucat-btn" data-act="p-nav" title="Navigator (Alt+V)">${ic("grid")} Navigator</button>
-        <button type="button" class="ucat-btn ucat-btn-primary" data-act="${lastInRange ? "p-review" : "p-next"}" title="Next (Alt+N)">${lastInRange ? "Review session" : "Next ›"}</button>
+        <button type="button" class="ucat-btn" data-act="p-prev" ${i <= a ? "disabled" : ""} title="Previous (Alt+P)" aria-label="Previous">‹<span class="ucat-hide-sm"> Back</span></button>
+        <button type="button" class="ucat-btn" data-act="p-nav" title="Navigator (Alt+V)" aria-label="Navigator">${ic("grid")}</button>
+        <button type="button" class="ucat-btn ucat-btn-primary" data-act="${lastInRange ? "p-review" : "p-next"}" title="Next (Alt+N)">${lastInRange ? "Review" : "Next ›"}</button>
       </footer>
     </div>`;
   }
@@ -454,7 +454,7 @@
     const on = b.getAttribute("aria-pressed") !== "true";
     await A.db.setBookmark(b.dataset.qid, on);
     b.setAttribute("aria-pressed", String(on)); b.innerHTML = ic("bookmark") + (on ? " In your notebook" : " Add to notebook");
-    UI.toast(on ? "Added to your Review Notebook." : "Removed from your notebook.");
+    UI.toast(on ? "Added to your notebook." : "Removed from your notebook.");
   }
   async function takeOver() {
     const s = await A.db.getSession(P.s.id);
