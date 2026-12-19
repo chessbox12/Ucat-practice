@@ -5,20 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>UCAT Mentor · Free UCAT practice</title>
   <meta name="description" content="Free UCAT practice: Verbal Reasoning, Decision Making and Quantitative Reasoning with original questions, official timings and worked answers." />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
-  <link rel="stylesheet" href="/css/site.css?v=2" />
+  <link rel="stylesheet" href="css/site.css?v=3" />
+  <script>
+    /* A returning student with a saved sign-in goes straight to their app, without a splash flash. */
+    try { if (localStorage.getItem("ucatAuth") || localStorage.getItem("ucatSupabaseAuth")) { document.documentElement.style.visibility = "hidden"; location.replace("practice.html#/app/overview"); } } catch (e) {}
+  </script>
 </head>
 <body>
   <header class="lp-nav">
-    <a class="lp-brand" href="/"><span class="lp-mark" aria-hidden="true">U</span> UCAT Mentor</a>
+    <a class="lp-brand" href="./"><span class="lp-mark" aria-hidden="true">U</span> UCAT Mentor</a>
     <nav class="lp-links" aria-label="Sections">
       <a href="#subtests">Subtests</a>
       <a href="#how">How it works</a>
     </nav>
-    <a class="lp-btn lp-btn-dark lp-btn-sm" href="/practice">Log in</a>
+    <a class="lp-btn lp-btn-dark lp-btn-sm" href="practice.html#/login">Log in</a>
   </header>
 
   <main>
@@ -28,8 +32,8 @@
         <h1>Get faster at the UCAT, <span class="lp-accent">one set at a time.</span></h1>
         <p class="lp-sub">Timed sets, a real-style exam screen and a worked answer for every question.</p>
         <div class="lp-actions">
-          <a class="lp-btn lp-btn-dark lp-btn-lg" href="/practice#/signup">Start free</a>
-          <a class="lp-btn lp-btn-soft lp-btn-lg" href="/practice#/login">I have an account</a>
+          <a class="lp-btn lp-btn-dark lp-btn-lg" href="practice.html#/login">Get started</a>
+          <a class="lp-btn lp-btn-soft lp-btn-lg" href="practice.html#/preview">Preview without signing up</a>
         </div>
         <p class="lp-trust">No card. No paywall. Original questions only.</p>
       </div>
@@ -69,10 +73,10 @@
     <section id="subtests" class="lp-section">
       <h2>Every scored subtest</h2>
       <div class="lp-subtests">
-        <a class="lp-sub-card" href="/practice#/app/practice?section=vr"><span class="lp-tag">VR</span><strong>Verbal Reasoning</strong><span class="lp-meta">44 questions · 22 min</span></a>
-        <a class="lp-sub-card" href="/practice#/app/practice?section=dm"><span class="lp-tag">DM</span><strong>Decision Making</strong><span class="lp-meta">35 questions · 37 min</span></a>
-        <a class="lp-sub-card" href="/practice#/app/practice?section=qr"><span class="lp-tag">QR</span><strong>Quantitative Reasoning</strong><span class="lp-meta">36 questions · 26 min</span></a>
-        <div class="lp-sub-card is-soon"><span class="lp-tag">SJT</span><strong>Situational Judgement</strong><span class="lp-meta">Coming soon</span></div>
+        <a class="lp-sub-card" href="practice.html#/login?next=%2Fapp%2Fpractice%3Fsection%3Dvr"><span class="lp-tag">VR</span><strong>Verbal Reasoning</strong><span class="lp-meta">44 questions · 22 min</span></a>
+        <a class="lp-sub-card" href="practice.html#/login?next=%2Fapp%2Fpractice%3Fsection%3Ddm"><span class="lp-tag">DM</span><strong>Decision Making</strong><span class="lp-meta">35 questions · 37 min</span></a>
+        <a class="lp-sub-card" href="practice.html#/login?next=%2Fapp%2Fpractice%3Fsection%3Dqr"><span class="lp-tag">QR</span><strong>Quantitative Reasoning</strong><span class="lp-meta">36 questions · 26 min</span></a>
+        <div class="lp-sub-card is-soon" aria-disabled="true"><span class="lp-tag">SJT</span><strong>Situational Judgement</strong><span class="lp-meta">Coming soon</span></div>
       </div>
     </section>
 
@@ -93,7 +97,7 @@
 
     <section class="lp-cta">
       <h2>Your next set is 10 minutes.</h2>
-      <a class="lp-btn lp-btn-light lp-btn-lg" href="/practice#/signup">Start free</a>
+      <a class="lp-btn lp-btn-light lp-btn-lg" href="practice.html#/login">Get started</a>
     </section>
   </main>
 

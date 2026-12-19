@@ -146,7 +146,7 @@
       const todays = tasks.filter((t) => t.date === today).sort((a, b) => (a.time || "").localeCompare(b.time || ""));
       const sug = suggestion(records, sessions);
       const resume = live[0];
-      const acc = firsts.length ? U.pct(firsts.filter((r) => r.outcome === "correct").length, firsts.length) + "%" : "–";
+      const tot = M.tally(records);
       const recent = sessions.filter((s) => s.status === "submitted").slice(0, 4);
       return `<div class="ucat-page ucat-overview ucat-narrow-lg">
         <section class="ucat-hero">
@@ -158,14 +158,14 @@
             <div class="ucat-row"><a class="ucat-btn ucat-btn-hero" href="${sug.href}">${esc(sug.label)}</a><a class="ucat-btn ucat-btn-ghost-light" href="${A.href("/app/practice")}">Choose practice</a></div>`}
         </section>
         <section class="ucat-kpis" aria-label="Your numbers">
-          <div>${UI.tip("Questions answered in finished sessions.", "About answered")}<strong>${answeredRecs.length}</strong><span>answered</span></div>
-          <div>${UI.tip("Fully right on your first try.", "About accuracy")}<strong>${acc}</strong><span>accuracy</span></div>
+          <div>${UI.tip(`${tot.presented} presented in finished sessions, ${tot.skipped} skipped.`, "About answered")}<strong>${answeredRecs.length}</strong><span>answered</span></div>
+          <div>${UI.tip(tot.max ? `${U.fmtMarks(tot.marks)} of ${tot.max} marks (partial credit counts). ${A.tallyText(tot)}, out of ${tot.presented} presented.` : "Marks earned out of marks available.", "About marks")}<strong>${tot.max ? tot.marksPct + "%" : "–"}</strong><span>of marks</span></div>
           <div>${UI.tip("Practice time since Monday.", "About this week")}<strong>${U.dur(weekSec)}</strong><span>this week</span></div>
         </section>
         <section aria-label="Sections"><div class="ucat-sec-grid">${SECTIONS().filter((x) => A.published(x.id).length).map((x) => sectionCard(x, records)).join("")}</div></section>
         ${todays.length ? `<section class="ucat-card" aria-labelledby="ov-tasks"><div class="ucat-card-head"><h2 id="ov-tasks">Today</h2><a class="ucat-linkbtn" href="${A.href("/app/planner", { date: today })}">Planner</a></div>
           <ul class="ucat-tasklist">${todays.map((t) => `<li><label class="ucat-check"><input type="checkbox" data-task="${t.id}" ${t.done ? "checked" : ""}><span class="${t.done ? "is-done" : ""}">${esc(t.title)}</span></label><span class="ucat-muted">${t.minutes} min</span>${A.taskLink ? A.taskLink(t) : ""}</li>`).join("")}</ul></section>` : ""}
-        ${recent.length ? `<section aria-labelledby="ov-recent"><div class="ucat-card-head"><h2 id="ov-recent" class="ucat-section-h">Recent</h2></div><div class="ucat-recent">${recent.map((x) => `<a class="ucat-recent-row" href="${A.href("/app/results/" + x.id, x.kind === "mock" ? { from: "mocks" } : null)}"><span>${esc(x.title)}<small>${U.fmtDate(x.submittedAt, { day: "numeric", month: "short" })}</small></span><strong>${x.result ? U.pct(x.result.correct, x.result.total) + "%" : ""}</strong>${ic("expand")}</a>`).join("")}</div></section>` : ""}
+        ${recent.length ? `<section aria-labelledby="ov-recent"><div class="ucat-card-head"><h2 id="ov-recent" class="ucat-section-h">Recent</h2></div><div class="ucat-recent">${recent.map((x) => `<a class="ucat-recent-row" href="${A.href("/app/results/" + x.id, x.kind === "mock" ? { from: "mocks" } : null)}"><span>${esc(x.title)}<small>${U.fmtDate(x.submittedAt, { day: "numeric", month: "short" })}</small></span><strong title="${x.result ? esc(U.fmtMarks(x.result.marks) + " of " + x.result.max + " marks") : ""}">${x.result ? U.pct(x.result.marks, x.result.max) + "%" : ""}<small>${x.result ? `${U.fmtMarks(x.result.marks)}/${x.result.max} marks` : ""}</small></strong>${ic("expand")}</a>`).join("")}</div></section>` : ""}
       </div>`;
     },
     after(root) {
@@ -215,25 +215,25 @@
       const x = enough[0];
       return { title: A.typeName(x.section, x.type), sub: `${A.section(x.section).short} · your weakest topic (${U.pct(x.ok, x.n)}%)`, label: "Practise 10", href: A.href("/app/practice", { section: x.section, types: x.type, len: "10", mode: "tutor", pool: "all" }) };
     }
-    if (!diagDone && firsts.length < 20) return { title: "Take the diagnostic", sub: "VR, DM and QR · about 20 min", label: "Start", href: A.href("/app/mocks/diagnostic") };
+    if (!diagDone && firsts.length < 20 && !A.auth.isGuest()) return { title: "Take the diagnostic", sub: "VR, DM and QR · about 20 min", label: "Start", href: A.href("/app/mocks/diagnostic") };
     const counts = SECTIONS().filter((s) => A.published(s.id).length).map((s) => ({ s, n: firsts.filter((r) => r.section === s.id).length })).sort((a, b) => a.n - b.n);
     const x = counts[0];
-    return { title: x.s.name, sub: "Least practised · 20 new questions", label: "Practise", href: A.href("/app/practice", { section: x.s.id, len: "20", mode: "timed", pool: "unattempted" }) };
+    return { title: x.s.name, sub: "Least practised · new questions", label: "Practise", href: A.href("/app/practice", { section: x.s.id, len: "20", mode: "timed", pool: "unattempted" }) };
   }
 
 
   function sectionCard(sec, records) {
     const recs = records.filter((r) => r.section === sec.id);
     const firsts = recs.filter((r) => r.first), answered = recs.filter((r) => r.outcome !== "unanswered");
-    const acc = firsts.length ? U.pct(firsts.filter((r) => r.outcome === "correct").length, firsts.length) : null;
+    const t = M.tally(recs), acc = t.max ? t.marksPct : null;
     const avg = answered.length ? Math.round(answered.reduce((a, r) => a + r.seconds, 0) / answered.length) : null;
     const bySession = {};
     recs.forEach((r) => { const x = bySession[r.sessionId] || (bySession[r.sessionId] = { at: r.at, ok: 0, n: 0 }); x.n++; if (r.outcome === "correct") x.ok++; });
     const pts = Object.values(bySession).sort((a, b) => a.at - b.at).slice(-8);
     const has = A.published(sec.id).length > 0;
     return `<a class="ucat-card ucat-sec-card" href="${A.href("/app/practice", { section: sec.id })}"><div class="ucat-sec-card-top">${ic(sec.id)}<span>${esc(sec.short)}</span></div>
-      <p class="ucat-sec-big"><strong>${acc == null ? "–" : acc + "%"}</strong></p>
-      <p class="ucat-muted ucat-small ucat-sec-sub">${answered.length ? `${answered.length} done${avg ? ` · ${avg} s each` : ""}` : "Not started"}</p>
+      <p class="ucat-sec-big"><strong>${acc == null ? "–" : acc + "%"}</strong>${acc == null ? "" : '<span class="ucat-muted ucat-small"> of marks</span>'}</p>
+      <p class="ucat-muted ucat-small ucat-sec-sub">${t.presented ? `${U.fmtMarks(t.marks)}/${t.max} marks · ${answered.length} answered${avg ? ` · ${avg} s each` : ""}` : "Not started"}</p>
       ${pts.length >= 3 ? sparkline(pts.map((p) => (p.ok / p.n) * 100), sec.name) : ""}</a>`;
   }
   function sparkline(vals, name) {
@@ -249,7 +249,7 @@
         const st = s.status === "submitted" ? UI.badge("Completed", "good") : s.status === "abandoned" ? UI.badge("Abandoned", "muted") : UI.badge("In progress", "warn");
         const act = s.status === "submitted" ? `<a class="ucat-btn ucat-btn-sm" href="${A.href("/app/results/" + s.id, s.kind === "mock" ? { from: "mocks" } : null)}">Review</a>` : s.status === "abandoned" ? `<a class="ucat-btn ucat-btn-sm" href="${A.href("/app/results/" + s.id)}">View summary</a>` : `<a class="ucat-btn ucat-btn-sm" href="${A.href("/app/practice/session/" + s.id)}">Resume</a>`;
         return `<tr><td>${U.fmtDate(s.submittedAt || s.lastActivity || s.createdAt, { day: "numeric", month: "short" })}</td><td>${esc(s.title)}</td><td>${s.kind === "mock" ? "Mock" : esc(R.modes[s.mode].name)}${s.retryOf ? " · retry" : ""}</td>
-          <td>${s.result ? `${U.fmtMarks(s.result.marks)}/${s.result.max} (${U.pct(s.result.correct, s.result.total)}%)` : "–"}</td><td>${s.elapsedSeconds != null ? U.dur(s.elapsedSeconds) : "–"}</td><td>${st}</td><td>${act}</td></tr>`;
+          <td>${s.result ? `${U.pct(s.result.marks, s.result.max)}% · ${U.fmtMarks(s.result.marks)}/${s.result.max} marks` : "–"}</td><td>${s.elapsedSeconds != null ? U.dur(s.elapsedSeconds) : "–"}</td><td>${st}</td><td>${act}</td></tr>`;
       }).join("")}</tbody></table></div>`;
   }
 
@@ -366,7 +366,7 @@
       const mocks = sessions.filter((s) => s.kind === "mock" && s.status === "submitted" && s.submittedAt >= from && s.submittedAt <= to).sort((a, b) => a.submittedAt - b.submittedAt);
       // type table
       const types = {};
-      recs.forEach((r) => { const k = r.section + "|" + r.type; const x = types[k] || (types[k] = { section: r.section, type: r.type, n: 0, ok: 0, sec: 0, answered: 0, last: 0 }); x.n++; if (r.outcome === "correct") x.ok++; if (r.outcome !== "unanswered") { x.sec += r.seconds; x.answered++; } x.last = Math.max(x.last, r.at); });
+      recs.forEach((r) => { const k = r.section + "|" + r.type; const x = types[k] || (types[k] = { section: r.section, type: r.type, n: 0, ok: 0, sec: 0, answered: 0, last: 0 }); x.n++; x.m = (x.m || 0) + r.marks; x.mx = (x.mx || 0) + r.max; if (r.outcome === "correct") x.ok++; if (r.outcome !== "unanswered") { x.sec += r.seconds; x.answered++; } x.last = Math.max(x.last, r.at); });
       const sel = (name, opts, val) => `<select data-pf="${name}">${opts.map(([v, l]) => `<option value="${v}" ${String(val || "") === v ? "selected" : ""}>${l}</option>`).join("")}</select>`;
       if (!records.length) return `<div class="ucat-page ucat-narrow">${UI.empty("No progress yet", "Finish a session to see your charts.", `<a class="ucat-btn ucat-btn-primary" href="${A.href("/app/practice")}">Start practice</a>`)}</div>`;
       const extra = q.activity || q.attempts;
@@ -382,18 +382,19 @@
         </div>
         ${rangeErr ? `<p class="ucat-err">${ic("warn")} ${rangeErr}</p>` : ""}
         <div class="ucat-chart-grid">
-          ${chartCard("Accuracy over time", "Share of questions answered fully correctly each day. Unanswered questions count as not correct.", lineChart(accSeries, { max: 100, unit: "%", hide, fmt: (v) => Math.round(v) + "%" }), accSeries, hide, (v) => Math.round(v) + "%")}
+          ${chartCard("Fully correct over time", "Share of questions answered fully correctly each day. Unanswered questions count as not correct.", lineChart(accSeries, { max: 100, unit: "%", hide, fmt: (v) => Math.round(v) + "%" }), accSeries, hide, (v) => Math.round(v) + "%")}
           ${chartCard("Average response time", "Average active seconds per answered question each day.", lineChart(timeSeries, { unit: "s", hide, fmt: (v) => Math.round(v) + " s" }), timeSeries, hide, (v) => Math.round(v) + " s")}
           ${chartCard("Questions answered", "Questions answered (not left blank) each day.", barChart(countSeries, hide), countSeries, hide, (v) => String(v))}
           <section class="ucat-card"><h2>Mock performance</h2>${mocks.length ? mockHistory(mocks) : UI.empty("No mocks in this range", "Completed mocks appear here with their raw marks.", `<a class="ucat-btn ucat-btn-sm" href="${A.href("/app/mocks")}">Browse mocks</a>`)}</section>
         </div>
-        <section class="ucat-card"><h2>By question type</h2>${Object.keys(types).length ? `<div class="ucat-table-wrap"><table class="ucat-tbl"><thead><tr><th scope="col">Type</th><th scope="col">Attempts</th><th scope="col">Accuracy</th><th scope="col">Avg active time</th><th scope="col">Last practised</th><th scope="col"><span class="ucat-sr">Practise</span></th></tr></thead><tbody>
-          ${Object.values(types).sort((a, b) => a.ok / a.n - b.ok / b.n).map((x) => `<tr><th scope="row">${esc(A.section(x.section).short)} · ${esc(A.typeName(x.section, x.type))}</th><td>${x.n}</td><td>${U.pct(x.ok, x.n)}%</td><td>${x.answered ? Math.round(x.sec / x.answered) + " s" : "–"}</td><td>${U.fmtDate(x.last, { day: "numeric", month: "short" })}</td><td><a class="ucat-btn ucat-btn-sm" href="${A.href("/app/practice", { section: x.section, types: x.type })}">Practise</a></td></tr>`).join("")}
+        <section class="ucat-card"><h2>By question type</h2>${Object.keys(types).length ? `<div class="ucat-table-wrap"><table class="ucat-tbl"><thead><tr><th scope="col">Type</th><th scope="col">Attempts</th><th scope="col">Fully correct</th><th scope="col">Marks</th><th scope="col">Avg active time</th><th scope="col">Last practised</th><th scope="col"><span class="ucat-sr">Practise</span></th></tr></thead><tbody>
+          ${Object.values(types).sort((a, b) => a.ok / a.n - b.ok / b.n).map((x) => `<tr><th scope="row">${esc(A.section(x.section).short)} · ${esc(A.typeName(x.section, x.type))}</th><td>${x.n}</td><td>${U.pct(x.ok, x.n)}% (${x.ok}/${x.n})</td><td>${U.pct(x.m, x.mx)}% (${U.fmtMarks(x.m)}/${x.mx})</td><td>${x.answered ? Math.round(x.sec / x.answered) + " s" : "–"}</td><td>${U.fmtDate(x.last, { day: "numeric", month: "short" })}</td><td><a class="ucat-btn ucat-btn-sm" href="${A.href("/app/practice", { section: x.section, types: x.type })}">Practise</a></td></tr>`).join("")}
         </tbody></table></div>` : UI.empty("No data in this view", "Submit a practice session or mock to see your numbers.", `<a class="ucat-btn ucat-btn-primary" href="${A.href("/app/practice")}">Start practice</a>`)}</section>
         <details class="ucat-more ucat-how"><summary>How these are calculated</summary><ul>
           <li>Only submitted sessions count. Abandoned and in-progress sessions are excluded.</li>
           <li>First attempts use the first time you submitted each question; retries and repeats only appear with “All attempts”.</li>
-          <li>Accuracy counts fully correct answers. Partly correct (for example 4 of 5 Decision Making statements) counts as not correct here; raw marks with partial credit are on each result page.</li>
+          <li>“Fully correct” is fully correct answers out of every question presented, skipped ones included. Partly correct (for example 4 of 5 Decision Making statements) is not fully correct.</li>
+          <li>“Marks” adds up marks earned, partial credit included, out of marks available. Percentages come from totals, never from averaging session percentages.</li>
           <li>Response time is active time: a question on screen while the tab is visible. Time with the tab hidden isn't counted. Unanswered questions are left out of averages.</li>
           <li>Practice and mock modes are shown together unless you filter by activity; no combined score is calculated.</li>
           <li>A line is only drawn once there are at least 2 days of data.</li></ul></details>
