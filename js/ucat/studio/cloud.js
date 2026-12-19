@@ -1,4 +1,4 @@
-/* UCAT Studio cloud backend (Supabase).
+/* UCAT Mentor cloud backend (Supabase).
  *
  * Defines `window.UCATCloud = { create(config) }`. Nothing happens at load
  * time. `create({ supabaseUrl, supabaseKey })` returns `{ auth, db, importLocal }`

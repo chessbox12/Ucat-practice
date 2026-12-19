@@ -1,4 +1,4 @@
-/* UCAT Studio styles. Everything is scoped to .ucat-root so the app can be
+/* UCAT Mentor styles. Everything is scoped to .ucat-root so the app can be
  * mounted inside another site. Dark mode: .ucat-root.ucat-dark (set from
  * the Light / Dark / System preference). */
 .ucat-root {

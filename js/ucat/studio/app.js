@@ -15,7 +15,7 @@
   const ic = UI.icon;
   A.pages = A.pages || {};
 
-  let el = null, view = null, layer = null, opts = {}, current = null, renderSeq = 0, lastPageKey = "";
+  let el = null, view = null, layer = null, opts = {}, current = null, renderSeq = 0, lastPageKey = "", navHash = null;
 
   // ================================================================ routing
   const ROUTES = [
@@ -175,6 +175,7 @@
   async function render(o) {
     if (!el) return;
     const seq = ++renderSeq;
+    navHash = location.hash;
     const route = parse();
     const user = A.auth.current();
     const guest = !!(user && user.guest);
@@ -187,16 +188,17 @@
     const prefs = user ? A.db.prefsSync() : {};
     if (user && !guest && !prefs.onboarded && route.name !== "onboarding") { A.go("/onboarding", { next }, { replace: true }); return; }
     if (route.name === "admin" && user && user.role !== "admin") route.name = "forbidden";
-    if (guest && ["mocks", "mock", "onboarding"].includes(route.name)) route.name = "guestlocked";
+    if (guest && route.name === "onboarding") { A.go("/app/overview", null, { replace: true }); return; }
+    if (guest && ["mocks", "mock"].includes(route.name)) route.name = "guestlocked";
 
     const page = A.pages[route.name] || A.pages.notfound;
     if (current && current.page && current.page.leave) current.page.leave();
     const ctx = { route, params: route.params, query: route.query, user, prefs, state: {} };
     current = { page, ctx };
     applyAppearance();
-    let body;
+    let body, failed = false;
     try { body = await page.render(ctx); }
-    catch (err) { body = errorHtml(err); }
+    catch (err) { body = errorHtml(err); failed = true; }
     if (seq !== renderSeq) return; // a newer navigation won
     const scrollY = o && o.keepScroll ? window.scrollY : 0;
     const focusId = o && o.keepScroll && document.activeElement && el.contains(document.activeElement) ? document.activeElement.id : null;
@@ -208,7 +210,7 @@
     const pageKey = route.name + "|" + JSON.stringify(route.params || {});
     if (pageKey !== lastPageKey) { const m = view.querySelector(".ucat-main") || view.firstElementChild; if (m) m.classList.add("ucat-enter"); }
     lastPageKey = pageKey;
-    if (page.after) page.after(el, ctx);
+    if (page.after && !failed) page.after(el, ctx);
     if (o && o.keepScroll) { window.scrollTo(0, scrollY); if (focusId) { const f = el.querySelector("#" + CSS.escape(focusId)); if (f) f.focus(); } }
     else {
       window.scrollTo(0, 0);
@@ -243,7 +245,8 @@
       case "sign-out": signOut(); return;
     }
     const page = current && current.page;
-    if (page && page.actions && page.actions[act]) { e.preventDefault(); page.actions[act](b, e, current.ctx); }
+    // Checkboxes/radios keep their native toggle; only links and buttons are intercepted.
+    if (page && page.actions && page.actions[act]) { if (!b.matches("input[type=checkbox], input[type=radio]")) e.preventDefault(); page.actions[act](b, e, current.ctx); }
   }
   function onKey(e) {
     if (e.key === "Escape") {
@@ -644,8 +647,11 @@
     // Keys pressed outside the app root (e.g. focus on <body>). Skip events the root already handled:
     // a handler may re-render and detach the original target before the event reaches document.
     document.addEventListener("keydown", (e) => { if (!e.ucatHandled && !el.contains(e.target) && current && current.page && current.page.key) current.page.key(e, current.ctx); });
-    window.addEventListener("hashchange", () => render());
-    window.addEventListener("popstate", () => render());
+    // Hash links fire both popstate and hashchange: render once per URL change,
+    // otherwise the second render wipes anything typed in between.
+    const onNav = () => { if (location.hash !== navHash) render(); };
+    window.addEventListener("hashchange", onNav);
+    window.addEventListener("popstate", onNav);
     // Another tab signed in or out: re-check guards so stale data is never shown.
     window.addEventListener("storage", (e) => { if (e.key === "ucatAuth" || e.key === "ucatSupabaseAuth") render(); });
     if (mq) mq.addEventListener("change", applyAppearance);

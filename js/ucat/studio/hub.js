@@ -1,4 +1,4 @@
-/* UCAT Studio: overview dashboard, mock exams, review notebook and progress. */
+/* UCAT Mentor: overview dashboard, mock exams, review notebook and progress. */
 (function (root) {
   "use strict";
   const A = root.UCATApp;

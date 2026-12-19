@@ -1,4 +1,4 @@
-/* UCAT Studio core: utilities, exam configuration, question catalogue,
+/* UCAT Mentor core: utilities, exam configuration, question catalogue,
  * marking and the data layer.
  *
  * The data layer is "local-first": every read/write goes through the async

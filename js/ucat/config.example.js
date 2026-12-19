@@ -1,4 +1,4 @@
-/* UCAT Studio cloud config (example).
+/* UCAT Mentor cloud config (example).
  *
  * Copy to js/ucat/config.js and fill in your Supabase project's values
  * (Project Settings > API Keys). Leave both empty to keep the app local-only.

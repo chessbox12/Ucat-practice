@@ -1,4 +1,4 @@
-/* UCAT Studio UI helpers: icons, dialogs (focus trap + focus restore),
+/* UCAT Mentor UI helpers: icons, dialogs (focus trap + focus restore),
  * toasts, tooltips and small form helpers. */
 (function (root) {
   "use strict";

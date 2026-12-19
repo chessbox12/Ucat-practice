@@ -1,4 +1,4 @@
-/* UCAT Studio: lessons (original text content) and the study planner. */
+/* UCAT Mentor: lessons (original text content) and the study planner. */
 (function (root) {
   "use strict";
   const A = root.UCATApp;

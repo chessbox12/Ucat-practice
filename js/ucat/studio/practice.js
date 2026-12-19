@@ -1,4 +1,4 @@
-/* UCAT Studio: practice builder, results and question review. */
+/* UCAT Mentor: practice builder, results and question review. */
 (function (root) {
   "use strict";
   const A = root.UCATApp;

@@ -1,0 +1,28 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Bank checks and unit tests
+        run: npm run check && npm run test:unit
+      - name: Database policy tests (local Postgres, stubbed Supabase auth)
+        run: npm run test:db
+      - name: Install Playwright Chromium
+        run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - name: Browser tests under the GitHub Pages base path
+        run: |
+          PORT=3111 BASE_PATH=/Ucat-practice node server.js &
+          for i in $(seq 1 20); do curl -fs http://localhost:3111/Ucat-practice/ >/dev/null && break; sleep 0.5; done
+          UCAT_BASE=http://localhost:3111/Ucat-practice/ npm run test:e2e
