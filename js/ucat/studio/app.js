@@ -82,11 +82,11 @@
   const NAV = [
     ["overview", "Overview", "/app/overview", ["overview"]],
     ["practice", "Practice", "/app/practice", ["practice", "player", "results", "review"]],
-    ["mocks", "Mock Exams", "/app/mocks", ["mocks", "mock"]],
-    ["notebook", "Review Notebook", "/app/notebook", ["notebook"]],
+    ["mocks", "Mocks", "/app/mocks", ["mocks", "mock"]],
+    ["notebook", "Notebook", "/app/notebook", ["notebook"]],
     ["progress", "Progress", "/app/progress", ["progress"]],
     ["learn", "Learn", "/app/learn", ["learn", "lesson"]],
-    ["planner", "Study Planner", "/app/planner", ["planner"]],
+    ["planner", "Planner", "/app/planner", ["planner"]],
   ];
   function navActive(route) {
     // Results/review opened from a mock stay under Mock Exams.
@@ -115,15 +115,13 @@
         </div>
         <nav class="ucat-nav">${NAV.map((n) => item(n[0], n[1], n[2])).join("")}</nav>
         <div class="ucat-side-foot">
-          ${user.role === "admin" ? item("admin", "Content admin", "/app/admin") : ""}
-          ${item("help", "Help", "/app/help")}
-          ${item("settings", "Settings", "/app/settings")}
           <div class="ucat-profile">
-            <button type="button" class="ucat-nav-item ucat-profile-btn" data-act="profile-menu" aria-haspopup="menu" aria-expanded="false" aria-controls="ucatProfileMenu">
+            <button type="button" class="ucat-nav-item ucat-profile-btn ${["settings","help","admin"].includes(active) ? "is-active" : ""}" data-act="profile-menu" aria-haspopup="menu" aria-expanded="false" aria-controls="ucatProfileMenu">
               <span class="ucat-avatar" aria-hidden="true">${esc(initials)}</span><span class="ucat-nav-label">${esc(user.name)}</span><span class="ucat-nav-tip" role="tooltip">Profile</span></button>
             <div class="ucat-menu ucat-menu-up" id="ucatProfileMenu" role="menu" hidden>
-              <a role="menuitem" href="${A.href("/app/settings", { tab: "profile" })}" data-nav>${ic("user")} Account settings</a>
-              <a role="menuitem" href="${A.href("/app/settings", { tab: "exam" })}" data-nav>${ic("settings")} Exam preferences</a>
+              <a role="menuitem" href="${A.href("/app/settings")}" data-nav>${ic("settings")} Settings</a>
+              <a role="menuitem" href="${A.href("/app/help")}" data-nav>${ic("help")} Help</a>
+              ${user.role === "admin" ? `<a role="menuitem" href="${A.href("/app/admin")}" data-nav>${ic("admin")} Content admin</a>` : ""}
               <button role="menuitem" type="button" data-act="sign-out">${ic("logout")} Sign out</button>
             </div>
           </div>
@@ -141,7 +139,6 @@
                 ${[["light", "Light", "sun"], ["dark", "Dark", "moon"], ["system", "System", "system"]].map(([v, l, i]) => `<button type="button" role="menuitemradio" aria-checked="${(prefs.theme || "system") === v}" data-act="set-theme" data-theme="${v}">${ic(i)} ${l}${(prefs.theme || "system") === v ? ic("check", "ucat-i-end") : ""}</button>`).join("")}
               </div>
             </div>
-            <a class="ucat-avatar ucat-avatar-top" href="${A.href("/app/settings", { tab: "profile" })}" aria-label="Profile: ${esc(user.name)}">${esc(initials)}</a>
           </div>
         </header>
         ${A.db.mode === "local" ? "" : ""}
