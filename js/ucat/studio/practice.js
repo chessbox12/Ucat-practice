@@ -114,8 +114,8 @@
     });
     const qs = eligible(st, data);
     const qsNoRecent = st.recent ? eligible(Object.assign({}, st, { recent: "" }), data) : qs;
-    const n = requested(st);
     const lenErr = validCustom(st);
+    const n = qs.length ? Math.min(requested(st) || 0, qs.length, R.maxCustom) : requested(st);
     const sel = !lenErr && n ? A.selectGroups(qs, n, st.shuffle === "1", ctx.state.seed) : null;
     const durErr = durationError(st);
     const dur = sel ? durationSec(st, sel.actual, ctx.prefs.accommodation) : null;
@@ -142,6 +142,7 @@
       "b-section": (b) => A.go("/app/practice", { section: b.dataset.section }),
       "b-all": (b, e, ctx) => updateBuilder(ctx, { types: (A.types[builderState(ctx).section] || []).map((t) => t.id).join(",") }),
       "b-clear": (b, e, ctx) => updateBuilder(ctx, { types: "" }),
+      "b-step": (b, e, ctx) => { const r = A.root().querySelector("[name=len]"); if (!r) return; const v = Math.min(+r.max, Math.max(+r.min, +r.value + (+b.dataset.d) * (+r.step))); updateBuilder(ctx, { len: "custom", custom: String(v) }); },
       "b-use-available": (b, e, ctx) => { const c = computeBuilder(ctx); updateBuilder(ctx, { len: "custom", custom: String(c.sel.available) }); },
       "b-drop-recent": (b, e, ctx) => updateBuilder(ctx, { recent: "" }),
       "b-suggested": (b, e, ctx) => updateBuilder(ctx, { mins: "", secs: "" }),
@@ -166,6 +167,15 @@
   }
 
   let moreOpen = false;
+  /* Typical passage size for a section (questions share a stimulus), used as the slider step. */
+  function groupSize(section) {
+    const counts = {};
+    A.published(section).forEach((q) => { counts[q.stimulusId] = (counts[q.stimulusId] || 0) + 1; });
+    const freq = {}; Object.values(counts).forEach((n) => { freq[n] = (freq[n] || 0) + 1; });
+    const best = Object.entries(freq).sort((x, y) => y[1] - x[1])[0];
+    return best ? Math.max(1, parseInt(best[0], 10)) : 1;
+  }
+  const MODE_ICONS = { tutor: "check", timed: "clock", untimed: "pause" };
   function builderHtml(ctx) {
     const c = computeBuilder(ctx), st = c.st;
     const sections = A.examConfig.sections;
@@ -174,51 +184,63 @@
     const canStart = !c.blocker;
     const per = A.secPerQ(st.section, ctx.prefs.accommodation);
     const accName = A.accommodation(ctx.prefs.accommodation).name;
-    const seg = (name, items, cur, fk) => `<div class="ucat-seg ucat-seg-lg" role="radiogroup">${items.map(([v, l]) => `<label class="${String(cur) === String(v) ? "is-on" : ""}"><input type="radio" class="ucat-sr" name="${name}" value="${v}" ${String(cur) === String(v) ? "checked" : ""} data-fk="${fk}-${v}"><span>${l}</span></label>`).join("")}</div>`;
-    const changed = st.pool !== "all" || c.diffs.length || c.selTypes.length !== c.rows.length || st.recent || st.shuffle !== "1" || st.mins !== "" || st.secs !== "";
-    const startLabel = c.sel && canStart ? `Start · ${c.sel.actual} questions${st.mode === "timed" && c.dur ? " · " + U.dur(c.dur) : ""}` : "Start";
+    const seg = (name, items, cur, fk) => `<div class="ucat-seg" role="radiogroup">${items.map(([v, l]) => `<label class="${String(cur) === String(v) ? "is-on" : ""}"><input type="radio" class="ucat-sr" name="${name}" value="${v}" ${String(cur) === String(v) ? "checked" : ""} data-fk="${fk}-${v}"><span>${l}</span></label>`).join("")}</div>`;
+    const changed = st.pool !== "all" || c.diffs.length || st.recent || st.shuffle !== "1" || st.mins !== "" || st.secs !== "";
+    // Question count: slider in whole passages, capped at what's available.
+    const gs = groupSize(st.section);
+    const maxQ = Math.max(gs, Math.min(R.maxCustom, c.qs.length - (c.qs.length % gs) || c.qs.length));
+    const n = Math.min(Math.max(c.n || gs, gs), maxQ);
+    const actual = c.sel ? c.sel.actual : n;
+    const durTxt = st.mode === "timed" && c.dur ? U.dur(c.dur) : st.mode === "timed" ? U.dur(Math.round(actual * per)) : "No clock";
+    const typeAll = c.selTypes.length === c.rows.length;
+    const step = (num, label, extra, body) => `<section class="ucat-step"><header class="ucat-step-head"><span class="ucat-step-num">${num}</span><h2>${label}</h2>${extra || ""}</header><div class="ucat-step-body">${body}</div></section>`;
     return `<div class="ucat-page ucat-builder ucat-narrow">
-      <div class="ucat-sec-pick" role="tablist" aria-label="Section">${sections.map((s) => { const n = A.published(s.id).length; return `<button type="button" role="tab" aria-selected="${s.id === st.section}" class="ucat-sec-tile ${s.id === st.section ? "is-on" : ""}" data-act="b-section" data-section="${s.id}" data-fk="sec-${s.id}" ${n ? "" : "disabled"}>${ic(s.id)}<strong>${esc(s.short)}</strong><span>${n ? esc(s.name) : "Soon"}</span></button>`; }).join("")}</div>
-      <form class="ucat-builder-form ucat-card" novalidate onsubmit="return false">
-        <div class="ucat-b-row"><span class="ucat-b-label" id="bl-len">Questions</span>
-          ${seg("len", R.lengths.map((n) => [n, n]).concat([["custom", "Custom"]]), st.len, "len")}</div>
-        ${st.len === "custom" ? `<div class="ucat-b-row"><span class="ucat-b-label"></span><div class="ucat-inline-field ${c.lenErr ? "has-error" : ""}"><label for="b-custom" class="ucat-sr">Number of questions</label><input id="b-custom" name="custom" inputmode="numeric" value="${esc(st.custom)}" data-fk="custom" aria-describedby="b-custom-help" ${c.lenErr ? 'aria-invalid="true"' : ""}><span class="ucat-help" id="b-custom-help">${c.lenErr ? ic("warn") + " " + esc(c.lenErr) : `of ${c.qs.length}`}</span></div></div>` : ""}
-        <div class="ucat-b-row"><span class="ucat-b-label">Mode ${UI.tip("Tutor: see the answer after each question. Timed: real exam pace. Untimed: no clock, marked at the end.")}</span>
-          ${seg("mode", Object.entries(R.modes).map(([id, m]) => [id, m.name]), st.mode, "mode")}</div>
-        ${c.sel && c.sel.adjusted ? `<p class="ucat-quiet">${ic("info")} ${c.sel.actual} questions, so passages stay whole.</p>` : ""}
-        ${short ? `<p class="ucat-quiet is-warn">${ic("warn")} Only ${c.sel.available} available. <button type="button" class="ucat-linkbtn" data-act="b-use-available" data-fk="use-avail">Use ${c.sel.available}</button></p>` : ""}
-        ${st.recent && !c.qs.length && c.qsNoRecent.length ? `<p class="ucat-quiet is-warn">${ic("warn")} None left after skipping recent ones. <button type="button" class="ucat-linkbtn" data-act="b-drop-recent" data-fk="drop-recent">Include them</button></p>` : ""}
-        ${c.blocker && !short && !(st.recent && !c.qs.length && c.qsNoRecent.length) ? `<p class="ucat-quiet is-warn" id="b-why">${ic("warn")} ${esc(c.blocker)}</p>` : ""}
-        <button type="button" class="ucat-btn ucat-btn-primary ucat-btn-xl" data-act="b-start" data-fk="start" ${canStart ? "" : 'disabled aria-describedby="b-why"'}>${startLabel}</button>
-        <details class="ucat-more" ${moreOpen ? "open" : ""}><summary>More options${changed ? ' <span class="ucat-dot" aria-label="changed"></span>' : ""}</summary>
-          <div class="ucat-more-body">
-          <div class="ucat-b-block"><div class="ucat-b-head"><span class="ucat-b-label">Topics</span><span><button type="button" class="ucat-linkbtn" data-act="b-all" data-fk="b-all">All</button> · <button type="button" class="ucat-linkbtn" data-act="b-clear" data-fk="b-clear">None</button></span></div>
-            ${c.rows.length ? `<div class="ucat-topic-list">${c.rows.map((r) => `<label class="ucat-topic"><input type="checkbox" name="types" value="${r.t.id}" ${c.selTypes.includes(r.t.id) ? "checked" : ""} data-fk="t-${r.t.id}"><span>${esc(r.t.name)}</span><small>${r.acc == null ? r.available : r.acc + "%"}</small></label>`).join("")}</div>` : ""}</div>
-          <div class="ucat-b-block"><span class="ucat-b-label">Questions from ${UI.tip("Missed = your latest answer was wrong, partly right or blank.")}</span>
-            ${seg("pool", pools, st.pool, "pool")}</div>
-          <div class="ucat-b-block"><span class="ucat-b-label">Difficulty</span>
-            <div class="ucat-radio-row"><label class="ucat-pill"><input type="checkbox" name="diffAll" ${!c.diffs.length ? "checked" : ""} data-fk="d-all"><span>Any</span></label>${A.difficulties.map((d) => `<label class="ucat-pill"><input type="checkbox" name="diff" value="${d.id}" ${c.diffs.includes(d.id) ? "checked" : ""} data-fk="d-${d.id}"><span>${d.name}</span></label>`).join("")}</div></div>
-          ${st.mode === "timed" ? `<div class="ucat-b-block"><span class="ucat-b-label">Time limit ${UI.tip(`Default is real ${c.sec.short} pace: ${Math.round(per * 10) / 10} s a question (${accName}).`)}</span>
-            <div class="ucat-dur ${c.durErr ? "has-error" : ""}"><label><span class="ucat-sr">Minutes</span><input name="mins" inputmode="numeric" value="${esc(st.mins)}" placeholder="${c.sel ? Math.floor(Math.round(c.sel.actual * per) / 60) : "min"}" data-fk="mins"></label> min <label><span class="ucat-sr">Seconds</span><input name="secs" inputmode="numeric" value="${esc(st.secs)}" placeholder="${c.sel ? Math.round(c.sel.actual * per) % 60 : "sec"}" data-fk="secs"></label> s
-              ${st.mins !== "" || st.secs !== "" ? `<button type="button" class="ucat-linkbtn" data-act="b-suggested" data-fk="sugg">Default</button>` : ""}</div>
-            ${c.durErr ? `<p class="ucat-err">${ic("warn")} ${esc(c.durErr)}</p>` : ""}</div>` : ""}
-          <div class="ucat-b-block">
-            <label class="ucat-check"><input type="checkbox" name="recent" ${st.recent ? "checked" : ""} data-fk="recent"> Skip questions seen this week</label>
-            <label class="ucat-check"><input type="checkbox" name="shuffle" ${st.shuffle === "1" ? "checked" : ""} data-fk="shuffle"> Shuffle</label></div>
-          ${changed ? `<button type="button" class="ucat-linkbtn" data-act="b-reset" data-fk="reset">Reset options</button>` : ""}
-          </div></details>
+      <form class="ucat-builder-form" novalidate onsubmit="return false">
+      ${step(1, "Subtest", "", `<div class="ucat-sec-pick" role="tablist" aria-label="Subtest">${sections.map((s) => { const k = A.published(s.id).length; return `<button type="button" role="tab" aria-selected="${s.id === st.section}" class="ucat-sec-tile ${s.id === st.section ? "is-on" : ""}" data-act="b-section" data-section="${s.id}" data-fk="sec-${s.id}" ${k ? "" : "disabled"}>${ic(s.id)}<strong>${esc(s.short)}</strong><span>${k ? esc(s.name) : "Soon"}</span></button>`; }).join("")}</div>`)}
+      ${step(2, "Categories", c.rows.length ? `<button type="button" class="ucat-linkbtn ucat-step-act" data-act="${typeAll ? "b-clear" : "b-all"}" data-fk="b-all">${typeAll ? "Clear" : "Select all"}</button>` : "",
+        c.rows.length ? `<div class="ucat-cat-grid">${c.rows.map((r) => `<label class="ucat-cat ${c.selTypes.includes(r.t.id) ? "is-on" : ""}"><input type="checkbox" name="types" value="${r.t.id}" ${c.selTypes.includes(r.t.id) ? "checked" : ""} data-fk="t-${r.t.id}"><span class="ucat-cat-box" aria-hidden="true">${ic("check")}</span><span class="ucat-cat-name">${esc(r.t.name)}</span><span class="ucat-cat-n" title="${r.acc == null ? "Available" : "Your accuracy"}">${r.acc == null ? r.available : r.acc + "%"}</span></label>`).join("")}</div>` : `<p class="ucat-muted">No categories yet.</p>`)}
+      ${step(3, "Mode", "", `<div class="ucat-mode-grid" role="radiogroup" aria-label="Mode">${Object.entries(R.modes).map(([id, m]) => `<label class="ucat-mode ${st.mode === id ? "is-on" : ""}"><input type="radio" class="ucat-sr" name="mode" value="${id}" ${st.mode === id ? "checked" : ""} data-fk="mode-${id}">${ic(MODE_ICONS[id] || "check")}<strong>${esc(m.name)}</strong><span>${esc(m.blurb)}</span></label>`).join("")}</div>`)}
+      ${step(4, "Questions", `<span class="ucat-step-hint">${gs > 1 ? `In sets of ${gs}` : ""}</span>`, `<div class="ucat-qcount">
+          <button type="button" class="ucat-iconbtn ucat-qcount-btn" data-act="b-step" data-d="-1" aria-label="Fewer" ${n <= gs ? "disabled" : ""}>−</button>
+          <input type="range" name="len" min="${gs}" max="${maxQ}" step="${gs}" value="${n}" data-fk="len" aria-label="Number of questions" ${c.qs.length ? "" : "disabled"}>
+          <button type="button" class="ucat-iconbtn ucat-qcount-btn" data-act="b-step" data-d="1" aria-label="More" ${n >= maxQ ? "disabled" : ""}>+</button>
+          <output class="ucat-qcount-val" id="ucatLenOut"><strong>${actual}</strong><span>of ${c.qs.length}</span></output>
+        </div>
+        <div class="ucat-qcount-ticks" aria-hidden="true"><span>${gs}</span><span>${maxQ}</span></div>`)}
+      ${c.sel && c.sel.adjusted ? `<p class="ucat-quiet">${ic("info")} ${c.sel.actual} questions, so passages stay whole.</p>` : ""}
+      ${st.recent && !c.qs.length && c.qsNoRecent.length ? `<p class="ucat-quiet is-warn">${ic("warn")} None left after skipping recent ones. <button type="button" class="ucat-linkbtn" data-act="b-drop-recent" data-fk="drop-recent">Include them</button></p>` : ""}
+      ${c.blocker && !short && !(st.recent && !c.qs.length && c.qsNoRecent.length) ? `<p class="ucat-quiet is-warn" id="b-why">${ic("warn")} ${esc(c.blocker)}</p>` : ""}
+      <details class="ucat-more" ${moreOpen ? "open" : ""}><summary>More options${changed ? ' <span class="ucat-dot" aria-label="changed"></span>' : ""}</summary>
+        <div class="ucat-more-body">
+        <div class="ucat-b-block"><span class="ucat-b-label">Questions from ${UI.tip("Missed = your latest answer was wrong, partly right or blank.")}</span>
+          ${seg("pool", pools, st.pool, "pool")}</div>
+        <div class="ucat-b-block"><span class="ucat-b-label">Difficulty</span>
+          <div class="ucat-radio-row"><label class="ucat-pill"><input type="checkbox" name="diffAll" ${!c.diffs.length ? "checked" : ""} data-fk="d-all"><span>Any</span></label>${A.difficulties.map((d) => `<label class="ucat-pill"><input type="checkbox" name="diff" value="${d.id}" ${c.diffs.includes(d.id) ? "checked" : ""} data-fk="d-${d.id}"><span>${d.name}</span></label>`).join("")}</div></div>
+        ${st.mode === "timed" ? `<div class="ucat-b-block"><span class="ucat-b-label">Time limit ${UI.tip(`Default is real ${c.sec.short} pace: ${Math.round(per * 10) / 10} s a question (${accName}).`)}</span>
+          <div class="ucat-dur ${c.durErr ? "has-error" : ""}"><label><span class="ucat-sr">Minutes</span><input name="mins" inputmode="numeric" value="${esc(st.mins)}" placeholder="${Math.floor(Math.round(actual * per) / 60)}" data-fk="mins"></label> min <label><span class="ucat-sr">Seconds</span><input name="secs" inputmode="numeric" value="${esc(st.secs)}" placeholder="${Math.round(actual * per) % 60}" data-fk="secs"></label> s
+            ${st.mins !== "" || st.secs !== "" ? `<button type="button" class="ucat-linkbtn" data-act="b-suggested" data-fk="sugg">Default</button>` : ""}</div>
+          ${c.durErr ? `<p class="ucat-err">${ic("warn")} ${esc(c.durErr)}</p>` : ""}</div>` : ""}
+        <div class="ucat-b-block">
+          <label class="ucat-check"><input type="checkbox" name="recent" ${st.recent ? "checked" : ""} data-fk="recent"> Skip questions seen this week</label>
+          <label class="ucat-check"><input type="checkbox" name="shuffle" ${st.shuffle === "1" ? "checked" : ""} data-fk="shuffle"> Shuffle</label></div>
+        ${changed ? `<button type="button" class="ucat-linkbtn" data-act="b-reset" data-fk="reset">Reset options</button>` : ""}
+        </div></details>
+      <div class="ucat-startbar">
+        <div class="ucat-startbar-sum"><strong>${esc(c.sec.short)} · <span id="ucatSumN">${actual}</span> questions</strong><span id="ucatSumT">${esc(R.modes[st.mode].name)} · ${durTxt}</span></div>
+        <button type="button" class="ucat-btn ucat-btn-primary ucat-btn-lg" data-act="b-start" data-fk="start" ${canStart ? "" : 'disabled aria-describedby="b-why"'}>Start</button>
+      </div>
       </form></div>`;
   }
 
   function bindBuilder(root, ctx) {
     const f = root.querySelector(".ucat-builder-form"); if (!f) return;
     f.addEventListener("change", (e) => {
-      const t = e.target, st = builderState(A.current().ctx), patch = {};
+      const t = e.target, patch = {};
       if (t.name === "types") patch.types = Array.from(f.querySelectorAll("[name=types]:checked")).map((x) => x.value).join(",");
       else if (t.name === "pool") patch.pool = t.value;
       else if (t.name === "diffAll") patch.diff = "";
       else if (t.name === "diff") patch.diff = Array.from(f.querySelectorAll("[name=diff]:checked")).map((x) => x.value).join(",");
-      else if (t.name === "len") { patch.len = t.value; if (t.value === "custom" && !st.custom) patch.custom = st.len !== "custom" ? st.len : "20"; }
+      else if (t.name === "len") { patch.len = "custom"; patch.custom = t.value; }
       else if (t.name === "mode") patch.mode = t.value;
       else if (t.name === "recent") patch.recent = t.checked ? "1" : "";
       else if (t.name === "shuffle") patch.shuffle = t.checked ? "1" : "";
@@ -226,7 +248,15 @@
       updateBuilder(A.current().ctx, patch);
     });
     const typing = U.debounce((name, value) => updateBuilder(A.current().ctx, { [name]: value }), 350);
-    f.addEventListener("input", (e) => { if (["custom", "mins", "secs"].includes(e.target.name)) typing(e.target.name, e.target.value); });
+    f.addEventListener("input", (e) => {
+      if (["mins", "secs"].includes(e.target.name)) typing(e.target.name, e.target.value);
+      if (e.target.name === "len") { // live label while dragging; commit on change
+        const v = e.target.value, o = root.querySelector("#ucatLenOut strong"), sn = root.querySelector("#ucatSumN");
+        if (o) o.textContent = v; if (sn) sn.textContent = v;
+        const st = builderState(A.current().ctx), sT = root.querySelector("#ucatSumT");
+        if (sT && st.mode === "timed" && st.mins === "" && st.secs === "") sT.textContent = `${R.modes.timed.name} · ${U.dur(Math.round(v * A.secPerQ(st.section, A.current().ctx.prefs.accommodation)))}`;
+      }
+    });
     const more = root.querySelector(".ucat-more"); if (more) more.addEventListener("toggle", () => { moreOpen = more.open; });
   }
 
