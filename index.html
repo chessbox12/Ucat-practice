@@ -4,59 +4,101 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>UCAT Mentor · Free UCAT practice</title>
-  <meta name="description" content="Free UCAT Verbal Reasoning, Decision Making and Quantitative Reasoning practice with original questions, real test timings, an on-screen calculator and worked explanations." />
+  <meta name="description" content="Free UCAT practice: Verbal Reasoning, Decision Making and Quantitative Reasoning with original questions, official timings and worked answers." />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/css/site.css?v=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="/css/site.css?v=2" />
 </head>
 <body>
-  <header class="site-nav">
-    <a class="site-brand" href="/"><img src="/favicon.svg" alt="" width="28" height="28" /> UCAT Mentor</a>
-    <a class="site-cta-small" href="/practice">Start practising</a>
+  <header class="lp-nav">
+    <a class="lp-brand" href="/"><span class="lp-mark" aria-hidden="true">U</span> UCAT Mentor</a>
+    <nav class="lp-links" aria-label="Sections">
+      <a href="#subtests">Subtests</a>
+      <a href="#how">How it works</a>
+    </nav>
+    <a class="lp-btn lp-btn-dark lp-btn-sm" href="/practice">Log in</a>
   </header>
 
   <main>
-    <section class="site-hero">
-      <p class="site-kicker">100% free · original questions</p>
-      <h1>UCAT practice that feels like the real thing.</h1>
-      <p class="site-lead">Original questions, real section timings, an on-screen calculator and a worked solution for every answer.</p>
-      <div class="site-actions">
-        <a class="site-btn site-btn-primary" href="/practice">Start practising</a>
-        <a class="site-btn" href="#sections">What's included</a>
+    <section class="lp-hero">
+      <div class="lp-hero-copy">
+        <p class="lp-eyebrow"><span class="lp-dot" aria-hidden="true"></span> Free for every applicant</p>
+        <h1>Get faster at the UCAT, <span class="lp-accent">one set at a time.</span></h1>
+        <p class="lp-sub">Timed sets, a real-style exam screen and a worked answer for every question.</p>
+        <div class="lp-actions">
+          <a class="lp-btn lp-btn-dark lp-btn-lg" href="/practice#/signup">Start free</a>
+          <a class="lp-btn lp-btn-soft lp-btn-lg" href="/practice#/login">I have an account</a>
+        </div>
+        <p class="lp-trust">No card. No paywall. Original questions only.</p>
+      </div>
+
+      <div class="lp-visual" aria-hidden="true">
+        <div class="lp-mock">
+          <div class="lp-mock-bar">
+            <span class="lp-mock-sec">QR <em>12/36</em></span>
+            <span class="lp-mock-timer">⏱ 14:32</span>
+          </div>
+          <div class="lp-mock-body">
+            <div class="lp-mock-stim">
+              <p class="lp-mock-h">Clinic supplies</p>
+              <table>
+                <tr><th>Item</th><th>Box</th><th>Price</th></tr>
+                <tr><td>Gloves</td><td>100</td><td>$8.40</td></tr>
+                <tr><td>Masks</td><td>50</td><td>$6.25</td></tr>
+                <tr><td>Swabs</td><td>200</td><td>$4.90</td></tr>
+              </table>
+            </div>
+            <div class="lp-mock-q">
+              <p class="lp-mock-h">How much do 350 masks cost?</p>
+              <span class="lp-opt">A&nbsp; $37.50</span>
+              <span class="lp-opt is-on">B&nbsp; $43.75</span>
+              <span class="lp-opt">C&nbsp; $50.00</span>
+              <span class="lp-opt">D&nbsp; $21.88</span>
+            </div>
+          </div>
+          <div class="lp-mock-foot"><span class="lp-pill">Flag</span><span class="lp-pill">Calculator</span><span class="lp-pill lp-pill-dark">Next ›</span></div>
+        </div>
+        <div class="lp-float">
+          <strong>78%</strong><span>last QR set · 41 s each</span>
+        </div>
       </div>
     </section>
 
-    <section id="sections" class="site-grid">
-      <article class="site-card is-live">
-        <span class="site-tag">Live now</span>
-        <h2>Quantitative Reasoning</h2>
-        <p>Data tables, rates, percentages and money problems. Practise untimed with instant explanations, or sit the full 36 questions in 26 minutes.</p>
-      </article>
-      <article class="site-card is-live">
-        <span class="site-tag">Live now</span>
-        <h2>Verbal Reasoning</h2>
-        <p>Original passages with True / False / Can't tell and comprehension questions. Practise one passage at a time or sit all 44 questions in 22 minutes.</p>
-      </article>
-      <article class="site-card is-live">
-        <span class="site-tag">Live now</span>
-        <h2>Decision Making</h2>
-        <p>Syllogisms, logic puzzles, Venn diagrams, probability, data interpretation and strong arguments. Practise a few or sit all 35 questions in 37 minutes.</p>
-      </article>
-      <article class="site-card">
-        <span class="site-tag site-tag-soon">Coming soon</span>
-        <h2>Situational Judgement</h2>
-        <p>Rate the appropriateness and importance of responses to realistic scenarios, 69 questions in 26 minutes.</p>
-      </article>
+    <section id="subtests" class="lp-section">
+      <h2>Every scored subtest</h2>
+      <div class="lp-subtests">
+        <a class="lp-sub-card" href="/practice#/app/practice?section=vr"><span class="lp-tag">VR</span><strong>Verbal Reasoning</strong><span class="lp-meta">44 questions · 22 min</span></a>
+        <a class="lp-sub-card" href="/practice#/app/practice?section=dm"><span class="lp-tag">DM</span><strong>Decision Making</strong><span class="lp-meta">35 questions · 37 min</span></a>
+        <a class="lp-sub-card" href="/practice#/app/practice?section=qr"><span class="lp-tag">QR</span><strong>Quantitative Reasoning</strong><span class="lp-meta">36 questions · 26 min</span></a>
+        <div class="lp-sub-card is-soon"><span class="lp-tag">SJT</span><strong>Situational Judgement</strong><span class="lp-meta">Coming soon</span></div>
+      </div>
     </section>
 
-    <section class="site-features">
-      <div><h3>Fresh questions</h3><p>Quantitative and most Decision Making questions are generated from hand-written templates, with new numbers and new puzzles every time. Verbal passages are written from scratch, and you see the ones you haven't done yet first.</p></div>
-      <div><h3>Real test conditions</h3><p>Countdown timer, flag-for-review, a review screen and a basic calculator, with keyboard shortcuts (Alt+N, Alt+P, Alt+F, Alt+C).</p></div>
-      <div><h3>Learn from every mistake</h3><p>Each answer comes with the full working, and your results show where you're losing time.</p></div>
+    <section class="lp-section lp-features">
+      <div class="lp-feature"><span class="lp-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><h3>Real timings</h3><p>Official 2026 section times, flag, review screen, calculator.</p></div>
+      <div class="lp-feature"><span class="lp-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/></svg></span><h3>See where time goes</h3><p>Seconds per question and accuracy by question type.</p></div>
+      <div class="lp-feature"><span class="lp-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4h10l3 3v13H6z"/><path d="M9 11h7M9 15h5"/></svg></span><h3>Fix mistakes</h3><p>Worked answers, notes and a notebook of what you missed.</p></div>
+    </section>
+
+    <section id="how" class="lp-section lp-how">
+      <h2>How it works</h2>
+      <ol class="lp-steps">
+        <li><span>1</span><strong>Pick a subtest</strong><p>Choose categories and how many questions.</p></li>
+        <li><span>2</span><strong>Practise</strong><p>Tutor mode, untimed or against the clock.</p></li>
+        <li><span>3</span><strong>Review</strong><p>Go through mistakes, then retry them.</p></li>
+      </ol>
+    </section>
+
+    <section class="lp-cta">
+      <h2>Your next set is 10 minutes.</h2>
+      <a class="lp-btn lp-btn-light lp-btn-lg" href="/practice#/signup">Start free</a>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <p>UCAT Mentor is an independent practice tool. It is not affiliated with or endorsed by the UCAT Consortium or Pearson VUE. All questions are original.</p>
+  <footer class="lp-footer">
+    <p>UCAT Mentor is independent and not affiliated with the UCAT Consortium or Pearson VUE. All questions are original.</p>
   </footer>
 </body>
 </html>
