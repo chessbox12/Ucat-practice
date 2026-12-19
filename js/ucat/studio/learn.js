@@ -213,7 +213,7 @@
   const mondayOf = (k) => { const d = U.parseDay(k); const dow = (d.getDay() + 6) % 7; d.setDate(d.getDate() - dow); return U.dayKey(d); };
 
   A.pages.planner = {
-    title: "Study Planner",
+    title: "Planner",
     primary: () => `<button type="button" class="ucat-btn ucat-btn-primary" data-act="pl-add">${ic("plus")} Add task</button>`,
     async render(ctx) {
       const tasks = await A.db.tasks(); ctx.state.tasks = tasks;

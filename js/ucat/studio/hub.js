@@ -56,7 +56,7 @@
 
   // ================================================================ mocks: pages
   A.pages.mocks = {
-    title: "Mock Exams",
+    title: "Mocks",
     async render(ctx) {
       const sessions = await A.db.listSessions();
       const tab = ctx.query.tab === "section" ? "section" : "full";
@@ -69,11 +69,9 @@
         <div class="ucat-tabs" role="tablist" aria-label="Mock type"><a role="tab" href="${A.href("/app/mocks", { tab: "full", status })}" aria-selected="${tab === "full"}" class="${tab === "full" ? "is-on" : ""}">Full mocks</a><a role="tab" href="${A.href("/app/mocks", { tab: "section", status })}" aria-selected="${tab === "section"}" class="${tab === "section" ? "is-on" : ""}">Section mocks</a></div>
         <div class="ucat-row ucat-filters">
           ${tab === "section" ? `<label><span class="ucat-sr">Section</span><select data-mq="section"><option value="">All sections</option>${SECTIONS().map((s) => `<option value="${s.id}" ${secF === s.id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>` : ""}
-          <label><span class="ucat-sr">Status</span><select data-mq="status"><option value="">Any status</option><option value="not-started" ${status === "not-started" ? "selected" : ""}>Not started</option><option value="in-progress" ${status === "in-progress" ? "selected" : ""}>In progress</option><option value="completed" ${status === "completed" ? "selected" : ""}>Completed</option></select></label>
-          <span class="ucat-muted">Timing: ${esc(A.accommodation(ctx.prefs.accommodation).name)} · <a href="${A.href("/app/settings", { tab: "exam" })}">change</a></span>
+          <span class="ucat-spacer"></span><a class="ucat-chip-link" href="${A.href("/app/settings", { tab: "exam" })}" data-tip="Change timing">${ic("clock")} ${esc(A.accommodation(ctx.prefs.accommodation).name)}</a>
         </div>
         ${list.length ? `<div class="ucat-mock-grid">${list.map(({ m, st, plan }) => mockCard(m, st, plan)).join("")}</div>` : UI.empty("No mocks match", "Try a different status or section.", `<a class="ucat-btn" href="${A.href("/app/mocks", { tab })}">Clear filters</a>`)}
-        <p class="ucat-muted ucat-small">Official ${esc(A.examConfig.label)} timings · raw marks only</p>
       </div>`;
     },
     after(root) { root.querySelectorAll("[data-mq]").forEach((s) => s.addEventListener("change", () => { A.setQuery({ [s.dataset.mq]: s.value }); A.rerender(); })); },
@@ -86,9 +84,9 @@
     const empty = !plan.parts.length;
     return `<article class="ucat-card ucat-mock">
       <div class="ucat-card-head"><h2>${esc(m.title)}</h2>${badge}</div>
-      ${empty ? `<p class="ucat-muted">Coming soon</p>` : `<p class="ucat-mock-meta">${ic("clock")} ${U.dur(plan.totalSec)} <span>·</span> ${plan.count} Qs <span>·</span> ${esc(plan.parts.map((x) => A.section(x.section).short).join(" "))}</p>`}
+      ${empty ? `<p class="ucat-muted">Coming soon</p>` : `<p class="ucat-mock-meta">${ic("clock")} ${Math.round(plan.totalSec / 60) >= 60 ? U.dur(Math.round(plan.totalSec / 60) * 60) : Math.round(plan.totalSec / 60) + " min"} <span>·</span> ${plan.count} Qs</p><p class="ucat-muted ucat-small ucat-mock-secs">${esc(plan.parts.map((x) => A.section(x.section).short).join(" · "))}</p>`}
       ${r ? `<p class="ucat-small"><strong>${U.fmtMarks(r.marks)}/${r.max}</strong> <span class="ucat-muted">last time</span></p>` : ""}
-      <div class="ucat-row">${empty ? "" : st.status === "in-progress" ? `<a class="ucat-btn ucat-btn-primary" href="${A.href("/app/practice/session/" + st.live.id)}">Resume</a>` : st.status === "completed" ? `<a class="ucat-btn ucat-btn-primary" href="${A.href("/app/results/" + st.latest.id, { from: "mocks" })}">Review</a><button type="button" class="ucat-btn" data-act="m-retake" data-id="${m.id}">Retake</button>` : `<a class="ucat-btn ucat-btn-primary" href="${A.href("/app/mocks/" + m.id)}">View details</a>`}
+      <div class="ucat-row">${empty ? "" : st.status === "in-progress" ? `<a class="ucat-btn ucat-btn-primary" href="${A.href("/app/practice/session/" + st.live.id)}">Resume</a>` : st.status === "completed" ? `<a class="ucat-btn ucat-btn-primary" href="${A.href("/app/results/" + st.latest.id, { from: "mocks" })}">Review</a><button type="button" class="ucat-btn" data-act="m-retake" data-id="${m.id}">Retake</button>` : `<a class="ucat-btn ucat-btn-primary" href="${A.href("/app/mocks/" + m.id)}">Start</a>`}
         ${st.status !== "not-started" && !empty ? `<a class="ucat-linkbtn" href="${A.href("/app/mocks/" + m.id)}">Details</a>` : ""}</div>
     </article>`;
   }
@@ -99,7 +97,7 @@
 
   A.pages.mock = {
     title: (ctx) => (ctx.state.m ? ctx.state.m.title : "Mock"),
-    crumbs: (ctx) => [{ label: "Mock Exams", href: A.href("/app/mocks") }, { label: ctx.state.m ? ctx.state.m.title : "Mock" }],
+    crumbs: (ctx) => [{ label: "Mocks", href: A.href("/app/mocks") }, { label: ctx.state.m ? ctx.state.m.title : "Mock" }],
     async render(ctx) {
       const m = MOCKS.find((x) => x.id === ctx.params.id);
       if (!m) throw Object.assign(new Error("That mock doesn't exist."), { code: "not_found" });
@@ -132,7 +130,6 @@
   // ================================================================ overview
   A.pages.overview = {
     title: "Overview",
-    primary: () => `<a class="ucat-btn ucat-btn-primary" href="${A.href("/app/practice")}">Start practice</a>`,
     async render(ctx) {
       const [sessions, records, tasks] = await Promise.all([A.db.listSessions(), A.db.records(), A.db.tasks()]);
       Object.assign(ctx.state, { sessions, records, tasks });
@@ -147,27 +144,28 @@
       const stat = (label, value, tip) => `<div class="ucat-stat"><span class="ucat-stat-label">${label}${UI.tip(tip)}</span><span class="ucat-stat-value">${value}</span></div>`;
       const today = U.today();
       const todays = tasks.filter((t) => t.date === today).sort((a, b) => (a.time || "").localeCompare(b.time || ""));
-      return `<div class="ucat-page ucat-overview">
-        <section class="ucat-welcome"><div><h2>Welcome back, ${esc(first)}</h2>
-          <p class="ucat-muted">${days != null ? (days > 0 ? `<strong>${plural(days, "day")}</strong> until your exam on ${U.fmtDay(p.examDate, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}.` : days === 0 ? "<strong>Your exam is today.</strong> Good luck." : `Your exam date (${U.fmtDay(p.examDate)}) has passed.`) : "No exam date set."}
-          <button type="button" class="ucat-linkbtn" data-act="o-date">${p.examDate ? "Change date" : "Set exam date"}</button></p></div></section>
-        <section class="ucat-stats" aria-label="Your numbers">
-          ${stat("Answered", answeredRecs.length, "Questions answered in finished sessions.")}
-          ${stat("Accuracy", firsts.length ? U.pct(firsts.filter((r) => r.outcome === "correct").length, firsts.length) + "%" : "–", "Fully right on your first try.")}
-          ${stat("This week", U.dur(weekSec), "Practice time since Monday.")}
-          ${stat("Sessions", thisWeek.length, "Finished since Monday.")}
+      const sug = suggestion(records, sessions);
+      const resume = live[0];
+      const acc = firsts.length ? U.pct(firsts.filter((r) => r.outcome === "correct").length, firsts.length) + "%" : "–";
+      const recent = sessions.filter((s) => s.status === "submitted").slice(0, 4);
+      return `<div class="ucat-page ucat-overview ucat-narrow-lg">
+        <section class="ucat-hero">
+          <div class="ucat-hero-top"><h2>Hi ${esc(first)}</h2>
+            <button type="button" class="ucat-chipbtn" data-act="o-date">${ic("planner")} ${days != null ? (days > 0 ? plural(days, "day") + " to go" : days === 0 ? "Exam today" : "Exam passed") : "Set exam date"}</button></div>
+          ${resume ? `<p class="ucat-hero-k">Continue</p><p class="ucat-hero-title">${esc(resume.title)}</p><p class="ucat-hero-sub">${resume.answered} of ${resume.count} answered</p>
+            <div class="ucat-row"><a class="ucat-btn ucat-btn-hero" href="${A.href("/app/practice/session/" + resume.id)}">Resume</a><button type="button" class="ucat-btn ucat-btn-ghost-light" data-act="o-discard" data-id="${resume.id}" data-title="${esc(resume.title)}">Discard</button></div>`
+          : `<p class="ucat-hero-k">Up next</p><p class="ucat-hero-title">${esc(sug.title)}</p><p class="ucat-hero-sub">${esc(sug.sub)}</p>
+            <div class="ucat-row"><a class="ucat-btn ucat-btn-hero" href="${sug.href}">${esc(sug.label)}</a><a class="ucat-btn ucat-btn-ghost-light" href="${A.href("/app/practice")}">Choose practice</a></div>`}
         </section>
-        ${live.length ? `<section class="ucat-card" aria-labelledby="ov-live"><h2 id="ov-live">Unfinished ${live.length === 1 ? "session" : "sessions"}</h2>${live.map((s) => `<div class="ucat-resume-row">
-          <div><strong>${esc(s.title)}</strong><span class="ucat-muted">${s.kind === "mock" ? "Mock" : esc(R.modes[s.mode].name)} · ${s.answered} of ${s.count} answered · ${s.status === "ready" ? "not started" : "last active " + U.fmtDateTime(s.lastActivity)}</span></div>
-          <div class="ucat-row"><a class="ucat-btn ucat-btn-primary" href="${A.href("/app/practice/session/" + s.id)}">Resume</a><button type="button" class="ucat-btn" data-act="o-discard" data-id="${s.id}" data-title="${esc(s.title)}">Discard</button></div></div>`).join("")}</section>` : ""}
-        <div class="ucat-ov-grid">
-          ${suggestionHtml(records, sessions)}
-          <section class="ucat-card" aria-labelledby="ov-tasks"><div class="ucat-card-head"><h2 id="ov-tasks">Today</h2><a class="ucat-linkbtn" href="${A.href("/app/planner", { date: today })}">Planner</a></div>
-            ${todays.length ? `<ul class="ucat-tasklist">${todays.map((t) => `<li><label class="ucat-check"><input type="checkbox" data-task="${t.id}" ${t.done ? "checked" : ""}><span class="${t.done ? "is-done" : ""}">${esc(t.title)}</span></label><span class="ucat-muted">${t.section ? esc(A.section(t.section).short) + " · " : ""}${t.minutes} min</span>${A.taskLink ? A.taskLink(t) : ""}</li>`).join("")}</ul>` : UI.empty("Nothing planned", "", `<a class="ucat-btn ucat-btn-sm" href="${A.href("/app/planner", { date: today })}">${ic("plus")} Add a task</a>`)}
-          </section>
-        </div>
-        <section aria-labelledby="ov-sec"><h2 id="ov-sec" class="ucat-section-h">Sections</h2><div class="ucat-sec-grid">${SECTIONS().map((s) => sectionCard(s, records)).join("")}</div></section>
-        <section class="ucat-card" aria-labelledby="ov-recent"><h2 id="ov-recent">Recent sessions</h2>${recentTable(sessions)}</section>
+        <section class="ucat-kpis" aria-label="Your numbers">
+          <div>${UI.tip("Questions answered in finished sessions.", "About answered")}<strong>${answeredRecs.length}</strong><span>answered</span></div>
+          <div>${UI.tip("Fully right on your first try.", "About accuracy")}<strong>${acc}</strong><span>accuracy</span></div>
+          <div>${UI.tip("Practice time since Monday.", "About this week")}<strong>${U.dur(weekSec)}</strong><span>this week</span></div>
+        </section>
+        <section aria-label="Sections"><div class="ucat-sec-grid">${SECTIONS().filter((x) => A.published(x.id).length).map((x) => sectionCard(x, records)).join("")}</div></section>
+        ${todays.length ? `<section class="ucat-card" aria-labelledby="ov-tasks"><div class="ucat-card-head"><h2 id="ov-tasks">Today</h2><a class="ucat-linkbtn" href="${A.href("/app/planner", { date: today })}">Planner</a></div>
+          <ul class="ucat-tasklist">${todays.map((t) => `<li><label class="ucat-check"><input type="checkbox" data-task="${t.id}" ${t.done ? "checked" : ""}><span class="${t.done ? "is-done" : ""}">${esc(t.title)}</span></label><span class="ucat-muted">${t.minutes} min</span>${A.taskLink ? A.taskLink(t) : ""}</li>`).join("")}</ul></section>` : ""}
+        ${recent.length ? `<section aria-labelledby="ov-recent"><div class="ucat-card-head"><h2 id="ov-recent" class="ucat-section-h">Recent</h2></div><div class="ucat-recent">${recent.map((x) => `<a class="ucat-recent-row" href="${A.href("/app/results/" + x.id, x.kind === "mock" ? { from: "mocks" } : null)}"><span>${esc(x.title)}<small>${U.fmtDate(x.submittedAt, { day: "numeric", month: "short" })}</small></span><strong>${x.result ? U.pct(x.result.correct, x.result.total) + "%" : ""}</strong>${ic("expand")}</a>`).join("")}</div></section>` : ""}
       </div>`;
     },
     after(root) {
@@ -207,29 +205,22 @@
     });
   }
 
-  function suggestionHtml(records, sessions) {
+  function suggestion(records, sessions) {
     const firsts = records.filter((r) => r.first);
     const by = {};
     firsts.forEach((r) => { const k = r.section + "|" + r.type; const x = by[k] || (by[k] = { section: r.section, type: r.type, n: 0, ok: 0 }); x.n++; if (r.outcome === "correct") x.ok++; });
     const enough = Object.values(by).filter((x) => x.n >= 6).sort((a, b) => a.ok / a.n - b.ok / b.n);
     const diagDone = sessions.some((s) => s.mockId === "diagnostic" && s.status === "submitted");
-    let body;
     if (enough.length && enough[0].ok / enough[0].n < 0.85) {
-      const x = enough[0], acc = U.pct(x.ok, x.n);
-      body = `<p class="ucat-sugg-title">${esc(A.section(x.section).name)}: ${esc(A.typeName(x.section, x.type))}</p>
-        <p>Your first-attempt accuracy here is ${acc}%, the lowest of your question types with enough data. A focused 10-question tutor session would help.</p>
-        <a class="ucat-btn ucat-btn-primary" href="${A.href("/app/practice", { section: x.section, types: x.type, len: "10", mode: "tutor", pool: "all" })}">Configure practice</a>`;
-    } else if (!diagDone && firsts.length < 20) {
-      body = `<p class="ucat-sugg-title">Start with a quick diagnostic</p><p>VR, DM and QR · about 20 min</p>
-        <a class="ucat-btn ucat-btn-primary" href="${A.href("/app/mocks/diagnostic")}">View diagnostic</a>`;
-    } else {
-      const counts = SECTIONS().filter((s) => A.published(s.id).length).map((s) => ({ s, n: firsts.filter((r) => r.section === s.id).length })).sort((a, b) => a.n - b.n);
-      const x = counts[0];
-      body = `<p class="ucat-sugg-title">${esc(x.s.name)}: mixed practice</p><p>Your least-practised section · 20 questions</p>
-        <a class="ucat-btn ucat-btn-primary" href="${A.href("/app/practice", { section: x.s.id, len: "20", mode: "timed", pool: "unattempted" })}">Configure practice</a>`;
+      const x = enough[0];
+      return { title: A.typeName(x.section, x.type), sub: `${A.section(x.section).short} · your weakest topic (${U.pct(x.ok, x.n)}%)`, label: "Practise 10", href: A.href("/app/practice", { section: x.section, types: x.type, len: "10", mode: "tutor", pool: "all" }) };
     }
-    return `<section class="ucat-card ucat-sugg" aria-label="Suggested next"><p class="ucat-eyebrow">Up next</p>${body}</section>`;
+    if (!diagDone && firsts.length < 20) return { title: "Take the diagnostic", sub: "VR, DM and QR · about 20 min", label: "Start", href: A.href("/app/mocks/diagnostic") };
+    const counts = SECTIONS().filter((s) => A.published(s.id).length).map((s) => ({ s, n: firsts.filter((r) => r.section === s.id).length })).sort((a, b) => a.n - b.n);
+    const x = counts[0];
+    return { title: x.s.name, sub: "Least practised · 20 new questions", label: "Practise", href: A.href("/app/practice", { section: x.s.id, len: "20", mode: "timed", pool: "unattempted" }) };
   }
+
 
   function sectionCard(sec, records) {
     const recs = records.filter((r) => r.section === sec.id);
@@ -240,13 +231,10 @@
     recs.forEach((r) => { const x = bySession[r.sessionId] || (bySession[r.sessionId] = { at: r.at, ok: 0, n: 0 }); x.n++; if (r.outcome === "correct") x.ok++; });
     const pts = Object.values(bySession).sort((a, b) => a.at - b.at).slice(-8);
     const has = A.published(sec.id).length > 0;
-    return `<article class="ucat-card ucat-sec-card"><div class="ucat-card-head"><h3>${ic(sec.id)} ${esc(sec.name)}</h3></div>
-      ${has ? `<p class="ucat-sec-big"><strong>${acc == null ? "–" : acc + "%"}</strong> <span class="ucat-muted ucat-small">accuracy</span></p>
-        <p class="ucat-muted ucat-small">${answered.length} done${avg == null ? "" : ` · ${avg} s each`}</p>
-        ${pts.length >= 3 ? sparkline(pts.map((p) => (p.ok / p.n) * 100), sec.name) : ""}
-        <div class="ucat-row"><a class="ucat-btn ucat-btn-sm ucat-btn-primary" href="${A.href("/app/practice", { section: sec.id })}">Practise</a><a class="ucat-linkbtn" href="${A.href("/app/progress", { section: sec.id })}">Stats</a></div>`
-        : `<p class="ucat-muted">Coming soon</p>`}
-    </article>`;
+    return `<a class="ucat-card ucat-sec-card" href="${A.href("/app/practice", { section: sec.id })}"><div class="ucat-sec-card-top">${ic(sec.id)}<span>${esc(sec.short)}</span></div>
+      <p class="ucat-sec-big"><strong>${acc == null ? "–" : acc + "%"}</strong></p>
+      <p class="ucat-muted ucat-small ucat-sec-sub">${answered.length ? `${answered.length} done${avg ? ` · ${avg} s each` : ""}` : "Not started"}</p>
+      ${pts.length >= 3 ? sparkline(pts.map((p) => (p.ok / p.n) * 100), sec.name) : ""}</a>`;
   }
   function sparkline(vals, name) {
     const W = 160, H = 36, n = vals.length;
@@ -282,7 +270,7 @@
     }).filter((x) => x.section);
   }
   A.pages.notebook = {
-    title: "Review Notebook",
+    title: "Notebook",
     async render(ctx) {
       const q = ctx.query, tab = NB_TABS.some((t) => t[0] === q.tab) ? q.tab : "bookmarked";
       const all = await notebookItems();
@@ -297,14 +285,14 @@
       const types = q.section ? A.types[q.section] || [] : [];
       return `<div class="ucat-page ucat-notebook">
         <div class="ucat-tabs" role="tablist" aria-label="Notebook">${NB_TABS.map(([id, l]) => `<a role="tab" href="${A.href("/app/notebook", Object.assign({}, q, { tab: id }))}" aria-selected="${tab === id}" class="${tab === id ? "is-on" : ""}">${l} <span class="ucat-count">${counts[id]}</span></a>`).join("")}</div>
-        ${counts[tab] || filtered ? `<div class="ucat-row ucat-filters">
+        ${counts[tab] || filtered ? `<details class="ucat-more ucat-nb-filters" ${filtered ? "open" : ""}><summary>${ic("filter")} Filter${filtered ? " · on" : ""}</summary><div class="ucat-row ucat-filters">
           <label>Section <select data-nf="section"><option value="">All</option>${SECTIONS().map((s) => `<option value="${s.id}" ${q.section === s.id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>
           <label>Type <select data-nf="type" ${q.section ? "" : 'disabled title="Choose a section first"'}><option value="">All</option>${types.map((t) => `<option value="${t.id}" ${q.type === t.id ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select></label>
           <label>Mistake category <select data-nf="cat"><option value="">All</option>${R.mistakeCategories.map((c) => `<option value="${c.id}" ${q.cat === c.id ? "selected" : ""}>${c.name}</option>`).join("")}</select></label>
           <label>Date <select data-nf="date"><option value="">Any time</option><option value="7" ${q.date === "7" ? "selected" : ""}>Last 7 days</option><option value="30" ${q.date === "30" ? "selected" : ""}>Last 30 days</option></select></label>
           <label>Status <select data-nf="rev"><option value="">All</option><option value="no" ${q.rev === "no" ? "selected" : ""}>Not reviewed</option><option value="yes" ${q.rev === "yes" ? "selected" : ""}>Reviewed</option></select></label>
           <button type="button" class="ucat-linkbtn" data-act="n-clear" ${filtered ? "" : "disabled"}>Clear filters</button>
-        </div>` : ""}
+        </div></details>` : ""}
         <div class="ucat-bulk" ${ctx.state.sel.size ? "" : "hidden"} role="region" aria-label="Selected items"><span><strong id="nbSelCount">${ctx.state.sel.size}</strong> selected</span>
           <button type="button" class="ucat-btn ucat-btn-sm ucat-btn-primary" data-act="n-practise">Practise selected</button><button type="button" class="ucat-btn ucat-btn-sm" data-act="n-bulk-reviewed">Mark reviewed</button><button type="button" class="ucat-btn ucat-btn-sm ucat-btn-ghost" data-act="n-sel-clear">Clear selection</button></div>
         ${list.length ? `<div class="ucat-card ucat-table-wrap"><table class="ucat-tbl ucat-nb-table"><thead><tr><th scope="col"><input type="checkbox" data-act="n-sel-all" aria-label="Select all shown" ${list.every((x) => ctx.state.sel.has(x.id)) ? "checked" : ""}></th><th scope="col">Question</th><th scope="col">Section · type</th><th scope="col">Latest outcome</th><th scope="col">Category</th><th scope="col">Note</th><th scope="col">Last reviewed</th><th scope="col"><span class="ucat-sr">Actions</span></th></tr></thead><tbody>
@@ -380,16 +368,19 @@
       const types = {};
       recs.forEach((r) => { const k = r.section + "|" + r.type; const x = types[k] || (types[k] = { section: r.section, type: r.type, n: 0, ok: 0, sec: 0, answered: 0, last: 0 }); x.n++; if (r.outcome === "correct") x.ok++; if (r.outcome !== "unanswered") { x.sec += r.seconds; x.answered++; } x.last = Math.max(x.last, r.at); });
       const sel = (name, opts, val) => `<select data-pf="${name}">${opts.map(([v, l]) => `<option value="${v}" ${String(val || "") === v ? "selected" : ""}>${l}</option>`).join("")}</select>`;
+      if (!records.length) return `<div class="ucat-page ucat-narrow">${UI.empty("No progress yet", "Finish a session to see your charts.", `<a class="ucat-btn ucat-btn-primary" href="${A.href("/app/practice")}">Start practice</a>`)}</div>`;
+      const extra = q.activity || q.attempts;
       return `<div class="ucat-page ucat-progress">
-        <div class="ucat-card ucat-row ucat-filters" role="group" aria-label="Filters">
-          <label>Section ${sel("section", [["", "All sections"]].concat(SECTIONS().map((s) => [s.id, s.name])), q.section)}</label>
-          <label>Date range ${sel("range", [["7", "Last 7 days"], ["30", "Last 30 days"], ["90", "Last 90 days"], ["all", "All time"], ["custom", "Custom"]], range)}</label>
-          ${range === "custom" ? `<label>From <input type="date" data-pf="from" value="${esc(q.from || "")}"></label><label>To <input type="date" data-pf="to" value="${esc(q.to || "")}"></label>` : ""}
-          <label>Activity ${sel("activity", [["", "Practice and mocks"], ["practice", "Practice only"], ["mock", "Mocks only"]], q.activity)}</label>
-          <label>Attempts ${sel("attempts", [["", "First attempts"], ["all", "All attempts"]], q.attempts)}</label>
+        <div class="ucat-row ucat-filters" role="group" aria-label="Filters">
+          <label><span class="ucat-sr">Section</span>${sel("section", [["", "All sections"]].concat(SECTIONS().map((s) => [s.id, s.name])), q.section)}</label>
+          <label><span class="ucat-sr">Date range</span>${sel("range", [["7", "7 days"], ["30", "30 days"], ["90", "90 days"], ["all", "All time"], ["custom", "Custom"]], range)}</label>
+          ${range === "custom" ? `<label><span class="ucat-sr">From</span><input type="date" data-pf="from" value="${esc(q.from || "")}"></label><label><span class="ucat-sr">To</span><input type="date" data-pf="to" value="${esc(q.to || "")}"></label>` : ""}
+          <details class="ucat-more ucat-more-inline" ${extra ? "open" : ""}><summary>More</summary><div class="ucat-row">
+          <label><span class="ucat-sr">Activity</span>${sel("activity", [["", "Practice + mocks"], ["practice", "Practice"], ["mock", "Mocks"]], q.activity)}</label>
+          <label><span class="ucat-sr">Attempts</span>${sel("attempts", [["", "First attempts"], ["all", "All attempts"]], q.attempts)}</label></div></details>
+          <span class="ucat-spacer"></span><span class="ucat-muted ucat-small">${plural(recs.length, "question")}</span>
         </div>
         ${rangeErr ? `<p class="ucat-err">${ic("warn")} ${rangeErr}</p>` : ""}
-        <p class="ucat-muted ucat-small">${plural(recs.length, "question")}</p>
         <div class="ucat-chart-grid">
           ${chartCard("Accuracy over time", "Share of questions answered fully correctly each day. Unanswered questions count as not correct.", lineChart(accSeries, { max: 100, unit: "%", hide, fmt: (v) => Math.round(v) + "%" }), accSeries, hide, (v) => Math.round(v) + "%")}
           ${chartCard("Average response time", "Average active seconds per answered question each day.", lineChart(timeSeries, { unit: "s", hide, fmt: (v) => Math.round(v) + " s" }), timeSeries, hide, (v) => Math.round(v) + " s")}
@@ -399,13 +390,13 @@
         <section class="ucat-card"><h2>By question type</h2>${Object.keys(types).length ? `<div class="ucat-table-wrap"><table class="ucat-tbl"><thead><tr><th scope="col">Type</th><th scope="col">Attempts</th><th scope="col">Accuracy</th><th scope="col">Avg active time</th><th scope="col">Last practised</th><th scope="col"><span class="ucat-sr">Practise</span></th></tr></thead><tbody>
           ${Object.values(types).sort((a, b) => a.ok / a.n - b.ok / b.n).map((x) => `<tr><th scope="row">${esc(A.section(x.section).short)} · ${esc(A.typeName(x.section, x.type))}</th><td>${x.n}</td><td>${U.pct(x.ok, x.n)}%</td><td>${x.answered ? Math.round(x.sec / x.answered) + " s" : "–"}</td><td>${U.fmtDate(x.last, { day: "numeric", month: "short" })}</td><td><a class="ucat-btn ucat-btn-sm" href="${A.href("/app/practice", { section: x.section, types: x.type })}">Practise</a></td></tr>`).join("")}
         </tbody></table></div>` : UI.empty("No data in this view", "Submit a practice session or mock to see your numbers.", `<a class="ucat-btn ucat-btn-primary" href="${A.href("/app/practice")}">Start practice</a>`)}</section>
-        <section class="ucat-card"><h2>How these are calculated</h2><ul>
+        <details class="ucat-more ucat-how"><summary>How these are calculated</summary><ul>
           <li>Only submitted sessions count. Abandoned and in-progress sessions are excluded.</li>
           <li>First attempts use the first time you submitted each question; retries and repeats only appear with “All attempts”.</li>
           <li>Accuracy counts fully correct answers. Partly correct (for example 4 of 5 Decision Making statements) counts as not correct here; raw marks with partial credit are on each result page.</li>
           <li>Response time is active time: a question on screen while the tab is visible. Time with the tab hidden isn't counted. Unanswered questions are left out of averages.</li>
           <li>Practice and mock modes are shown together unless you filter by activity; no combined score is calculated.</li>
-          <li>A line is only drawn once there are at least 2 days of data.</li></ul></section>
+          <li>A line is only drawn once there are at least 2 days of data.</li></ul></details>
       </div>`;
     },
     after(root) {
