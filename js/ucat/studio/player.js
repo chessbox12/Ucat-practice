@@ -547,8 +547,8 @@
 
   function shortcutsDialog() {
     UI.dialog(`<h2 id="ucatDlgTitle">Keyboard shortcuts</h2><h3>Official UCAT shortcuts</h3>
-      <dl class="ucat-dl">${A.examConfig.shortcuts.map((x) => `<dt><kbd>${esc(x.keys)}</kbd></dt><dd>${esc(x.action)}</dd>`).join("")}</dl>
-      <h3>UCAT Studio extras</h3><dl class="ucat-dl"><dt><kbd>?</kbd></dt><dd>Show this list</dd><dt><kbd>Esc</kbd></dt><dd>Close a dialog</dd></dl>
+      <dl class="ucat-dl ucat-keys-dl">${A.examConfig.shortcuts.map((x) => `<dt><kbd>${esc(x.keys)}</kbd></dt><dd>${esc(x.action)}</dd>`).join("")}</dl>
+      <h3>UCAT Studio extras</h3><dl class="ucat-dl ucat-keys-dl"><dt><kbd>?</kbd></dt><dd>Show this list</dd><dt><kbd>Esc</kbd></dt><dd>Close a dialog</dd></dl>
       <p class="ucat-muted">Shortcuts pause while the calculator is open or you're typing.</p>
       <div class="ucat-dlg-actions"><button type="button" class="ucat-btn ucat-btn-primary" data-dlg="close">Close</button></div>`);
   }

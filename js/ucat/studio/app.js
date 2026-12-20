@@ -518,8 +518,8 @@
           ${c.sections.map((s) => `<tr><th scope="row">${esc(s.name)}</th><td>${s.questions}</td><td>${A.util.dur(s.instructionSec)}</td><td>${A.util.dur(s.seconds)}</td><td>${s.calculator ? "Yes" : "No"}</td></tr>`).join("")}</tbody></table></div>
           <ul>${c.notes.map((n) => `<li>${esc(n)}</li>`).join("")}<li>${esc(c.navigation)}</li></ul>
           <p class="ucat-muted">Sources: <a href="${c.sources.format}" target="_blank" rel="noopener">test format</a>, <a href="${c.sources.extended}" target="_blank" rel="noopener">extended tests</a>, <a href="${c.sources.tools}" target="_blank" rel="noopener">test tools</a>, <a href="${c.sources.marking}" target="_blank" rel="noopener">marking (UCAT UK page)</a>.</p></section>
-        <section class="ucat-card" id="shortcuts"><h2>Keyboard shortcuts</h2><h3>Official test shortcuts</h3><dl class="ucat-dl">${c.shortcuts.map((s) => `<dt><kbd>${esc(s.keys)}</kbd></dt><dd>${esc(s.action)}</dd>`).join("")}</dl>
-          <h3>UCAT Studio extras</h3><dl class="ucat-dl"><dt><kbd>Esc</kbd></dt><dd>Close a dialog, menu or the navigation drawer</dd><dt><kbd>?</kbd></dt><dd>Show shortcuts during a session</dd></dl>
+        <section class="ucat-card" id="shortcuts"><h2>Keyboard shortcuts</h2><h3>Official test shortcuts</h3><dl class="ucat-dl ucat-keys-dl">${c.shortcuts.map((s) => `<dt><kbd>${esc(s.keys)}</kbd></dt><dd>${esc(s.action)}</dd>`).join("")}</dl>
+          <h3>UCAT Studio extras</h3><dl class="ucat-dl ucat-keys-dl"><dt><kbd>Esc</kbd></dt><dd>Close a dialog, menu or the navigation drawer</dd><dt><kbd>?</kbd></dt><dd>Show shortcuts during a session</dd></dl>
           <p class="ucat-muted">Shortcuts are switched off while you type in a note or use the calculator.</p></section>
         <section class="ucat-card"><h2>How marks and stats work</h2><ul>
           <li><strong>Raw marks</strong> add up marks earned, including partial credit (Decision Making Yes/No sets, Situational Judgement).</li>
