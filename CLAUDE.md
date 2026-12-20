@@ -27,7 +27,7 @@ node tests/e2e/routes.cjs [dark]; node tests/e2e/practice.cjs; node tests/e2e/mo
 | `js/ucat/studio/practice.js` | Practice builder, results page (time chart, table), question review workspace |
 | `js/ucat/studio/player.js` | Readiness, question player, mock phase engine (instructions → questions → breaks from stored deadlines), navigator, multi-tab lock |
 | `js/ucat/studio/hub.js` | Mock exams, overview dashboard, review notebook, progress charts |
-| `js/ucat/studio/learn.js` | 12 original lessons, study planner (week/list, drag + undo) |
+| `js/ucat/studio/learn.js` | 25 original lessons in 5 modules (UCAT basics, VR, DM, QR, SJ; each lesson = 3 short points, worked example, quick check), study planner (week/list, drag + undo) |
 | `js/ucat/studio/admin.js` | Content admin (admins only): editor, versions, preview, publish with approval, archive, JSON import, reports |
 | `js/ucat/qr-bank.js`, `vr-bank.js`, `dm-bank.js` | Sample question generators / hand-written banks (`window.UCAT_QR/VR/DM`) |
 | `js/ucat/calculator.js` | Basic draggable calculator (`window.UCATCalc`) |
