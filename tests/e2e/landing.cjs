@@ -91,7 +91,7 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
       ok((await p.innerText('#lp-one-body')).includes('weekly mocks earlier'), 'full response dialog');
       await p.screenshot({ path: out('one') }); await p.keyboard.press('Escape');
       // Keyboard: Tab into wall
-      await p.focus('#stories [data-w=all]'); await p.keyboard.press('Tab'); 
+      await p.waitForTimeout(300); await p.focus('#stories [data-w=all]'); await p.keyboard.press('Tab'); await p.waitForTimeout(200); 
       const inWall = await p.evaluate(() => !!document.activeElement.closest('#stories .lp-wall'));
       ok(inWall && await p.evaluate(() => document.querySelector('#stories .lp-wall').classList.contains('has-focus')), 'keyboard reaches cards; fade removed');
     }
