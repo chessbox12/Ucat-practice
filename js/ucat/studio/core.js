@@ -122,10 +122,10 @@
     dm: [
       { id: "syllogism", name: "Syllogisms", lesson: "dm-syllogisms" }, { id: "ordering", name: "Logic puzzles", lesson: "dm-puzzles" },
       { id: "venn", name: "Venn diagrams", lesson: "dm-venn" }, { id: "probability", name: "Probability", lesson: "dm-probability" },
-      { id: "table", name: "Interpreting information", lesson: "dm-puzzles" }, { id: "argument", name: "Strong arguments", lesson: "dm-arguments" },
+      { id: "table", name: "Interpreting information", lesson: "dm-interpreting" }, { id: "argument", name: "Strong arguments", lesson: "dm-arguments" },
     ],
     qr: [],
-    sj: [{ id: "appropriateness", name: "Appropriateness", lesson: "sj-ratings" }, { id: "importance", name: "Importance", lesson: "sj-ratings" }],
+    sj: [{ id: "appropriateness", name: "Appropriateness", lesson: "sj-appropriate" }, { id: "importance", name: "Importance", lesson: "sj-importance" }],
   };
   A.typeName = (section, type) => ((A.types[section] || []).find((t) => t.id === type) || { name: type }).name;
   A.difficulties = [{ id: "intro", name: "Introductory" }, { id: "inter", name: "Intermediate" }, { id: "chall", name: "Challenging" }];
@@ -153,7 +153,7 @@
   function buildCatalogue() {
     const QR = root.UCAT_QR, VR = root.UCAT_VR, DM = root.UCAT_DM;
     if (QR) {
-      A.types.qr = QR.templates.map((t) => ({ id: t.id, name: t.topic, lesson: "qr-" + (t.id === "savings" || t.id === "sales" || t.id === "survey" ? "percent" : t.id === "train" || t.id === "fuel" || t.id === "dosing" ? "rates" : "tables") }));
+      A.types.qr = QR.templates.map((t) => ({ id: t.id, name: t.topic, lesson: { savings: "qr-percent", sales: "qr-percent", survey: "qr-percent", train: "qr-rates", fuel: "qr-rates", dosing: "qr-rates", currency: "qr-conversions", room: "qr-conversions", exam: "qr-averages", "phone-plans": "qr-tables" }[t.id] || "qr-tables" }));
       QR.templates.forEach((t) => {
         for (let seed = 1; seed <= 3; seed++) {
           QR._setRandom(U.rng(U.hash("qr|" + t.id + "|" + seed)));
