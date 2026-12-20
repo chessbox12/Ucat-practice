@@ -164,7 +164,7 @@
         </section>
         <section aria-label="Sections"><div class="ucat-sec-grid">${SECTIONS().filter((x) => A.published(x.id).length).map((x) => sectionCard(x, records)).join("")}</div></section>
         ${todays.length ? `<section class="ucat-card" aria-labelledby="ov-tasks"><div class="ucat-card-head"><h2 id="ov-tasks">Today</h2><a class="ucat-linkbtn" href="${A.href("/app/planner", { date: today })}">Planner</a></div>
-          <ul class="ucat-tasklist">${todays.map((t) => `<li><label class="ucat-check"><input type="checkbox" data-task="${t.id}" ${t.done ? "checked" : ""}><span class="${t.done ? "is-done" : ""}">${esc(t.title)}</span></label><span class="ucat-muted">${t.minutes} min</span>${A.taskLink ? A.taskLink(t) : ""}</li>`).join("")}</ul></section>` : ""}
+          <ul class="ucat-tasklist">${todays.map((t) => `<li class="ucat-today-row ${t.done ? "is-done" : ""}"><label class="ucat-today-check"><input type="checkbox" data-task="${t.id}" ${t.done ? "checked" : ""}><span class="ucat-today-title">${esc(t.title)}</span></label><span class="ucat-today-min">${t.minutes} min</span>${!t.done && A.taskLink ? A.taskLink(t) : ""}</li>`).join("")}</ul></section>` : ""}
         ${recent.length ? `<section aria-labelledby="ov-recent"><div class="ucat-card-head"><h2 id="ov-recent" class="ucat-section-h">Recent</h2></div><div class="ucat-recent">${recent.map((x) => `<a class="ucat-recent-row" href="${A.href("/app/results/" + x.id, x.kind === "mock" ? { from: "mocks" } : null)}"><span>${esc(x.title)}<small>${U.fmtDate(x.submittedAt, { day: "numeric", month: "short" })}</small></span><strong>${x.result ? U.pct(x.result.correct, x.result.total) + "%" : ""}</strong>${ic("expand")}</a>`).join("")}</div></section>` : ""}
       </div>`;
     },

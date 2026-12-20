@@ -773,3 +773,33 @@ a.ucat-mod:hover .ucat-mod-foot .ucat-i { transform: translateX(3px); color: var
 .ucat-lesson-nav { display: grid; grid-template-columns: auto 1fr auto; }
 .ucat-lesson-mid { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 @media (max-width: 640px) { .ucat-lesson-nav { grid-template-columns: 1fr 1fr; } .ucat-lesson-mid { grid-column: 1 / -1; grid-row: 1; } }
+
+/* ---- Planner + Today rows (Dec 20) ---- */
+.ucat-task { flex-direction: column; align-items: stretch; gap: 3px; padding: 10px 12px; border-radius: 12px; background: var(--u-surface); text-align: left; width: 100%; transition: border-color .2s var(--u-ease), box-shadow .2s var(--u-ease); }
+.ucat-task:hover { border-color: var(--u-line-strong); box-shadow: 0 2px 8px rgba(10, 37, 64, .06); }
+.ucat-task-title { display: flex; align-items: center; gap: 6px; line-height: 1.3; min-width: 0; }
+.ucat-task-title > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ucat-task-title .ucat-i { width: 14px; height: 14px; flex: none; color: var(--u-good); }
+.ucat-task.is-done { background: var(--u-bg); }
+.ucat-task-meta { line-height: 1.3; }
+.ucat-tasklist { gap: 0; }
+.ucat-today-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--u-line); min-height: 52px; }
+.ucat-today-row:first-child { border-top: 0; padding-top: 2px; }
+.ucat-today-check { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.ucat-today-title { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ucat-today-row.is-done .ucat-today-title { text-decoration: line-through; color: var(--u-muted); }
+.ucat-today-min { color: var(--u-muted); font-size: .85rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ucat-today-row .ucat-btn-sm { flex: none; }
+.ucat-card-head .ucat-linkbtn { text-decoration: none; font-size: .9rem; }
+.ucat-task-title > span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ucat-day { position: relative; padding: 12px 10px 10px; }
+.ucat-day h3 { min-height: 26px; display: flex; align-items: center; padding-right: 30px; }
+.ucat-day.is-today h3 { color: var(--u-ink); }
+.ucat-day-add { position: absolute; top: 9px; right: 8px; margin: 0; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--u-muted); text-decoration: none; transition: background .2s, color .2s; }
+.ucat-day-add:hover { background: var(--u-surface-2); color: var(--u-ink); }
+.ucat-day-add .ucat-i { width: 16px; height: 16px; }
+.ucat-today-check input { accent-color: var(--u-ink); }
+.ucat-dark .ucat-today-check input { accent-color: var(--u-primary); }
+@media (max-width: 1000px) { .ucat-day-tasks:empty { display: none; } .ucat-day { gap: 6px; } }
+.ucat-day h3 { gap: 4px; }
+.ucat-root .ucat-today-check input { accent-color: var(--u-ink); } .ucat-dark .ucat-today-check input { accent-color: var(--u-primary); }
