@@ -26,6 +26,7 @@
     if (m) return s ? `${m} min ${s} s` : `${m} min`;
     return `${s} s`;
   };
+  U.minsSecs = (sec) => { sec = Math.max(0, Math.round(sec)); return `${Math.floor(sec / 60)} min ${sec % 60} s`; };
   U.pct = (a, b) => (b ? Math.round((a / b) * 100) : null);
   U.fmtMarks = (x) => String(Math.round(x * 10) / 10);
   U.hash = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };

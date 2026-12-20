@@ -719,3 +719,7 @@ a.ucat-sec-card { text-decoration: none; color: var(--u-text); gap: 2px; }
 .ucat-root .ucat-qcount input[type=range] { background: transparent; border: 0; padding: 0; box-shadow: none; min-height: 0; }
 .ucat-qcount-val { color: var(--u-ink); }
 .ucat-builder .ucat-more { margin-bottom: 8px; }
+.ucat-qcount-sum { margin: 8px 0 0; color: var(--u-muted); font-size: .92rem; }
+.ucat-qcount-sum strong { color: var(--u-ink); }
+.ucat-cat.is-on .ucat-cat-n { background: #fff; }
+.ucat-dark .ucat-cat.is-on .ucat-cat-n { background: rgba(255,255,255,.08); }

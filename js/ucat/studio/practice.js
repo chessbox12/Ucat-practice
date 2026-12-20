@@ -23,7 +23,7 @@
   /* Builder state lives in the query string so Back restores it.
    * section, types (comma list), pool, diff (comma list or ""), len, custom, mode, mins, secs, recent, shuffle */
   function defaults(section) {
-    return { section, types: (A.types[section] || []).map((t) => t.id).join(","), pool: "all", diff: "", len: "20", custom: "", mode: "timed", mins: "", secs: "", recent: "", shuffle: "1" };
+    return { section, types: "", pool: "all", diff: "", len: "custom", custom: "20", mode: "timed", mins: "", secs: "", recent: "", shuffle: "1" };
   }
   function builderState(ctx) {
     const q = ctx.query;
@@ -31,6 +31,9 @@
     const base = Object.assign(defaults(section), q.section ? {} : ctx.prefs.lastPractice[section] || {});
     const st = Object.assign(base, Object.fromEntries(Object.entries(q).filter(([k]) => k in base)));
     st.section = section;
+    // No categories ticked means all of them; a full selection is stored the same way.
+    const allT = (A.types[section] || []).map((t) => t.id);
+    if (!("types" in q) && st.types && allT.every((t) => st.types.split(",").includes(t))) st.types = "";
     return st;
   }
 
@@ -39,7 +42,7 @@
     const types = st.types ? st.types.split(",").filter(Boolean) : [];
     const diffs = st.diff ? st.diff.split(",").filter(Boolean) : [];
     return A.published(st.section).filter((q) =>
-      types.includes(q.type) &&
+      (!types.length || types.includes(q.type)) &&
       (!diffs.length || diffs.includes(q.difficulty)) &&
       poolOk(st.pool, q, data) &&
       !(st.recent && data.recent.has(q.id)));
@@ -121,7 +124,6 @@
     const dur = sel ? durationSec(st, sel.actual, ctx.prefs.accommodation) : null;
     let blocker = null;
     if (!all.length) blocker = `${sec.name} has no sample questions yet.`;
-    else if (!selTypes.length) blocker = "Choose at least one question type.";
     else if (lenErr) blocker = lenErr;
     else if (durErr) blocker = durErr;
     else if (!qs.length) blocker = st.recent && qsNoRecent.length ? "Every matching question was seen in the last 7 days." : "No questions match these filters.";
@@ -142,11 +144,11 @@
       "b-section": (b) => A.go("/app/practice", { section: b.dataset.section }),
       "b-all": (b, e, ctx) => updateBuilder(ctx, { types: (A.types[builderState(ctx).section] || []).map((t) => t.id).join(",") }),
       "b-clear": (b, e, ctx) => updateBuilder(ctx, { types: "" }),
-      "b-step": (b, e, ctx) => { const r = A.root().querySelector("[name=len]"); if (!r) return; const v = Math.min(+r.max, Math.max(+r.min, +r.value + (+b.dataset.d) * (+r.step))); updateBuilder(ctx, { len: "custom", custom: String(v) }); },
+      "b-step": (b, e, ctx) => { const r = A.root().querySelector("[name=len]"); if (!r) return; const v = Math.min(+r.max, Math.max(+r.min, +r.value + (+b.dataset.d))); updateBuilder(ctx, { len: "custom", custom: String(v * r.dataset.set) }); },
       "b-use-available": (b, e, ctx) => { const c = computeBuilder(ctx); updateBuilder(ctx, { len: "custom", custom: String(c.sel.available) }); },
       "b-drop-recent": (b, e, ctx) => updateBuilder(ctx, { recent: "" }),
       "b-suggested": (b, e, ctx) => updateBuilder(ctx, { mins: "", secs: "" }),
-      "b-reset": (b, e, ctx) => { const st = builderState(ctx); history.replaceState(null, "", A.href("/app/practice", Object.assign(defaults(st.section), { types: (A.types[st.section] || []).map((t) => t.id).join(",") }))); refreshBuilder(ctx, true); UI.toast("Settings reset for " + A.section(st.section).name + "."); },
+      "b-reset": (b, e, ctx) => { const st = builderState(ctx); history.replaceState(null, "", A.href("/app/practice", defaults(st.section))); refreshBuilder(ctx, true); UI.toast("Settings reset for " + A.section(st.section).name + "."); },
       "b-start": (b, e, ctx) => startFromBuilder(b, ctx),
     },
   };
@@ -186,27 +188,28 @@
     const accName = A.accommodation(ctx.prefs.accommodation).name;
     const seg = (name, items, cur, fk) => `<div class="ucat-seg" role="radiogroup">${items.map(([v, l]) => `<label class="${String(cur) === String(v) ? "is-on" : ""}"><input type="radio" class="ucat-sr" name="${name}" value="${v}" ${String(cur) === String(v) ? "checked" : ""} data-fk="${fk}-${v}"><span>${l}</span></label>`).join("")}</div>`;
     const changed = st.pool !== "all" || c.diffs.length || st.recent || st.shuffle !== "1" || st.mins !== "" || st.secs !== "";
-    // Question count: slider in whole passages, capped at what's available.
-    const gs = groupSize(st.section);
-    const maxQ = Math.max(gs, Math.min(R.maxCustom, c.qs.length - (c.qs.length % gs) || c.qs.length));
-    const n = Math.min(Math.max(c.n || gs, gs), maxQ);
-    const actual = c.sel ? c.sel.actual : n;
-    const durTxt = st.mode === "timed" && c.dur ? U.dur(c.dur) : st.mode === "timed" ? U.dur(Math.round(actual * per)) : "No clock";
+    // Question count: slider in sets of 4 (whole passages), up to 11 sets, capped at what's available.
+    const gs = groupSize(st.section), SET = gs > 1 ? gs : 4, MAX_SETS = 11;
+    const maxSets = Math.max(1, Math.min(MAX_SETS, Math.floor(c.qs.length / SET) || 1));
+    const sets = Math.min(Math.max(Math.round((c.n || SET) / SET), 1), maxSets);
+    const actual = c.sel ? c.sel.actual : sets * SET;
+    const setTime = (k) => U.minsSecs(Math.round(k * SET * per));
+    const durTxt = st.mode === "timed" && c.dur ? U.minsSecs(c.dur) : st.mode === "timed" ? U.minsSecs(Math.round(actual * per)) : "No clock";
     const typeAll = c.selTypes.length === c.rows.length;
     const step = (num, label, extra, body) => `<section class="ucat-step"><header class="ucat-step-head"><span class="ucat-step-num">${num}</span><h2>${label}</h2>${extra || ""}</header><div class="ucat-step-body">${body}</div></section>`;
     return `<div class="ucat-page ucat-builder ucat-narrow">
       <form class="ucat-builder-form" novalidate onsubmit="return false">
       ${step(1, "Subtest", "", `<div class="ucat-sec-pick" role="tablist" aria-label="Subtest">${sections.map((s) => { const k = A.published(s.id).length; return `<button type="button" role="tab" aria-selected="${s.id === st.section}" class="ucat-sec-tile ${s.id === st.section ? "is-on" : ""}" data-act="b-section" data-section="${s.id}" data-fk="sec-${s.id}" ${k ? "" : "disabled"}>${ic(s.id)}<strong>${esc(s.short)}</strong><span>${k ? esc(s.name) : "Soon"}</span></button>`; }).join("")}</div>`)}
-      ${step(2, "Categories", c.rows.length ? `<button type="button" class="ucat-linkbtn ucat-step-act" data-act="${typeAll ? "b-clear" : "b-all"}" data-fk="b-all">${typeAll ? "Clear" : "Select all"}</button>` : "",
+      ${step(2, "Categories", c.rows.length ? (c.selTypes.length ? `<button type="button" class="ucat-linkbtn ucat-step-act" data-act="b-clear" data-fk="b-all">Clear</button>` : `<span class="ucat-step-hint">All included</span>`) : "",
         c.rows.length ? `<div class="ucat-cat-grid">${c.rows.map((r) => `<label class="ucat-cat ${c.selTypes.includes(r.t.id) ? "is-on" : ""}"><input type="checkbox" name="types" value="${r.t.id}" ${c.selTypes.includes(r.t.id) ? "checked" : ""} data-fk="t-${r.t.id}"><span class="ucat-cat-box" aria-hidden="true">${ic("check")}</span><span class="ucat-cat-name">${esc(r.t.name)}</span><span class="ucat-cat-n" title="${r.acc == null ? "Available" : "Your accuracy"}">${r.acc == null ? r.available : r.acc + "%"}</span></label>`).join("")}</div>` : `<p class="ucat-muted">No categories yet.</p>`)}
       ${step(3, "Mode", "", `<div class="ucat-mode-grid" role="radiogroup" aria-label="Mode">${Object.entries(R.modes).map(([id, m]) => `<label class="ucat-mode ${st.mode === id ? "is-on" : ""}"><input type="radio" class="ucat-sr" name="mode" value="${id}" ${st.mode === id ? "checked" : ""} data-fk="mode-${id}">${ic(MODE_ICONS[id] || "check")}<strong>${esc(m.name)}</strong><span>${esc(m.blurb)}</span></label>`).join("")}</div>`)}
-      ${step(4, "Questions", `<span class="ucat-step-hint">${gs > 1 ? `In sets of ${gs}` : ""}</span>`, `<div class="ucat-qcount">
-          <button type="button" class="ucat-iconbtn ucat-qcount-btn" data-act="b-step" data-d="-1" aria-label="Fewer" ${n <= gs ? "disabled" : ""}>−</button>
-          <input type="range" name="len" min="${gs}" max="${maxQ}" step="${gs}" value="${n}" data-fk="len" aria-label="Number of questions" ${c.qs.length ? "" : "disabled"}>
-          <button type="button" class="ucat-iconbtn ucat-qcount-btn" data-act="b-step" data-d="1" aria-label="More" ${n >= maxQ ? "disabled" : ""}>+</button>
-          <output class="ucat-qcount-val" id="ucatLenOut"><strong>${actual}</strong><span>of ${c.qs.length}</span></output>
+      ${step(4, "Sets", `<span class="ucat-step-hint">${SET} questions each</span>`, `<div class="ucat-qcount">
+          <button type="button" class="ucat-iconbtn ucat-qcount-btn" data-act="b-step" data-d="-1" aria-label="One set fewer" ${sets <= 1 ? "disabled" : ""}>−</button>
+          <input type="range" name="len" min="1" max="${maxSets}" step="1" value="${sets}" data-set="${SET}" data-fk="len" aria-label="Number of sets" aria-valuetext="${sets} sets, ${sets * SET} questions" ${c.qs.length ? "" : "disabled"}>
+          <button type="button" class="ucat-iconbtn ucat-qcount-btn" data-act="b-step" data-d="1" aria-label="One set more" ${sets >= maxSets ? "disabled" : ""}>+</button>
+          <output class="ucat-qcount-val" id="ucatLenOut"><strong>${sets}</strong><span>${sets === 1 ? "set" : "sets"}</span></output>
         </div>
-        <div class="ucat-qcount-ticks" aria-hidden="true"><span>${gs}</span><span>${maxQ}</span></div>`)}
+        <p class="ucat-qcount-sum" id="ucatLenSum"><strong>${actual} questions</strong>${st.mode === "timed" ? ` · ${durTxt}` : ""}</p>`)}
       ${c.sel && c.sel.adjusted ? `<p class="ucat-quiet">${ic("info")} ${c.sel.actual} questions, so passages stay whole.</p>` : ""}
       ${st.recent && !c.qs.length && c.qsNoRecent.length ? `<p class="ucat-quiet is-warn">${ic("warn")} None left after skipping recent ones. <button type="button" class="ucat-linkbtn" data-act="b-drop-recent" data-fk="drop-recent">Include them</button></p>` : ""}
       ${c.blocker && !short && !(st.recent && !c.qs.length && c.qsNoRecent.length) ? `<p class="ucat-quiet is-warn" id="b-why">${ic("warn")} ${esc(c.blocker)}</p>` : ""}
@@ -226,7 +229,7 @@
         ${changed ? `<button type="button" class="ucat-linkbtn" data-act="b-reset" data-fk="reset">Reset options</button>` : ""}
         </div></details>
       <div class="ucat-startbar">
-        <div class="ucat-startbar-sum"><strong>${esc(c.sec.short)} · <span id="ucatSumN">${actual}</span> questions</strong><span id="ucatSumT">${esc(R.modes[st.mode].name)} · ${durTxt}</span></div>
+        <div class="ucat-startbar-sum"><strong>${esc(c.sec.short)} · <span id="ucatSumN">${sets} ${sets === 1 ? "set" : "sets"} · ${actual} questions</span></strong><span id="ucatSumT">${esc(R.modes[st.mode].name)} · ${durTxt}</span></div>
         <button type="button" class="ucat-btn ucat-btn-primary ucat-btn-lg" data-act="b-start" data-fk="start" ${canStart ? "" : 'disabled aria-describedby="b-why"'}>Start</button>
       </div>
       </form></div>`;
@@ -240,7 +243,7 @@
       else if (t.name === "pool") patch.pool = t.value;
       else if (t.name === "diffAll") patch.diff = "";
       else if (t.name === "diff") patch.diff = Array.from(f.querySelectorAll("[name=diff]:checked")).map((x) => x.value).join(",");
-      else if (t.name === "len") { patch.len = "custom"; patch.custom = t.value; }
+      else if (t.name === "len") { patch.len = "custom"; patch.custom = String(t.value * t.dataset.set); }
       else if (t.name === "mode") patch.mode = t.value;
       else if (t.name === "recent") patch.recent = t.checked ? "1" : "";
       else if (t.name === "shuffle") patch.shuffle = t.checked ? "1" : "";
@@ -250,11 +253,14 @@
     const typing = U.debounce((name, value) => updateBuilder(A.current().ctx, { [name]: value }), 350);
     f.addEventListener("input", (e) => {
       if (["mins", "secs"].includes(e.target.name)) typing(e.target.name, e.target.value);
-      if (e.target.name === "len") { // live label while dragging; commit on change
-        const v = e.target.value, o = root.querySelector("#ucatLenOut strong"), sn = root.querySelector("#ucatSumN");
-        if (o) o.textContent = v; if (sn) sn.textContent = v;
-        const st = builderState(A.current().ctx), sT = root.querySelector("#ucatSumT");
-        if (sT && st.mode === "timed" && st.mins === "" && st.secs === "") sT.textContent = `${R.modes.timed.name} · ${U.dur(Math.round(v * A.secPerQ(st.section, A.current().ctx.prefs.accommodation)))}`;
+      if (e.target.name === "len") { // live labels while dragging; commit on change
+        const k = +e.target.value, q = k * +e.target.dataset.set, st = builderState(A.current().ctx);
+        const t = st.mode === "timed" && st.mins === "" && st.secs === "" ? U.minsSecs(Math.round(q * A.secPerQ(st.section, A.current().ctx.prefs.accommodation))) : null;
+        const set = (sel, html) => { const el = root.querySelector(sel); if (el) el.innerHTML = html; };
+        set("#ucatLenOut strong", String(k)); set("#ucatLenOut span", k === 1 ? "set" : "sets");
+        set("#ucatLenSum", `<strong>${q} questions</strong>${st.mode === "timed" && t ? " · " + t : ""}`);
+        set("#ucatSumN", `${k} ${k === 1 ? "set" : "sets"} · ${q} questions`);
+        if (t) set("#ucatSumT", `${R.modes.timed.name} · ${t}`);
       }
     });
     const more = root.querySelector(".ucat-more"); if (more) more.addEventListener("toggle", () => { moreOpen = more.open; });
@@ -273,7 +279,7 @@
         kind: "practice", section: st.section, mode: st.mode, durationSec: c.dur,
         title: `${c.sec.name} ${R.modes[st.mode].name.toLowerCase()} practice`,
         itemIds: st.shuffle === "1" ? c.sel.ids : c.sel.ids,
-        summary: { builder: st, types: c.selTypes, pool: st.pool, requested: c.n, actual: c.sel.actual, adjusted: c.sel.adjusted, accommodation: ctx.prefs.accommodation },
+        summary: { builder: st, types: c.selTypes.length ? c.selTypes : c.rows.map((r) => r.t.id), pool: st.pool, requested: c.n, actual: c.sel.actual, adjusted: c.sel.adjusted, accommodation: ctx.prefs.accommodation },
       });
       A.go("/app/practice/session/" + s.id);
     } catch (ex) { A.busy(btn, false); UI.toast("Couldn't create the session: " + ex.message); }
