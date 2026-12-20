@@ -13,7 +13,7 @@ if (require.main === module) (async () => {
   const { b, p, errs } = await setup(); const T0 = Date.now(); const lg = console.log; console.log = (...a) => lg(((Date.now()-T0)/1000).toFixed(1)+'s', ...a);
   await signupOnboard(p, 'p@example.com', 'overview');
   await p.goto(B + '#/app/practice?section=dm'); await p.waitForTimeout(400);
-  await p.locator('[data-fk=len]').fill('10').catch(e => console.log('len', e.message));
+  await p.locator('[data-fk=len]').fill('2').catch(e => console.log('len', e.message));
   await p.locator('[data-fk=mode-tutor]').check({ force: true }).catch(e => console.log('mode', e.message));
   await p.waitForTimeout(300);
   console.log('summary:', (await p.locator('[data-act=b-start]').innerText()).replace(/\s+/g, ' '));
