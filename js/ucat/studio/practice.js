@@ -59,16 +59,20 @@
     qs.forEach((q) => { if (!map.has(q.stimulusId)) map.set(q.stimulusId, []); map.get(q.stimulusId).push(q); });
     return Array.from(map.values()).map((g) => g.sort((a, b) => a.pos - b.pos));
   }
-  /* Picks whole groups. Returns {ids, actual, requested, adjusted, available}. */
-  A.selectGroups = (qs, n, shuffle, seed) => {
+  /* Picks whole groups (or, with exact, fills to exactly n, cutting the last
+     passage short). Returns {ids, actual, requested, adjusted, available}. */
+  A.selectGroups = (qs, n, shuffle, seed, exact) => {
     let groups = groupsOf(qs);
     const available = qs.length;
     if (shuffle) groups = U.shuffle(groups, U.rng(seed));
     const chosen = []; let total = 0;
-    groups.forEach((g) => { if (total + g.length <= n) { chosen.push(g); total += g.length; } });
+    if (exact) groups.forEach((g) => { const k = Math.min(g.length, n - total); if (k > 0) { chosen.push(g.slice(0, k)); total += k; } });
+    else groups.forEach((g) => { if (total + g.length <= n) { chosen.push(g); total += g.length; } });
     if (!chosen.length && groups.length) { const g = groups.slice().sort((a, b) => a.length - b.length)[0]; chosen.push(g); total = g.length; }
     return { ids: chosen.flat().map((q) => q.id), actual: total, requested: n, adjusted: total !== n && available >= n, available, groups: chosen.length };
   };
+  // DM and QR are counted per question (stems can still cover several, picked at random); VR stays in passages of 4.
+  const perQuestion = (section) => section === "dm" || section === "qr";
   function requested(st) { return st.len === "custom" ? parseInt(st.custom, 10) : parseInt(st.len, 10); }
   function validCustom(st) {
     if (st.len !== "custom") return null;
@@ -119,7 +123,7 @@
     const qsNoRecent = st.recent ? eligible(Object.assign({}, st, { recent: "" }), data) : qs;
     const lenErr = validCustom(st);
     const n = qs.length ? Math.min(requested(st) || 0, qs.length, R.maxCustom) : requested(st);
-    const sel = !lenErr && n ? A.selectGroups(qs, n, st.shuffle === "1", ctx.state.seed) : null;
+    const sel = !lenErr && n ? A.selectGroups(qs, n, st.shuffle === "1", ctx.state.seed, perQuestion(st.section)) : null;
     const durErr = durationError(st);
     const dur = sel ? durationSec(st, sel.actual, ctx.prefs.accommodation) : null;
     let blocker = null;
@@ -188,10 +192,12 @@
     const accName = A.accommodation(ctx.prefs.accommodation).name;
     const seg = (name, items, cur, fk) => `<div class="ucat-seg" role="radiogroup">${items.map(([v, l]) => `<label class="${String(cur) === String(v) ? "is-on" : ""}"><input type="radio" class="ucat-sr" name="${name}" value="${v}" ${String(cur) === String(v) ? "checked" : ""} data-fk="${fk}-${v}"><span>${l}</span></label>`).join("")}</div>`;
     const changed = st.pool !== "all" || c.diffs.length || st.recent || st.shuffle !== "1" || st.mins !== "" || st.secs !== "";
-    // Question count: slider in sets of 4 (whole passages), up to 11 sets, capped at what's available.
-    const gs = groupSize(st.section), SET = gs > 1 ? gs : 4, MAX_SETS = 11;
+    // Question count: VR = sets of 4 (whole passages, up to 11); DM/QR = single questions up to the real section length.
+    const perQ = perQuestion(st.section);
+    const gs = groupSize(st.section), SET = perQ ? 1 : gs > 1 ? gs : 4, MAX_SETS = perQ ? c.sec.questions : 11;
+    const unit = (k) => perQ ? (k === 1 ? "question" : "questions") : (k === 1 ? "set" : "sets");
     const maxSets = Math.max(1, Math.min(MAX_SETS, Math.floor(c.qs.length / SET) || 1));
-    const sets = Math.min(Math.max(Math.round((c.n || SET) / SET), 1), maxSets);
+    const sets = Math.min(Math.max(Math.round((c.n || (perQ ? 10 : SET)) / SET), 1), maxSets);
     const actual = c.sel ? c.sel.actual : sets * SET;
     const setTime = (k) => U.minsSecs(Math.round(k * SET * per));
     const durTxt = st.mode === "timed" && c.dur ? U.minsSecs(c.dur) : st.mode === "timed" ? U.minsSecs(Math.round(actual * per)) : "No clock";
@@ -203,13 +209,13 @@
       ${step(2, "Categories", c.rows.length ? (c.selTypes.length ? `<button type="button" class="ucat-linkbtn ucat-step-act" data-act="b-clear" data-fk="b-all">Clear</button>` : `<span class="ucat-step-hint">All included</span>`) : "",
         c.rows.length ? `<div class="ucat-cat-grid">${c.rows.map((r) => `<label class="ucat-cat ${c.selTypes.includes(r.t.id) ? "is-on" : ""}"><input type="checkbox" name="types" value="${r.t.id}" ${c.selTypes.includes(r.t.id) ? "checked" : ""} data-fk="t-${r.t.id}"><span class="ucat-cat-box" aria-hidden="true">${ic("check")}</span><span class="ucat-cat-name">${esc(r.t.name)}</span>${r.acc == null ? "" : `<small class="ucat-cat-acc" title="Your accuracy">${r.acc}%</small>`}<span class="ucat-cat-n" title="Questions available">${r.available}</span></label>`).join("")}</div>` : `<p class="ucat-muted">No categories yet.</p>`)}
       ${step(3, "Mode", "", `<div class="ucat-mode-grid" role="radiogroup" aria-label="Mode">${Object.entries(R.modes).map(([id, m]) => `<label class="ucat-mode ${st.mode === id ? "is-on" : ""}"><input type="radio" class="ucat-sr" name="mode" value="${id}" ${st.mode === id ? "checked" : ""} data-fk="mode-${id}">${ic(MODE_ICONS[id] || "check")}<strong>${esc(m.name)}</strong><span>${esc(m.blurb)}</span></label>`).join("")}</div>`)}
-      ${step(4, "Sets", `<span class="ucat-step-hint">${SET} questions each</span>`, `<div class="ucat-qcount">
-          <button type="button" class="ucat-iconbtn ucat-qcount-btn" data-act="b-step" data-d="-1" aria-label="One set fewer" ${sets <= 1 ? "disabled" : ""}>−</button>
-          <input type="range" name="len" min="1" max="${maxSets}" step="1" value="${sets}" data-set="${SET}" data-fk="len" aria-label="Number of sets" aria-valuetext="${sets} sets, ${sets * SET} questions" ${c.qs.length ? "" : "disabled"}>
-          <button type="button" class="ucat-iconbtn ucat-qcount-btn" data-act="b-step" data-d="1" aria-label="One set more" ${sets >= maxSets ? "disabled" : ""}>+</button>
-          <output class="ucat-qcount-val" id="ucatLenOut"><strong>${sets}</strong><span>${sets === 1 ? "set" : "sets"}</span></output>
+      ${step(4, perQ ? "Questions" : "Sets", perQ ? "" : `<span class="ucat-step-hint">${SET} questions each</span>`, `<div class="ucat-qcount">
+          <button type="button" class="ucat-iconbtn ucat-qcount-btn" data-act="b-step" data-d="-1" aria-label="One ${unit(1)} fewer" ${sets <= 1 ? "disabled" : ""}>−</button>
+          <input type="range" name="len" min="1" max="${maxSets}" step="1" value="${sets}" data-set="${SET}" data-perq="${perQ ? 1 : ""}" data-fk="len" aria-label="Number of ${unit(2)}" aria-valuetext="${perQ ? `${sets} ${unit(sets)}` : `${sets} sets, ${sets * SET} questions`}" ${c.qs.length ? "" : "disabled"}>
+          <button type="button" class="ucat-iconbtn ucat-qcount-btn" data-act="b-step" data-d="1" aria-label="One ${unit(1)} more" ${sets >= maxSets ? "disabled" : ""}>+</button>
+          <output class="ucat-qcount-val" id="ucatLenOut"><strong>${sets}</strong><span>${unit(sets)}</span></output>
         </div>
-        <p class="ucat-qcount-sum" id="ucatLenSum"><strong>${actual} questions</strong>${st.mode === "timed" ? ` · ${durTxt}` : ""}</p>`)}
+        <p class="ucat-qcount-sum" id="ucatLenSum">${perQ ? (st.mode === "timed" ? `<strong>${durTxt}</strong> at real pace` : "") : `<strong>${actual} questions</strong>${st.mode === "timed" ? ` · ${durTxt}` : ""}`}</p>`)}
       ${c.sel && c.sel.adjusted ? `<p class="ucat-quiet">${ic("info")} ${c.sel.actual} questions, so passages stay whole.</p>` : ""}
       ${st.recent && !c.qs.length && c.qsNoRecent.length ? `<p class="ucat-quiet is-warn">${ic("warn")} None left after skipping recent ones. <button type="button" class="ucat-linkbtn" data-act="b-drop-recent" data-fk="drop-recent">Include them</button></p>` : ""}
       ${c.blocker && !short && !(st.recent && !c.qs.length && c.qsNoRecent.length) ? `<p class="ucat-quiet is-warn" id="b-why">${ic("warn")} ${esc(c.blocker)}</p>` : ""}
@@ -229,7 +235,7 @@
         ${changed ? `<button type="button" class="ucat-linkbtn" data-act="b-reset" data-fk="reset">Reset options</button>` : ""}
         </div></details>
       <div class="ucat-startbar">
-        <div class="ucat-startbar-sum"><strong>${esc(c.sec.short)} · <span id="ucatSumN">${sets} ${sets === 1 ? "set" : "sets"} · ${actual} questions</span></strong><span id="ucatSumT">${esc(R.modes[st.mode].name)} · ${durTxt}</span></div>
+        <div class="ucat-startbar-sum"><strong>${esc(c.sec.short)} · <span id="ucatSumN">${perQ ? `${actual} ${actual === 1 ? "question" : "questions"}` : `${sets} ${sets === 1 ? "set" : "sets"} · ${actual} questions`}</span></strong><span id="ucatSumT">${esc(R.modes[st.mode].name)} · ${durTxt}</span></div>
         <button type="button" class="ucat-btn ucat-btn-primary ucat-btn-lg" data-act="b-start" data-fk="start" ${canStart ? "" : 'disabled aria-describedby="b-why"'}>Start</button>
       </div>
       </form></div>`;
@@ -257,9 +263,10 @@
         const k = +e.target.value, q = k * +e.target.dataset.set, st = builderState(A.current().ctx);
         const t = st.mode === "timed" && st.mins === "" && st.secs === "" ? U.minsSecs(Math.round(q * A.secPerQ(st.section, A.current().ctx.prefs.accommodation))) : null;
         const set = (sel, html) => { const el = root.querySelector(sel); if (el) el.innerHTML = html; };
-        set("#ucatLenOut strong", String(k)); set("#ucatLenOut span", k === 1 ? "set" : "sets");
-        set("#ucatLenSum", `<strong>${q} questions</strong>${st.mode === "timed" && t ? " · " + t : ""}`);
-        set("#ucatSumN", `${k} ${k === 1 ? "set" : "sets"} · ${q} questions`);
+        const pq = !!e.target.dataset.perq, qw = q === 1 ? "question" : "questions";
+        set("#ucatLenOut strong", String(k)); set("#ucatLenOut span", pq ? qw : k === 1 ? "set" : "sets");
+        set("#ucatLenSum", pq ? (t ? `<strong>${t}</strong> at real pace` : "") : `<strong>${q} questions</strong>${st.mode === "timed" && t ? " · " + t : ""}`);
+        set("#ucatSumN", pq ? `${q} ${qw}` : `${k} ${k === 1 ? "set" : "sets"} · ${q} questions`);
         if (t) set("#ucatSumT", `${R.modes.timed.name} · ${t}`);
       }
     });
