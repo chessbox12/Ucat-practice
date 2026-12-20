@@ -527,6 +527,20 @@
     });
   }
 
+  /* ---------- Smooth bits: header shadow on scroll, sections fade in ---------- */
+  (function smooth() {
+    const nav = $(".lp-nav");
+    const onScroll = () => nav.classList.toggle("is-scrolled", scrollY > 8);
+    addEventListener("scroll", onScroll, { passive: true }); onScroll();
+    if (reduceMQ.matches || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver((ents) => ents.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+    $$(".lp-stories-intro, .lp-share, .lp-how, .lp-contact").forEach((n) => {
+      const r = n.getBoundingClientRect();
+      if (r.top < innerHeight) return; // already on screen: show as is
+      n.classList.add("lp-reveal"); io.observe(n);
+    });
+  })();
+
   initContact();
   initShare();
   loadWalls();

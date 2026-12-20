@@ -322,3 +322,49 @@ html:has(body.lp) { scroll-behavior: smooth; scroll-padding-top: 80px; }
 .lp-opt-tag { color: var(--muted); font-weight: 400; font-size: .82rem; }
 .lp-check { display: flex; align-items: flex-start; gap: 10px; margin: 4px 0 18px; font-size: .92rem; color: var(--muted); cursor: pointer; }
 .lp-check input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--blue); flex: none; }
+
+/* ---- MMI-style smooth theme (warm off-white, navy, soft pills, gentle motion).
+   Overrides the tokens above; the exam screen keeps its own blue look. ---- */
+.lp { --bg: #FAFAF7; --ink: #0A2540; --muted: #5B6473; --line: #ECECEC; --card: #FFFFFF; --soft: #F3F1EC; --blue: #0A2540; --blue-d: #13325A; --mark: #DCE9FB; }
+.lp h1, .lp h2 { font-weight: 800; letter-spacing: -.025em; }
+.lp-nav { background: rgba(250, 250, 247, .85); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom-color: transparent; transition: border-color .3s var(--ease), box-shadow .3s var(--ease); }
+.lp-nav.is-scrolled { border-bottom-color: var(--line); box-shadow: 0 6px 24px -18px rgba(10, 37, 64, .25); }
+.lp .lp-login { background: var(--ink); color: #fff; border-color: var(--ink); padding: 9px 22px; transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
+.lp .lp-login:hover { background: var(--ink); color: #fff; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(10, 37, 64, .2); }
+.lp .lp-btn-primary { background: var(--ink); }
+.lp .lp-btn-primary:hover { background: var(--ink); box-shadow: 0 10px 24px rgba(10, 37, 64, .22); }
+.lp-btn { transition: transform .25s var(--ease), box-shadow .25s var(--ease), background .25s; }
+.lp-btn:hover { transform: translateY(-2px); }
+.lp-actions .lp-textlink { display: inline-flex; align-items: center; min-height: 48px; padding: 12px 26px; border-radius: 999px; background: var(--soft); text-decoration: none; transition: transform .25s var(--ease), background .25s; }
+.lp-actions .lp-textlink:hover { color: var(--ink); background: #ECE9E2; transform: translateY(-2px); }
+.lp-hero h1 { font-size: clamp(2.3rem, 5vw, 3.6rem); line-height: 1.05; }
+.lp-card, .lp-item { background: #fff; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(10, 37, 64, .04); }
+.lp-panel, .lp-share-form { background: #fff; border: 1px solid var(--line); box-shadow: 0 20px 40px -32px rgba(10, 37, 64, .25); }
+.lp-feedback { background: var(--soft); }
+.lp-how-tabs { background: var(--soft); }
+.lp-how-shot { border-color: var(--line); box-shadow: 0 30px 60px -30px rgba(10, 37, 64, .28); }
+.lp-ctrl, .lp-btn-quiet { transition: transform .25s var(--ease), border-color .2s, background .2s; }
+.lp-ctrl:hover, .lp-btn-quiet:hover { transform: translateY(-1px); }
+.lp-av { background: var(--soft); border-color: transparent; }
+.lp-chip input:checked + span { background: var(--ink); border-color: var(--ink); }
+.lp-field input:focus, .lp-field textarea:focus { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(10, 37, 64, .12); }
+.lp-check input { accent-color: var(--ink); }
+.lp-exam { border-radius: 14px; box-shadow: 0 30px 60px -20px rgba(10, 37, 64, .22); }
+
+/* Exam radios: draw them ourselves so every browser shows empty circles until picked. */
+.lp-exam .lp-opt input { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border: 1.5px solid #6B7685; border-radius: 50%; background: #fff; display: inline-grid; place-content: center; transition: border-color .15s, box-shadow .15s; }
+.lp-exam .lp-opt input::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #2D67A6; transform: scale(0); transition: transform .15s var(--ease); }
+.lp-exam .lp-opt input:checked { border-color: #2D67A6; }
+.lp-exam .lp-opt input:checked::before { transform: scale(1); }
+.lp-exam .lp-opt input:disabled { opacity: .8; }
+
+/* Gentle entrance and scroll reveal */
+@keyframes lp-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.lp-hero-copy > * { animation: lp-rise .7s var(--ease) both; }
+.lp-hero-copy > :nth-child(2) { animation-delay: .06s; }
+.lp-hero-copy > :nth-child(3) { animation-delay: .12s; }
+.lp-hero-copy > :nth-child(4) { animation-delay: .18s; }
+.lp-sample { animation: lp-rise .8s var(--ease) .15s both; }
+.lp-reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+.lp-reveal.is-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .lp-reveal { opacity: 1; transform: none; } }
