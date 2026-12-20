@@ -335,9 +335,8 @@
     render: (ctx) => authFrame(`<h1>Welcome back</h1><p class="ucat-muted">Sign in to keep practising.</p>
       <form class="ucat-form" data-form="login" novalidate>
         ${UI.field({ id: "li-email", label: "Email", type: "email", attrs: 'name="email" autocomplete="email" required' })}
-        <div class="ucat-field"><label for="li-pw">Password</label><div class="ucat-pw"><input id="li-pw" name="password" type="password" autocomplete="current-password" required>
-          <button type="button" class="ucat-linkbtn" data-act="toggle-pw" aria-controls="li-pw" aria-pressed="false">Show</button></div></div>
-        <p class="ucat-right"><a href="${A.href("/forgot")}">Forgot password?</a></p>
+        <div class="ucat-field"><div class="ucat-label-row"><label for="li-pw">Password</label><a class="ucat-auth-link" href="${A.href("/forgot")}">Forgot password?</a></div><div class="ucat-pw"><input id="li-pw" name="password" type="password" autocomplete="current-password" required>
+          <button type="button" class="ucat-pw-toggle" data-act="toggle-pw" aria-controls="li-pw" aria-pressed="false">Show</button></div></div>
         <button type="submit" class="ucat-btn ucat-btn-primary ucat-btn-block">Sign in</button>
         <p class="ucat-form-error" role="alert" hidden></p>
       </form>

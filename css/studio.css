@@ -834,3 +834,31 @@ a.ucat-mod:hover .ucat-mod-foot .ucat-i { transform: translateX(3px); color: var
 .ucat-dark .ucat-lesson-row:hover > .ucat-i { color: #fff; }
 @media (prefers-reduced-motion: reduce) { .ucat-lesson-row, .ucat-lesson-row:hover, .ucat-lesson-row:active { transform: none; } }
 @media (max-width: 640px) { .ucat-lesson-st { display: none; } .ucat-lesson-txt small { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } }
+
+/* ---- Auth card spacing (Dec 20) ---- */
+.ucat-auth { padding: 32px 16px; }
+.ucat-auth-card { max-width: 420px; padding: 40px 40px 28px; border-radius: 24px; box-shadow: 0 24px 48px -24px rgba(10, 37, 64, .18); animation: ucat-page-in .35s var(--u-ease); }
+.ucat-auth-card .ucat-logo-auth { justify-content: center; margin-bottom: 24px; }
+.ucat-auth-card h1 { margin: 0 0 6px; font-size: 1.6rem; letter-spacing: -.02em; }
+.ucat-auth-card h1 + .ucat-muted { text-align: center; margin: 0 0 28px; }
+.ucat-auth-card .ucat-form { gap: 18px; }
+.ucat-auth-card .ucat-field { gap: 8px; }
+.ucat-root .ucat-auth-card input:not([type=checkbox]):not([type=radio]) { min-height: 48px; padding: 0 14px; border-radius: 12px; font-size: 1rem; }
+.ucat-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.ucat-auth-link, .ucat-auth-alt a, .ucat-auth-note a { color: var(--u-primary); font-weight: 600; text-decoration: none; }
+.ucat-auth-link { font-size: .85rem; }
+.ucat-auth-link:hover, .ucat-auth-alt a:hover, .ucat-auth-note a:hover { text-decoration: underline; }
+.ucat-pw { position: relative; }
+.ucat-root .ucat-auth-card .ucat-pw input { padding-right: 68px; }
+.ucat-pw-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: var(--u-muted); font: 600 .85rem/1 inherit; font-family: inherit; padding: 10px; border-radius: 8px; cursor: pointer; transition: color .2s, background .2s; }
+.ucat-pw-toggle:hover { color: var(--u-ink); background: var(--u-surface-2); }
+.ucat-auth-card .ucat-btn-block { min-height: 50px; font-size: 1rem; margin-top: 6px; }
+.ucat-auth-alt { margin: 20px 0 0; color: var(--u-muted); }
+.ucat-auth-note { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 24px -40px 0; padding: 16px 40px 0; border-top: 1px solid var(--u-line); }
+.ucat-auth-note .ucat-i { width: 15px; height: 15px; flex: none; }
+@media (max-width: 480px) {
+  .ucat-auth { padding: 16px 12px; place-items: start center; }
+  .ucat-auth-card { padding: 32px 22px 22px; border-radius: 20px; }
+  .ucat-auth-note { margin: 20px -22px 0; padding: 14px 22px 0; flex-wrap: wrap; }
+}
+.ucat-auth-card .ucat-auth-alt { margin: 22px 0 0; } .ucat-auth-card .ucat-auth-note { margin-top: 22px; }
