@@ -51,7 +51,7 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
     await p.focus('[data-how=review]'); await p.keyboard.press('ArrowRight'); ok(await p.evaluate(() => document.activeElement.dataset.how === 'choose'), 'how: arrow keys');
     // Links
     ok(await p.getAttribute('.lp-login', 'href') === '/practice#/login', 'login link');
-    await p.click('.lp-how-subs a >> nth=2'); await p.waitForTimeout(600); ok(p.url().includes('#/login') && p.url().includes('next='), 'subtest link -> login with next: ' + p.url());
+    ok(await p.locator('.lp-how-subs').count() === 0, 'jump-to links removed');
     await p.context().close(); }
 
   // Build notes
