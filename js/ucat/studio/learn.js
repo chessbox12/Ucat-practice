@@ -151,11 +151,11 @@
       }
       return `<div class="ucat-page">
         <div class="ucat-tabs" role="tablist" aria-label="Section"><a role="tab" href="${A.href("/app/learn")}" aria-selected="${!tab}" class="${!tab ? "is-on" : ""}">All</a>${A.examConfig.sections.map((s) => `<a role="tab" href="${A.href("/app/learn", { section: s.id })}" aria-selected="${tab === s.id}" class="${tab === s.id ? "is-on" : ""}">${esc(s.short)}</a>`).join("")}</div>
-        ${next ? `<section class="ucat-card ucat-continue"><div><p class="ucat-eyebrow">Continue learning</p><h2>${esc(LESSONS[next].title)}</h2><p class="ucat-muted">${esc(moduleOf(next).title)}</p></div><a class="ucat-btn ucat-btn-primary" href="${A.href("/app/learn/" + next)}">${(prog[next] || {}).status === "in-progress" ? "Continue" : "Start lesson"}</a></section>` : ""}
-        <div class="ucat-mock-grid">${MODULES.filter((m) => !tab || m.section === tab).map((m) => { const done = m.lessons.filter((id) => (prog[id] || {}).status === "complete").length; return `<article class="ucat-card"><div class="ucat-card-head"><h2>${ic(m.section)} ${esc(m.title)}</h2></div><p>${esc(m.blurb)}</p>
-          <p class="ucat-muted">${plural(m.lessons.length, "lesson")} · ${done} complete</p><span class="ucat-meter" aria-label="${done} of ${m.lessons.length} complete"><span style="width:${U.pct(done, m.lessons.length)}%"></span></span>
-          <a class="ucat-btn" href="${A.href("/app/learn", { module: m.id })}">Open module</a></article>`; }).join("")}</div>
-        <p class="ucat-muted">Lessons are short, original text guides with a worked example and a quick check.</p></div>`;
+        ${next ? `<section class="ucat-card ucat-continue-card"><div><p class="ucat-eyebrow">Continue</p><h2>${esc(LESSONS[next].title)}</h2><p class="ucat-muted">${esc(moduleOf(next).title)}</p></div><a class="ucat-btn ucat-btn-primary" href="${A.href("/app/learn/" + next)}">${(prog[next] || {}).status === "in-progress" ? "Continue" : "Start lesson"}</a></section>` : ""}
+        <div class="ucat-mod-grid">${MODULES.filter((m) => !tab || m.section === tab).map((m) => { const done = m.lessons.filter((id) => (prog[id] || {}).status === "complete").length; const sec = A.section(m.section); return `<a class="ucat-card ucat-mod" href="${A.href("/app/learn", { module: m.id })}">
+          <div class="ucat-mod-top"><span class="ucat-mod-ico">${ic(m.section)}</span><span class="ucat-mod-tag">${esc(sec ? sec.short : "")}</span></div>
+          <h2>${esc(m.title)}</h2><p class="ucat-mod-blurb">${esc(m.blurb)}</p>
+          <div class="ucat-mod-foot"><span class="ucat-meter" aria-label="${done} of ${m.lessons.length} complete"><span style="width:${U.pct(done, m.lessons.length)}%"></span></span><span class="ucat-mod-count">${done}/${m.lessons.length}</span>${ic("chevron")}</div></a>`; }).join("")}</div></div>`;
     },
   };
 
@@ -175,14 +175,14 @@
         <p class="ucat-eyebrow">${esc(A.section(l.section).name)} · ${st === "complete" ? "Complete" : "In progress"}</p>
         ${l.body.map((p) => `<p>${esc(p)}</p>`).join("")}
         <h2>Worked example</h2><div class="ucat-example"><p><strong>Problem.</strong> ${esc(l.example.problem)}</p><ol>${l.example.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol><p><strong>Answer.</strong> ${esc(l.example.answer)}</p></div>
-        <h2>Quick check</h2><form class="ucat-kc" data-kc><fieldset><legend>${esc(l.check.q)}</legend>${l.check.options.map((o, k) => `<label class="ucat-check"><input type="radio" name="kc" value="${k}"> ${esc(o)}</label>`).join("")}</fieldset>
+        <h2>Quick check</h2><form class="ucat-kc" data-kc><fieldset class="ucat-kc-set"><legend>${esc(l.check.q)}</legend>${l.check.options.map((o, k) => `<label class="ucat-check"><input type="radio" name="kc" value="${k}"> ${esc(o)}</label>`).join("")}</fieldset>
           <button type="submit" class="ucat-btn ucat-btn-sm">Check</button><div class="ucat-kc-out" role="status" aria-live="polite"></div></form>
         <h2>Related practice</h2><p>${hasQs ? `Try a short tutor session on ${esc(types.map((t) => A.typeName(l.section, t)).join(", "))}.` : "There are no sample questions for this section yet."}</p>
       </article>
       <nav class="ucat-lesson-nav" aria-label="Lesson">
         ${prev ? `<a class="ucat-btn" href="${A.href("/app/learn/" + prev)}">‹ Previous lesson</a>` : `<span class="ucat-btn is-disabled" aria-disabled="true">‹ Previous lesson</span>`}
-        <button type="button" class="ucat-btn ${st === "complete" ? "" : "ucat-btn-primary"}" data-act="l-complete" data-on="${st === "complete" ? "" : 1}">${st === "complete" ? "Mark incomplete" : "Mark complete"}</button>
-        ${hasQs ? `<a class="ucat-btn" href="${A.href("/app/practice", { section: l.section, types: types.join(","), mode: "tutor", len: "10" })}">Practise this skill</a>` : ""}
+        <span class="ucat-lesson-mid"><button type="button" class="ucat-btn ${st === "complete" ? "" : "ucat-btn-primary"}" data-act="l-complete" data-on="${st === "complete" ? "" : 1}">${st === "complete" ? "Mark incomplete" : "Mark complete"}</button>
+        ${hasQs ? `<a class="ucat-btn" href="${A.href("/app/practice", { section: l.section, types: types.join(","), mode: "tutor", len: "10" })}">Practise this skill</a>` : ""}</span>
         ${next ? `<a class="ucat-btn" href="${A.href("/app/learn/" + next)}">Next lesson ›</a>` : `<span class="ucat-btn is-disabled" aria-disabled="true">Next lesson ›</span>`}
       </nav></div>`;
     },

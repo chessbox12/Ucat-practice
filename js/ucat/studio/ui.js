@@ -14,6 +14,7 @@
     progress: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     learn: '<path d="M3 8l9-4 9 4-9 4z"/><path d="M7 10v5c2 2 8 2 10 0v-5"/>',
     planner: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    chevron: '<path d="M9 6l6 6-6 6"/>',
     pause: '<path d="M7 9a3 3 0 1 0 0 6c2 0 3-1.5 5-3s3-3 5-3a3 3 0 1 1 0 6c-2 0-3-1.5-5-3S9 9 7 9z"/>',
     filter: '<path d="M4 5h16l-6 8v5l-4 2v-7z"/>',
     help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>',
