@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="/css/site.css?v=4" />
+  <link rel="stylesheet" href="/css/site.css?v=5" />
 </head>
 <body class="lp">
   <a class="lp-skip" href="#main">Skip to content</a>
@@ -38,28 +38,39 @@
 
       <form class="lp-sample" id="sample" aria-labelledby="lp-sample-h" novalidate>
         <h2 id="lp-sample-h" class="lp-sample-h">Try one from Quantitative Reasoning</h2>
-        <div class="lp-stim">
-          <p class="lp-stim-h">Clinic supplies</p>
-          <p class="lp-stim-p">A clinic orders supplies in whole boxes only.</p>
-          <table>
-            <caption class="lp-sr">Box sizes and prices</caption>
-            <thead><tr><th scope="col">Item</th><th scope="col">Per box</th><th scope="col">Price per box</th></tr></thead>
-            <tbody>
-              <tr><td>Gloves</td><td>100</td><td>$8.40</td></tr>
-              <tr><td>Masks</td><td>50</td><td>$6.25</td></tr>
-              <tr><td>Swabs</td><td>200</td><td>$4.90</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <fieldset class="lp-q">
-          <legend class="lp-q-h" id="lp-q-prompt"></legend>
-          <div class="lp-opts" id="lp-opts"></div>
-        </fieldset>
-        <div class="lp-feedback" id="lp-feedback" role="status" aria-live="polite"></div>
-        <div class="lp-sample-actions">
-          <button type="submit" class="lp-btn lp-btn-primary" id="lp-check">Check answer</button>
-          <button type="button" class="lp-btn lp-btn-quiet" id="lp-another" hidden>Try another</button>
-          <span class="lp-q-count" id="lp-q-count"></span>
+        <div class="lp-exam">
+          <div class="lp-exam-bar">
+            <span class="lp-exam-title"><span class="lp-long">Quantitative Reasoning</span><span class="lp-short" aria-hidden="true">QR</span></span>
+            <span class="lp-exam-meta"><span class="lp-exam-time" title="Time on this question"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span id="lp-timer">0:00</span></span><span id="lp-q-count"></span></span>
+          </div>
+          <div class="lp-exam-tools">
+            <button type="button" class="lp-exam-tool" id="lp-flag" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H5"/></svg><span>Flag for review</span></button>
+          </div>
+          <div class="lp-exam-body">
+            <div class="lp-stim">
+              <p class="lp-stim-h">Clinic supplies</p>
+              <p class="lp-stim-p">A clinic orders supplies in whole boxes only.</p>
+              <table>
+                <caption class="lp-sr">Box sizes and prices</caption>
+                <thead><tr><th scope="col">Item</th><th scope="col">Per box</th><th scope="col">Price per box</th></tr></thead>
+                <tbody>
+                  <tr><td>Gloves</td><td>100</td><td>$8.40</td></tr>
+                  <tr><td>Masks</td><td>50</td><td>$6.25</td></tr>
+                  <tr><td>Swabs</td><td>200</td><td>$4.90</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <fieldset class="lp-q">
+              <legend class="lp-q-h" id="lp-q-prompt"></legend>
+              <div class="lp-opts" id="lp-opts"></div>
+            </fieldset>
+            <div class="lp-feedback" id="lp-feedback" role="status" aria-live="polite"></div>
+          </div>
+          <div class="lp-exam-foot">
+            <button type="button" class="lp-exam-nav" id="lp-prev"><span aria-hidden="true">‹</span> Previous</button>
+            <button type="submit" class="lp-btn lp-btn-primary lp-btn-sm" id="lp-check">Check answer</button>
+            <button type="button" class="lp-exam-nav" id="lp-another">Next <span aria-hidden="true">›</span></button>
+          </div>
         </div>
       </form>
     </section>
@@ -186,6 +197,6 @@
   </dialog>
 
   <script src="/js/ucat-landing-config.js?v=1"></script>
-  <script src="/js/ucat-landing.js?v=2"></script>
+  <script src="/js/ucat-landing.js?v=3"></script>
 </body>
 </html>

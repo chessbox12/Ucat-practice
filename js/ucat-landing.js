@@ -36,8 +36,14 @@
       right: "Round down to whole boxes, then convert boxes to swabs.",
     },
   ];
-  let qi = 0;
+  let qi = 0, secs = 0, tick = 0;
+  const flags = new Set(), done = new Map(); // in memory only, never saved
   const form = $("#sample");
+  const fmt = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`;
+  function startTimer() {
+    clearInterval(tick); secs = 0; $("#lp-timer").textContent = fmt(0);
+    tick = setInterval(() => { if (!document.hidden) { secs++; $("#lp-timer").textContent = fmt(secs); } }, 1000);
+  }
   function renderSample() {
     const q = SAMPLES[qi];
     $("#lp-q-prompt").textContent = q.prompt;
@@ -49,15 +55,23 @@
       box.append(lab);
     });
     $("#lp-feedback").textContent = ""; $("#lp-feedback").className = "lp-feedback";
-    $("#lp-check").hidden = false; $("#lp-another").hidden = true;
-    $("#lp-q-count").textContent = `${qi + 1} of ${SAMPLES.length}`;
+    $("#lp-check").hidden = false;
+    $("#lp-q-count").textContent = `Question ${qi + 1} of ${SAMPLES.length}`;
+    $("#lp-prev").disabled = qi === 0;
+    $("#lp-another").disabled = qi === SAMPLES.length - 1;
+    $("#lp-flag").setAttribute("aria-pressed", String(flags.has(qi)));
+    const prev = done.get(qi);
+    if (prev) { form.querySelector(`input[value="${prev.pick}"]`).checked = true; check(prev.secs); }
+    else startTimer();
   }
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
+  function check(fixedSecs) {
     const q = SAMPLES[qi];
     const pick = form.querySelector("input[name=lp-ans]:checked");
     const fb = $("#lp-feedback");
     if (!pick) { fb.className = "lp-feedback is-hint"; fb.textContent = "Pick an answer first."; return; }
+    clearInterval(tick);
+    const took = fixedSecs != null ? fixedSecs : secs; $("#lp-timer").textContent = fmt(took);
+    done.set(qi, { pick: pick.value, secs: took });
     const ok = Number(pick.value) === q.answer;
     $$("input[name=lp-ans]", form).forEach((inp) => {
       inp.disabled = true;
@@ -66,15 +80,27 @@
       else if (inp === pick) lab.classList.add("is-wrong");
     });
     fb.className = "lp-feedback " + (ok ? "is-right" : "is-wrong"); fb.textContent = "";
-    fb.append(el("strong", null, ok ? "Correct." : `Not quite. It's ${"ABCD"[q.answer]}, ${q.options[q.answer]}.`));
+    const head = el("p", "lp-fb-head");
+    head.append(el("strong", null, ok ? "Correct." : `Not quite. It's ${"ABCD"[q.answer]}, ${q.options[q.answer]}.`), el("span", "lp-fb-time", `${fmt(took)} on this one`));
+    fb.append(head);
     const ol = el("ol", "lp-work"); q.work.forEach((w) => ol.append(el("li", null, w))); fb.append(ol);
     fb.append(el("p", null, q.right));
     $("#lp-check").hidden = true;
-    if (SAMPLES.length > 1) { $("#lp-another").hidden = false; $("#lp-another").focus(); }
+  }
+  form.addEventListener("submit", (e) => {
+    e.preventDefault(); check();
+    if ($("#lp-check").hidden) ($("#lp-another").disabled ? $("#lp-prev") : $("#lp-another")).focus();
   });
-  $("#lp-another").addEventListener("click", () => {
-    qi = (qi + 1) % SAMPLES.length; renderSample();
-    form.querySelector("input[name=lp-ans]").focus();
+  const go = (d) => {
+    qi = Math.min(SAMPLES.length - 1, Math.max(0, qi + d)); renderSample();
+    const f = form.querySelector("input[name=lp-ans]:not(:disabled)");
+    (f || $("#lp-flag")).focus();
+  };
+  $("#lp-another").addEventListener("click", () => go(1));
+  $("#lp-prev").addEventListener("click", () => go(-1));
+  $("#lp-flag").addEventListener("click", (e) => {
+    if (flags.has(qi)) flags.delete(qi); else flags.add(qi);
+    e.currentTarget.setAttribute("aria-pressed", String(flags.has(qi)));
   });
   $('[data-act="try"]').addEventListener("click", (e) => {
     e.preventDefault();

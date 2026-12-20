@@ -33,6 +33,11 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
     const t = await p.innerText('#lp-feedback'); ok(t.includes('Correct') && t.includes('7 × $6.25 = $43.75'), 'sample: correct + working');
     await p.click('#lp-another'); ok((await p.innerText('#lp-q-prompt')).includes('1,250 gloves'), 'sample: try another');
     await p.locator('.lp-opt').nth(1).click(); await p.click('#lp-check'); ok((await p.innerText('#lp-feedback')).includes('$109.20'), 'sample: wrong shows answer');
+    ok(/on this one/.test(await p.innerText('#lp-feedback')) && /^\d+:\d\d$/.test(await p.innerText('#lp-timer')), 'sample: time shown');
+    await p.click('#lp-flag'); ok(await p.getAttribute('#lp-flag', 'aria-pressed') === 'true', 'sample: flag toggles');
+    await p.click('#lp-prev'); ok((await p.innerText('#lp-q-prompt')).includes('350 masks') && (await p.innerText('#lp-feedback')).includes('Correct') && await p.getAttribute('#lp-flag', 'aria-pressed') === 'false', 'sample: previous keeps earlier answer');
+    ok(await p.locator('#lp-prev').isDisabled() && (await p.innerText('#lp-q-count')) === 'Question 1 of 3', 'sample: counter + prev disabled on Q1');
+    await p.click('#lp-another'); ok(await p.getAttribute('#lp-flag', 'aria-pressed') === 'true', 'sample: flag remembered');
     ok(await p.evaluate(() => Object.keys(localStorage).length === 0), 'sample: nothing stored');
     await p.goto(B); await p.click('[data-act=try]'); await p.waitForTimeout(500);
     ok(await p.evaluate(() => document.activeElement.name === 'lp-ans'), 'hero CTA focuses sample');
@@ -112,7 +117,7 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
       ok(await p.evaluate(() => document.activeElement.dataset.w === 'all'), 'focus returns to Read all');
       // read full response
       await p.locator('#stories .lp-card:not(.is-clone) .lp-more').first().click(); await p.waitForTimeout(200);
-      ok((await p.innerText('#lp-one-body')).includes('cut a sentence off'), 'full response dialog');
+      ok((await p.innerText('#lp-one-body')).includes('weekly mocks earlier'), 'full response dialog');
       await p.screenshot({ path: out('one') }); await p.keyboard.press('Escape');
       // Keyboard: Tab into wall
       await p.focus('#stories [data-w=all]'); await p.keyboard.press('Tab'); 

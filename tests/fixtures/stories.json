@@ -3,62 +3,63 @@
   "id": "fixture-01",
   "kind": "experience",
   "topic": "Test day",
-  "quote": "Example text. This card shows how a short response sits on the wall.",
+  "quote": "Honestly the worst part was the waiting room. Once I sat down and the first passage came up I kind of forgot to be nervous.",
   "name": "Example student 1",
   "status": "Medical student",
-  "year": 2024
+  "year": 2024,
+  "highlight": "forgot to be nervous"
  },
  {
   "id": "fixture-02",
   "kind": "experience",
   "topic": "Verbal Reasoning",
-  "quote": "Example text. A medium response goes here, long enough to wrap over three or four lines so we can check the spacing between the quote and the name.",
+  "quote": "I'd done heaps of VR at home but never with a scratchy headset on and someone coughing behind me. Practise with a bit of noise if you can.",
   "name": "Example student 2",
   "status": "Medicine offer holder",
   "year": 2025,
-  "highlight": "check the spacing"
+  "highlight": "Practise with a bit of noise"
  },
  {
   "id": "fixture-03",
   "kind": "experience",
   "topic": "Decision Making",
-  "quote": "Example text. Placeholder only, not a real student. Used to test highlight placement in the middle of a sentence.",
+  "quote": "DM felt way longer than VR, which sounds obvious, but I actually had time to draw the Venn diagrams on the whiteboard. I didn't expect that.",
   "name": "Example student 3",
   "status": "Medical student",
-  "year": 2024,
-  "highlight": "highlight placement"
+  "year": 2024
  },
  {
   "id": "fixture-04",
   "kind": "experience",
   "topic": "Quantitative Reasoning",
-  "quote": "Example text. Short one.",
+  "quote": "The calculator is slower than you think. I lost a good minute early on just clicking buttons.",
   "name": "Example student 4",
   "status": "Medicine offer holder",
-  "year": 2025
+  "year": 2025,
+  "highlight": "slower than you think"
  },
  {
   "id": "fixture-05",
   "kind": "experience",
   "topic": "Time pressure",
-  "quote": "Example text. This fixture checks a card with no status line and no year, so only the name shows under the quote.",
+  "quote": "I flagged too many questions in VR and then had about 40 seconds to go back through all of them. Didn't really help.",
   "name": "Example student 5"
  },
  {
   "id": "fixture-06",
   "kind": "experience",
   "topic": "Preparation",
-  "quote": "Example text. Placeholder response about timing, used to check that cards in the same row share a common height.",
+  "quote": "I did most of my prep in the last six weeks. I'd start earlier, mainly so the timing feels normal rather than scary.",
   "name": "Example student 6",
   "status": "Medicine offer holder",
   "year": 2025,
-  "highlight": "share a common height"
+  "highlight": "start earlier"
  },
  {
   "id": "fixture-07",
   "kind": "experience",
   "topic": "Test day",
-  "quote": "Example text. A slightly longer placeholder so the row has natural variation in length, which is what the design asks for instead of identical cards.",
+  "quote": "Bring your ID and get there early. The check-in took longer than the instructions made it sound.",
   "name": "Example student 7",
   "status": "Medical student",
   "year": 2024
@@ -66,26 +67,27 @@
  {
   "id": "fixture-08",
   "kind": "experience",
-  "topic": "Verbal Reasoning",
-  "quote": "Example text. Anonymous submission: the avatar falls back to a simple line drawing.",
+  "topic": "Situational Judgement",
+  "quote": "I overthought SJT a lot. The answers that felt a bit boring and sensible were usually the right ones.",
   "name": "Anonymous",
-  "status": "Medicine offer holder"
+  "status": "Medicine offer holder",
+  "highlight": "boring and sensible"
  },
  {
   "id": "fixture-09",
   "kind": "experience",
-  "topic": "Decision Making",
-  "quote": "Example text. This is a deliberately long placeholder response. It exists to test the excerpt and the Read full response button. The first two sentences form the approved excerpt. Everything after this point only appears in the full response dialog and in the expanded list. It keeps going for a while so the full text is clearly longer than a card should show, and the card must never cut a sentence off with CSS.",
+  "topic": "Verbal Reasoning",
+  "quote": "My practice scores in VR were all over the place, and on the day it was about the same. What helped was skipping the really long passages first and coming back.",
   "name": "Example student 9",
   "status": "Medical student",
   "year": 2024,
-  "excerpt": "Example text. This is a deliberately long placeholder response. It exists to test the excerpt and the Read full response button."
+  "highlight": "skipping the really long passages first"
  },
  {
   "id": "fixture-11",
   "kind": "experience",
   "topic": "Time pressure",
-  "quote": "Example text 11. This card shows how a short response sits on the wall.",
+  "quote": "QR was where the clock got me. I knew how to do most of them, I just didn't have time to do them all properly.",
   "name": "Example student 11",
   "status": "Medical student",
   "year": 2024
@@ -93,28 +95,28 @@
  {
   "id": "fixture-12",
   "kind": "experience",
-  "topic": "Preparation",
-  "quote": "Example text 12. A medium response goes here, long enough to wrap over three or four lines so we can check the spacing between the quote and the name.",
+  "topic": "Decision Making",
+  "quote": "The syllogisms looked easy and weren't. I'd read them slower in practice and faster on the day, which is backwards.",
   "name": "Example student 12",
   "status": "Medicine offer holder",
-  "year": 2025,
-  "highlight": "check the spacing"
+  "year": 2025
  },
  {
   "id": "fixture-13",
   "kind": "experience",
-  "topic": "Test day",
-  "quote": "Example text 13. Placeholder only, not a real student. Used to test highlight placement in the middle of a sentence.",
+  "topic": "Preparation",
+  "quote": "Doing full mocks under proper timing was the thing that made the biggest difference for me. Untimed sets felt fine and then the real thing was a different story. I started doing one full mock every weekend for the last month. By the end I wasn't fazed by the clock anymore, and I knew which section I needed to rush and which one I could slow down on. If I did it again I'd start the weekly mocks earlier and spend less time on random question sets.",
   "name": "Example student 13",
   "status": "Medical student",
   "year": 2024,
-  "highlight": "highlight placement"
+  "highlight": "Doing full mocks under proper timing",
+  "excerpt": "Doing full mocks under proper timing was the thing that made the biggest difference for me. Untimed sets felt fine and then the real thing was a different story."
  },
  {
   "id": "fixture-14",
   "kind": "experience",
-  "topic": "Verbal Reasoning",
-  "quote": "Example text 14. Short one.",
+  "topic": "Test day",
+  "quote": "The break between sections is shorter than you'd think. I barely had time to drink some water.",
   "name": "Example student 14",
   "status": "Medicine offer holder",
   "year": 2025
@@ -122,25 +124,25 @@
  {
   "id": "fixture-15",
   "kind": "experience",
-  "topic": "Decision Making",
-  "quote": "Example text 15. This fixture checks a card with no status line and no year, so only the name shows under the quote.",
-  "name": "Example student 15"
+  "topic": "Quantitative Reasoning",
+  "quote": "A lot of QR was reading tables carefully, not hard maths. Most of my mistakes were reading the wrong row.",
+  "name": "Example student 15",
+  "highlight": "reading the wrong row"
  },
  {
   "id": "fixture-16",
   "kind": "experience",
-  "topic": "Quantitative Reasoning",
-  "quote": "Example text 16. Placeholder response about timing, used to check that cards in the same row share a common height.",
+  "topic": "Situational Judgement",
+  "quote": "I left SJT for last in my prep and kind of regretted it. It's long and you get tired.",
   "name": "Example student 16",
   "status": "Medicine offer holder",
-  "year": 2025,
-  "highlight": "share a common height"
+  "year": 2025
  },
  {
   "id": "fixture-17",
   "kind": "experience",
-  "topic": "Time pressure",
-  "quote": "Example text 17. A slightly longer placeholder so the row has natural variation in length, which is what the design asks for instead of identical cards.",
+  "topic": "Verbal Reasoning",
+  "quote": "Can't tell versus false tripped me up all the way through practice. On the day I just went with my first read and moved on.",
   "name": "Example student 17",
   "status": "Medical student",
   "year": 2024
@@ -148,34 +150,34 @@
  {
   "id": "fixture-18",
   "kind": "experience",
-  "topic": "Preparation",
-  "quote": "Example text 18. Anonymous submission: the avatar falls back to a simple line drawing.",
+  "topic": "Test day",
+  "quote": "My hands were shaking for the first five minutes, and then it was fine. Everyone I've talked to says the same thing.",
   "name": "Anonymous",
   "status": "Medicine offer holder"
  },
  {
   "id": "fixture-19",
   "kind": "experience",
-  "topic": "Test day",
-  "quote": "Example text 19. This is a deliberately long placeholder response. It exists to test the excerpt and the Read full response button. The first two sentences form the approved excerpt. Everything after this point only appears in the full response dialog and in the expanded list. It keeps going for a while so the full text is clearly longer than a card should show, and the card must never cut a sentence off with CSS.",
+  "topic": "Time pressure",
+  "quote": "Watching the timer every question made me slower. I started only checking it at the end of each passage.",
   "name": "Example student 19",
   "status": "Medical student",
   "year": 2024,
-  "excerpt": "Example text 19. This is a deliberately long placeholder response. It exists to test the excerpt and the Read full response button."
+  "highlight": "only checking it at the end of each passage"
  },
  {
   "id": "fixture-21",
   "kind": "experience",
-  "topic": "Time pressure",
-  "quote": "Example text 19. One more placeholder so the full set has twenty items for layout testing.",
+  "topic": "Decision Making",
+  "quote": "Probability questions were the ones I guessed on. I should've practised those more.",
   "name": "Example student 19",
   "status": "Medical student"
  },
  {
   "id": "fixture-22",
   "kind": "experience",
-  "topic": "Time pressure",
-  "quote": "Example text 20. One more placeholder so the full set has twenty items for layout testing.",
+  "topic": "Preparation",
+  "quote": "Talk to people who've sat it. Hearing that a 'bad' VR section was normal calmed me down heaps.",
   "name": "Example student 20",
   "status": "Medical student"
  }
