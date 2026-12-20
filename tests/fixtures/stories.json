@@ -1,0 +1,184 @@
+[
+ {
+  "id": "fixture-01",
+  "kind": "experience",
+  "topic": "Test day",
+  "quote": "Example text. This card shows how a short response sits on the wall.",
+  "name": "Example student 1",
+  "status": "Medical student",
+  "year": 2024
+ },
+ {
+  "id": "fixture-02",
+  "kind": "experience",
+  "topic": "Verbal Reasoning",
+  "quote": "Example text. A medium response goes here, long enough to wrap over three or four lines so we can check the spacing between the quote and the name.",
+  "name": "Example student 2",
+  "status": "Medicine offer holder",
+  "year": 2025,
+  "highlight": "check the spacing"
+ },
+ {
+  "id": "fixture-03",
+  "kind": "experience",
+  "topic": "Decision Making",
+  "quote": "Example text. Placeholder only, not a real student. Used to test highlight placement in the middle of a sentence.",
+  "name": "Example student 3",
+  "status": "Medical student",
+  "year": 2024,
+  "highlight": "highlight placement"
+ },
+ {
+  "id": "fixture-04",
+  "kind": "experience",
+  "topic": "Quantitative Reasoning",
+  "quote": "Example text. Short one.",
+  "name": "Example student 4",
+  "status": "Medicine offer holder",
+  "year": 2025
+ },
+ {
+  "id": "fixture-05",
+  "kind": "experience",
+  "topic": "Time pressure",
+  "quote": "Example text. This fixture checks a card with no status line and no year, so only the name shows under the quote.",
+  "name": "Example student 5"
+ },
+ {
+  "id": "fixture-06",
+  "kind": "experience",
+  "topic": "Preparation",
+  "quote": "Example text. Placeholder response about timing, used to check that cards in the same row share a common height.",
+  "name": "Example student 6",
+  "status": "Medicine offer holder",
+  "year": 2025,
+  "highlight": "share a common height"
+ },
+ {
+  "id": "fixture-07",
+  "kind": "experience",
+  "topic": "Test day",
+  "quote": "Example text. A slightly longer placeholder so the row has natural variation in length, which is what the design asks for instead of identical cards.",
+  "name": "Example student 7",
+  "status": "Medical student",
+  "year": 2024
+ },
+ {
+  "id": "fixture-08",
+  "kind": "experience",
+  "topic": "Verbal Reasoning",
+  "quote": "Example text. Anonymous submission: the avatar falls back to a simple line drawing.",
+  "name": "Anonymous",
+  "status": "Medicine offer holder"
+ },
+ {
+  "id": "fixture-09",
+  "kind": "experience",
+  "topic": "Decision Making",
+  "quote": "Example text. This is a deliberately long placeholder response. It exists to test the excerpt and the Read full response button. The first two sentences form the approved excerpt. Everything after this point only appears in the full response dialog and in the expanded list. It keeps going for a while so the full text is clearly longer than a card should show, and the card must never cut a sentence off with CSS.",
+  "name": "Example student 9",
+  "status": "Medical student",
+  "year": 2024,
+  "excerpt": "Example text. This is a deliberately long placeholder response. It exists to test the excerpt and the Read full response button."
+ },
+ {
+  "id": "fixture-10",
+  "kind": "platform",
+  "topic": "Quantitative Reasoning",
+  "quote": "Example text. Platform review placeholder: identifies itself as a review of the site, kept apart from exam experiences.",
+  "name": "Example student 10",
+  "status": "Medicine offer holder",
+  "year": 2025
+ },
+ {
+  "id": "fixture-11",
+  "kind": "experience",
+  "topic": "Time pressure",
+  "quote": "Example text 11. This card shows how a short response sits on the wall.",
+  "name": "Example student 11",
+  "status": "Medical student",
+  "year": 2024
+ },
+ {
+  "id": "fixture-12",
+  "kind": "experience",
+  "topic": "Preparation",
+  "quote": "Example text 12. A medium response goes here, long enough to wrap over three or four lines so we can check the spacing between the quote and the name.",
+  "name": "Example student 12",
+  "status": "Medicine offer holder",
+  "year": 2025,
+  "highlight": "check the spacing"
+ },
+ {
+  "id": "fixture-13",
+  "kind": "experience",
+  "topic": "Test day",
+  "quote": "Example text 13. Placeholder only, not a real student. Used to test highlight placement in the middle of a sentence.",
+  "name": "Example student 13",
+  "status": "Medical student",
+  "year": 2024,
+  "highlight": "highlight placement"
+ },
+ {
+  "id": "fixture-14",
+  "kind": "experience",
+  "topic": "Verbal Reasoning",
+  "quote": "Example text 14. Short one.",
+  "name": "Example student 14",
+  "status": "Medicine offer holder",
+  "year": 2025
+ },
+ {
+  "id": "fixture-15",
+  "kind": "experience",
+  "topic": "Decision Making",
+  "quote": "Example text 15. This fixture checks a card with no status line and no year, so only the name shows under the quote.",
+  "name": "Example student 15"
+ },
+ {
+  "id": "fixture-16",
+  "kind": "experience",
+  "topic": "Quantitative Reasoning",
+  "quote": "Example text 16. Placeholder response about timing, used to check that cards in the same row share a common height.",
+  "name": "Example student 16",
+  "status": "Medicine offer holder",
+  "year": 2025,
+  "highlight": "share a common height"
+ },
+ {
+  "id": "fixture-17",
+  "kind": "experience",
+  "topic": "Time pressure",
+  "quote": "Example text 17. A slightly longer placeholder so the row has natural variation in length, which is what the design asks for instead of identical cards.",
+  "name": "Example student 17",
+  "status": "Medical student",
+  "year": 2024
+ },
+ {
+  "id": "fixture-18",
+  "kind": "experience",
+  "topic": "Preparation",
+  "quote": "Example text 18. Anonymous submission: the avatar falls back to a simple line drawing.",
+  "name": "Anonymous",
+  "status": "Medicine offer holder"
+ },
+ {
+  "id": "fixture-19",
+  "kind": "experience",
+  "topic": "Test day",
+  "quote": "Example text 19. This is a deliberately long placeholder response. It exists to test the excerpt and the Read full response button. The first two sentences form the approved excerpt. Everything after this point only appears in the full response dialog and in the expanded list. It keeps going for a while so the full text is clearly longer than a card should show, and the card must never cut a sentence off with CSS.",
+  "name": "Example student 19",
+  "status": "Medical student",
+  "year": 2024,
+  "excerpt": "Example text 19. This is a deliberately long placeholder response. It exists to test the excerpt and the Read full response button."
+ },
+ {
+  "id": "fixture-20",
+  "kind": "platform",
+  "topic": "Verbal Reasoning",
+  "quote": "Example text 20. Platform review placeholder: identifies itself as a review of the site, kept apart from exam experiences.",
+  "name": "Example student 20",
+  "status": "Medicine offer holder",
+  "year": 2025
+ }
+]
