@@ -1,104 +1,183 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-AU">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>UCAT Mentor · Free UCAT practice</title>
-  <meta name="description" content="Free UCAT practice: Verbal Reasoning, Decision Making and Quantitative Reasoning with original questions, official timings and worked answers." />
+  <meta name="description" content="Free UCAT practice built by a medical student. Try a question, practise Verbal Reasoning, Decision Making and Quantitative Reasoning, and review where your time went." />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
-  <link rel="stylesheet" href="css/site.css?v=2" />
+  <link rel="stylesheet" href="css/site.css?v=9" />
 </head>
-<body>
+<body class="lp">
+  <a class="lp-skip" href="#main">Skip to content</a>
   <header class="lp-nav">
-    <a class="lp-brand" href="index.html"><span class="lp-mark" aria-hidden="true">U</span> UCAT Mentor</a>
+    <a class="lp-brand" href="index.html"><span class="lp-mark" aria-hidden="true">U</span>UCAT Mentor</a>
     <nav class="lp-links" aria-label="Sections">
-      <a href="#subtests">Subtests</a>
+      <a href="#stories" data-needs="stories" hidden>Student stories</a>
       <a href="#how">How it works</a>
+      <a href="#contact" data-needs="contact" hidden>Contact</a>
     </nav>
-    <a class="lp-btn lp-btn-dark lp-btn-sm" href="practice.html">Log in</a>
+    <a class="lp-login" href="practice.html#/login">Log in</a>
   </header>
 
-  <main>
-    <section class="lp-hero">
+  <main id="main">
+    <section class="lp-hero" aria-labelledby="lp-h1">
       <div class="lp-hero-copy">
-        <p class="lp-eyebrow"><span class="lp-dot" aria-hidden="true"></span> Free for every applicant</p>
-        <h1>Get faster at the UCAT, <span class="lp-accent">one set at a time.</span></h1>
-        <p class="lp-sub">Timed sets, a real-style exam screen and a worked answer for every question.</p>
+        <h1 id="lp-h1">Free UCAT practice, built by a medical student.</h1>
+        <p class="lp-sub">Practice that looks and feels like the real UCAT, with the same screen layout and official timings. Start practising now, for free.</p>
         <div class="lp-actions">
-          <a class="lp-btn lp-btn-dark lp-btn-lg" href="practice.html#/signup">Start free</a>
-          <a class="lp-btn lp-btn-soft lp-btn-lg" href="practice.html#/login">I have an account</a>
+          <a class="lp-btn lp-btn-primary" href="practice.html#/signup">Start practising</a>
+          <a class="lp-textlink" href="practice.html#/login">I already have an account</a>
         </div>
-        <p class="lp-trust">No card. No paywall. Original questions only.</p>
+        <a class="lp-down" href="#stories" data-needs="stories" hidden>What students told us <span aria-hidden="true">↓</span></a>
       </div>
 
-      <div class="lp-visual" aria-hidden="true">
-        <div class="lp-mock">
-          <div class="lp-mock-bar">
-            <span class="lp-mock-sec">QR <em>12/36</em></span>
-            <span class="lp-mock-timer">⏱ 14:32</span>
+      <form class="lp-sample" id="sample" aria-labelledby="lp-sample-h" novalidate>
+        <h2 id="lp-sample-h" class="lp-sample-h">Try one from Quantitative Reasoning</h2>
+        <div class="lp-exam">
+          <div class="lp-exam-bar">
+            <span class="lp-exam-title">Quantitative Reasoning</span>
+            <span class="lp-exam-meta"><span class="lp-exam-time" title="Time on this question"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span id="lp-timer">0:00</span></span><span class="lp-exam-count"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span id="lp-q-count"></span></span></span>
           </div>
-          <div class="lp-mock-body">
-            <div class="lp-mock-stim">
-              <p class="lp-mock-h">Clinic supplies</p>
+          <div class="lp-exam-tools">
+            <button type="submit" class="lp-exam-tool" id="lp-check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Check Answer</span></button>
+            <button type="button" class="lp-exam-tool" id="lp-calc" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg><span>Calculator</span></button>
+            <button type="button" class="lp-exam-tool lp-exam-flag" id="lp-flag" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H5"/></svg><span>Flag for Review</span></button>
+          </div>
+          <div class="lp-exam-body">
+            <div class="lp-stim">
+              <p class="lp-stim-p">A clinic orders supplies in whole boxes only. The table shows the box sizes and prices.</p>
               <table>
-                <tr><th>Item</th><th>Box</th><th>Price</th></tr>
-                <tr><td>Gloves</td><td>100</td><td>$8.40</td></tr>
-                <tr><td>Masks</td><td>50</td><td>$6.25</td></tr>
-                <tr><td>Swabs</td><td>200</td><td>$4.90</td></tr>
+                <caption class="lp-sr">Clinic supplies: box sizes and prices</caption>
+                <thead><tr><th scope="col">Item</th><th scope="col">Per box</th><th scope="col">Price per box</th></tr></thead>
+                <tbody>
+                  <tr><td>Gloves</td><td>100</td><td>$8.40</td></tr>
+                  <tr><td>Masks</td><td>50</td><td>$6.25</td></tr>
+                  <tr><td>Swabs</td><td>200</td><td>$4.90</td></tr>
+                </tbody>
               </table>
             </div>
-            <div class="lp-mock-q">
-              <p class="lp-mock-h">How much do 350 masks cost?</p>
-              <span class="lp-opt">A&nbsp; $37.50</span>
-              <span class="lp-opt is-on">B&nbsp; $43.75</span>
-              <span class="lp-opt">C&nbsp; $50.00</span>
-              <span class="lp-opt">D&nbsp; $21.88</span>
-            </div>
+            <fieldset class="lp-q">
+              <legend class="lp-q-h" id="lp-q-prompt"></legend>
+              <div class="lp-opts" id="lp-opts"></div>
+            </fieldset>
+            <div class="lp-feedback" id="lp-feedback" role="status" aria-live="polite"></div>
           </div>
-          <div class="lp-mock-foot"><span class="lp-pill">Flag</span><span class="lp-pill">Calculator</span><span class="lp-pill lp-pill-dark">Next ›</span></div>
+          <div class="lp-exam-foot">
+            <button type="button" class="lp-exam-nav" id="lp-prev"><span aria-hidden="true">◀</span> <u>P</u>revious</button>
+            <button type="button" class="lp-exam-nav" id="lp-another"><u>N</u>ext <span aria-hidden="true">▶</span></button>
+          </div>
         </div>
-        <div class="lp-float">
-          <strong>78%</strong><span>last QR set · 41 s each</span>
+      </form>
+    </section>
+
+    <section class="lp-stories" id="stories" data-section="stories" aria-labelledby="lp-stories-h" hidden>
+      <div class="lp-stories-intro">
+        <h2 id="lp-stories-h">What sitting the UCAT felt like</h2>
+        <p>We asked current medical students and recent medicine offer holders to think back to test day. We wanted to understand what sitting the exam felt like and how well practice prepared them.</p>
+        <details class="lp-about">
+          <summary>About the survey</summary>
+          <div class="lp-about-body" data-w="about">
+            <p>These are individual experiences, shared in each student's own words. They aren't meant to speak for everyone who sat the UCAT.</p>
+          </div>
+        </details>
+        <p class="lp-devnote" data-w="devnote" hidden>Layout preview: fictional examples, not real people. The public page hides this section until real, approved responses are added.</p>
+        <div class="lp-wall-ctrls" role="group" aria-label="Student stories controls">
+          <button type="button" class="lp-ctrl" data-w="prev" aria-label="Previous card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button type="button" class="lp-ctrl" data-w="toggle" aria-label="Pause" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" class="lp-i-pause"><path d="M9 6v12M15 6v12"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="lp-i-play"><path d="M8 6l10 6-10 6z"/></svg></button>
+          <button type="button" class="lp-ctrl" data-w="next" aria-label="Next card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="lp-btn lp-btn-quiet lp-btn-sm" data-w="all">Read all stories</button>
         </div>
+      </div>
+      <div class="lp-wall" data-w="wall"></div>
+    </section>
+
+    <section class="lp-share" id="share" aria-labelledby="lp-share-h" hidden>
+      <h2 id="lp-share-h">Sat the UCAT recently?</h2>
+      <p class="lp-share-sub">What surprised you on the day? We’d love to hear what felt different from practice.</p>
+      <form class="lp-share-form" id="lp-share-form" novalidate>
+        <p class="lp-devnote" id="lp-share-dev" hidden>Not connected yet: add a form endpoint in js/ucat-landing-config.js. Nothing is sent from this preview.</p>
+        <div class="lp-field">
+          <label for="lp-exp">Your experience</label>
+          <textarea id="lp-exp" name="experience" required maxlength="2000" placeholder="e.g. VR felt faster than my practice sets, and I wish I'd…"></textarea>
+          <p class="lp-err" id="lp-exp-err"></p>
+        </div>
+        <div class="lp-frow">
+          <div class="lp-field"><label for="lp-exp-name">First name <span class="lp-opt-tag">optional</span></label><input id="lp-exp-name" name="name" autocomplete="given-name" maxlength="60" /><p class="lp-err"></p></div>
+          <div class="lp-field"><label for="lp-exp-year">Year you sat it <span class="lp-opt-tag">optional</span></label><input id="lp-exp-year" name="year" inputmode="numeric" maxlength="4" placeholder="2025" /><p class="lp-err" id="lp-exp-year-err"></p></div>
+        </div>
+        <label class="lp-check"><input type="checkbox" name="consent" value="yes" /> <span>You can quote this on the site (first name only, or anonymous if left blank). We’ll check with you before anything goes up.</span></label>
+        <button type="submit" class="lp-btn lp-btn-primary" id="lp-share-send">Share</button>
+        <p class="lp-form-status" id="lp-share-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="lp-how" id="how" aria-labelledby="lp-how-h">
+      <h2 id="lp-how-h">How practice works</h2>
+      <div class="lp-how-tabs" role="tablist" aria-label="How practice works">
+        <button type="button" role="tab" id="lp-tab-choose" aria-controls="lp-how-panel" aria-selected="true" data-how="choose">Choose a set</button>
+        <button type="button" role="tab" id="lp-tab-pace" aria-controls="lp-how-panel" aria-selected="false" tabindex="-1" data-how="pace">Set the pace</button>
+        <button type="button" role="tab" id="lp-tab-review" aria-controls="lp-how-panel" aria-selected="false" tabindex="-1" data-how="review">Review mistakes</button>
+      </div>
+      <div class="lp-how-panel" id="lp-how-panel" role="tabpanel" aria-labelledby="lp-tab-choose">
+        <p class="lp-how-text" id="lp-how-text">Pick a subtest and the question types you want to work on.</p>
+        <figure class="lp-how-shot">
+          <img id="lp-how-img" src="img/how-choose.jpg" width="1180" height="760" alt="The practice builder with Quantitative Reasoning selected, its question categories and a two-set summary bar." />
+        </figure>
+      </div>
+      <div class="lp-how-cta">
+        <a class="lp-btn lp-btn-primary" href="practice.html#/signup">Start a practice set</a>
       </div>
     </section>
 
-    <section id="subtests" class="lp-section">
-      <h2>Every scored subtest</h2>
-      <div class="lp-subtests">
-        <a class="lp-sub-card" href="practice.html#/app/practice?section=vr"><span class="lp-tag">VR</span><strong>Verbal Reasoning</strong><span class="lp-meta">44 questions · 22 min</span></a>
-        <a class="lp-sub-card" href="practice.html#/app/practice?section=dm"><span class="lp-tag">DM</span><strong>Decision Making</strong><span class="lp-meta">35 questions · 37 min</span></a>
-        <a class="lp-sub-card" href="practice.html#/app/practice?section=qr"><span class="lp-tag">QR</span><strong>Quantitative Reasoning</strong><span class="lp-meta">36 questions · 26 min</span></a>
-        <div class="lp-sub-card is-soon"><span class="lp-tag">SJT</span><strong>Situational Judgement</strong><span class="lp-meta">Coming soon</span></div>
+    <section class="lp-contact" id="contact" aria-labelledby="lp-contact-h" hidden>
+      <h2 id="lp-contact-h">Still have <span class="lp-blue">questions?<svg class="lp-bubble" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 7h20a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H14l-6 5v-5H6a3 3 0 0 1-3-3V10a3 3 0 0 1 3-3z"/><path d="M10 14h12M10 18h7"/></svg></span></h2>
+      <p class="lp-contact-sub">Spotted a question that looks off, or have an idea for the site? Send me a message.</p>
+      <div class="lp-panel">
+        <h3>Get in touch</h3>
+        <p class="lp-devnote" id="lp-contact-dev" hidden>Not connected yet: add a form endpoint or email address in js/ucat-landing-config.js. Nothing is sent from this preview.</p>
+        <form id="lp-contact-form" novalidate>
+          <div class="lp-frow">
+            <div class="lp-field"><label for="lp-name">Name</label><input id="lp-name" name="name" autocomplete="name" required maxlength="100" /><p class="lp-err" id="lp-name-err"></p></div>
+            <div class="lp-field"><label for="lp-email">Email</label><input id="lp-email" name="email" type="email" autocomplete="email" required maxlength="200" /><p class="lp-err" id="lp-email-err"></p></div>
+          </div>
+          <div class="lp-field"><label for="lp-msg">Message</label><textarea id="lp-msg" name="message" required maxlength="4000"></textarea><p class="lp-err" id="lp-msg-err"></p></div>
+          <button type="submit" class="lp-btn lp-btn-primary lp-btn-block" id="lp-send">Send message</button>
+          <p class="lp-form-status" id="lp-form-status" role="status" aria-live="polite"></p>
+        </form>
+        <p class="lp-mailto" id="lp-mailto" hidden></p>
+        <p class="lp-privacy" id="lp-privacy" hidden></p>
       </div>
-    </section>
-
-    <section class="lp-section lp-features">
-      <div class="lp-feature"><span class="lp-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><h3>Real timings</h3><p>Official 2026 section times, flag, review screen, calculator.</p></div>
-      <div class="lp-feature"><span class="lp-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/></svg></span><h3>See where time goes</h3><p>Seconds per question and accuracy by question type.</p></div>
-      <div class="lp-feature"><span class="lp-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4h10l3 3v13H6z"/><path d="M9 11h7M9 15h5"/></svg></span><h3>Fix mistakes</h3><p>Worked answers, notes and a notebook of what you missed.</p></div>
-    </section>
-
-    <section id="how" class="lp-section lp-how">
-      <h2>How it works</h2>
-      <ol class="lp-steps">
-        <li><span>1</span><strong>Pick a subtest</strong><p>Choose categories and how many questions.</p></li>
-        <li><span>2</span><strong>Practise</strong><p>Tutor mode, untimed or against the clock.</p></li>
-        <li><span>3</span><strong>Review</strong><p>Go through mistakes, then retry them.</p></li>
-      </ol>
-    </section>
-
-    <section class="lp-cta">
-      <h2>Your next set is 10 minutes.</h2>
-      <a class="lp-btn lp-btn-light lp-btn-lg" href="practice.html#/signup">Start free</a>
     </section>
   </main>
 
   <footer class="lp-footer">
     <p>UCAT Mentor is independent and not affiliated with the UCAT Consortium or Pearson VUE. All questions are original.</p>
   </footer>
+
+  <dialog class="lp-dialog" id="lp-all" aria-labelledby="lp-all-h">
+    <div class="lp-dialog-head">
+      <h2 id="lp-all-h">All stories</h2>
+      <button type="button" class="lp-ctrl" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="lp-filters" id="lp-filters" role="radiogroup" aria-label="Filter by topic"></div>
+    <p class="lp-count" id="lp-count" aria-live="polite"></p>
+    <ol class="lp-list" id="lp-list"></ol>
+  </dialog>
+
+  <dialog class="lp-dialog lp-dialog-sm" id="lp-one" aria-labelledby="lp-one-h">
+    <div class="lp-dialog-head">
+      <h2 id="lp-one-h" class="lp-topic"></h2>
+      <button type="button" class="lp-ctrl" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div id="lp-one-body"></div>
+  </dialog>
+
+  <script src="js/ucat/calculator.js?v=1"></script>
+  <script src="js/ucat-landing-config.js?v=1"></script>
+  <script src="js/ucat-landing.js?v=9"></script>
 </body>
 </html>
