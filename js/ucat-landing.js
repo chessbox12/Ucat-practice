@@ -55,8 +55,8 @@
       box.append(lab);
     });
     $("#lp-feedback").textContent = ""; $("#lp-feedback").className = "lp-feedback";
-    $("#lp-check").hidden = false;
-    $("#lp-q-count").textContent = `Question ${qi + 1} of ${SAMPLES.length}`;
+    $("#lp-check").disabled = false;
+    $("#lp-q-count").textContent = `${qi + 1} of ${SAMPLES.length}`;
     $("#lp-prev").disabled = qi === 0;
     $("#lp-another").disabled = qi === SAMPLES.length - 1;
     $("#lp-flag").setAttribute("aria-pressed", String(flags.has(qi)));
@@ -85,11 +85,11 @@
     fb.append(head);
     const ol = el("ol", "lp-work"); q.work.forEach((w) => ol.append(el("li", null, w))); fb.append(ol);
     fb.append(el("p", null, q.right));
-    $("#lp-check").hidden = true;
+    $("#lp-check").disabled = true;
   }
   form.addEventListener("submit", (e) => {
     e.preventDefault(); check();
-    if ($("#lp-check").hidden) ($("#lp-another").disabled ? $("#lp-prev") : $("#lp-another")).focus();
+    if ($("#lp-check").disabled) ($("#lp-another").disabled ? $("#lp-prev") : $("#lp-another")).focus();
   });
   const go = (d) => {
     qi = Math.min(SAMPLES.length - 1, Math.max(0, qi + d)); renderSample();
@@ -108,6 +108,14 @@
     const first = form.querySelector("input[name=lp-ans]:not(:disabled)") || $("#lp-another");
     if (first) first.focus({ preventScroll: true });
   });
+  let calc = null;
+  $("#lp-calc").addEventListener("click", (e) => {
+    if (!window.UCATCalc) return;
+    if (!calc) calc = UCATCalc.create();
+    calc.toggle(); e.currentTarget.setAttribute("aria-pressed", String(calc.isOpen()));
+    if (calc.isOpen()) { const k = calc.el.querySelector("button[data-k='7']"); k && k.focus(); }
+  });
+  document.addEventListener("click", (e) => { if (calc && e.target.closest(".ucat-calc-close")) $("#lp-calc").setAttribute("aria-pressed", "false"); });
   renderSample();
 
   /* ---------- 2. Card walls: build notes, student stories, reviews ---------- */
@@ -199,7 +207,7 @@
     return li;
   }
 
-  const SPEEDS = [18, 14]; // px per second: row 1 left, row 2 right
+  const SPEEDS = [18, 14, 16]; // px per second; odd rows move left, even rows right
   const walls = {};
   let activeWall = null; // the wall whose dialog is open
 
@@ -245,7 +253,7 @@
         ul.setAttribute("aria-label", g.label || (gs.length === 2 ? `Row ${r + 1}` : section.querySelector("h2").textContent));
         g.list.forEach((s) => ul.append(card(s)));
         const vp = el("div", "lp-track"); vp.append(ul); wall.append(vp);
-        W.rows.push({ vp, ul, dir: r === 0 ? 1 : -1, speed: SPEEDS[r] || 14, pos: 0, set: 0, moving: false });
+        W.rows.push({ vp, ul, dir: r % 2 === 0 ? 1 : -1, speed: SPEEDS[r] || 14, pos: 0, set: 0, moving: false });
       });
       // Clone a row only when it can loop seamlessly and motion is wanted.
       const canMove = !reduceMQ.matches && (W.mode === "one" || W.mode === "two");
@@ -255,7 +263,7 @@
           origs.forEach((c) => { const k = c.cloneNode(true); k.setAttribute("aria-hidden", "true"); k.inert = true; k.classList.add("is-clone"); row.ul.append(k); });
           row.set = row.ul.children[origs.length].offsetLeft - origs[0].offsetLeft;
           row.moving = true;
-          row.pos = r === 0 ? 0 : Math.max(1, row.set - origs[0].offsetWidth / 3); // stagger row two by a third of a card
+          row.pos = r % 2 === 0 ? (r ? origs[0].offsetWidth / 2 : 0) : Math.max(1, row.set - origs[0].offsetWidth / 3); // stagger rows
           row.vp.scrollLeft = row.pos;
         }
         row.vp.classList.toggle("is-snap", !row.moving);

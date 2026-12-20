@@ -36,8 +36,12 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
     ok(/on this one/.test(await p.innerText('#lp-feedback')) && /^\d+:\d\d$/.test(await p.innerText('#lp-timer')), 'sample: time shown');
     await p.click('#lp-flag'); ok(await p.getAttribute('#lp-flag', 'aria-pressed') === 'true', 'sample: flag toggles');
     await p.click('#lp-prev'); ok((await p.innerText('#lp-q-prompt')).includes('350 masks') && (await p.innerText('#lp-feedback')).includes('Correct') && await p.getAttribute('#lp-flag', 'aria-pressed') === 'false', 'sample: previous keeps earlier answer');
-    ok(await p.locator('#lp-prev').isDisabled() && (await p.innerText('#lp-q-count')) === 'Question 1 of 3', 'sample: counter + prev disabled on Q1');
+    ok(await p.locator('#lp-prev').isDisabled() && (await p.innerText('#lp-q-count')) === '1 of 3', 'sample: counter + prev disabled on Q1');
     await p.click('#lp-another'); ok(await p.getAttribute('#lp-flag', 'aria-pressed') === 'true', 'sample: flag remembered');
+    await p.click('#lp-calc'); ok(await p.locator('.ucat-calc').isVisible(), 'calculator opens');
+    for (const k of ['7', '×', '6', '.', '2', '5', '=']) await p.click(`.ucat-calc [data-k="${k}"]`);
+    ok((await p.innerText('.ucat-calc-out')).startsWith('43.75'), 'calculator works: ' + await p.innerText('.ucat-calc-out'));
+    await p.click('.ucat-calc-close'); ok(await p.locator('.ucat-calc').isHidden() && await p.getAttribute('#lp-calc', 'aria-pressed') === 'false', 'calculator closes');
     ok(await p.evaluate(() => Object.keys(localStorage).length === 0), 'sample: nothing stored');
     await p.goto(B); await p.click('[data-act=try]'); await p.waitForTimeout(500);
     ok(await p.evaluate(() => document.activeElement.name === 'lp-ans'), 'hero CTA focuses sample');
@@ -55,14 +59,14 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
     const N = await p.evaluate(() => { const W = UCATLanding.walls.notes; return { mode: W.mode, labels: [...document.querySelectorAll('#notes .lp-row-label')].map((x) => x.textContent), rows: W.rows.map((r) => [...r.ul.children].filter((c) => !c.classList.contains('is-clone')).map((c) => c.dataset.id)), moving: W.rows.map((r) => r.moving), topics: [...document.querySelectorAll('#notes .lp-card:not(.is-clone) .lp-topic')].map((t) => t.textContent) }; });
     const flat = N.rows.flat();
     ok(!flat.includes('build-nearly') && !flat.includes('build-passage'), `notes ${w}: counting notes kept off the wall`);
-    ok(new Set(flat).size === flat.length && flat.length === 10, `notes ${w}: 10 wall cards, no duplicates`);
+    ok(new Set(flat).size === flat.length && flat.length === 18, `notes ${w}: 18 wall cards, no duplicates`);
     if (w === 1440) {
-      ok(N.mode === 'two' && N.labels.join('|') === 'Using the site|From the build', 'notes: two labelled rows ' + N.labels);
+      ok(N.mode === 'two' && N.labels.join('|') === 'Using the site|From the build|On UCAT forums (our summary)', 'notes: three labelled rows ' + N.labels);
       ok(N.rows[1].slice(0, 3).join() === 'build-refresh,build-minus,build-survey', 'notes: row two leads with refresh, Notebook, survey');
       ok(await p.locator('#notes .lp-by, #notes blockquote, #notes .lp-av').count() === 0, 'notes: no bylines, quotes or avatars');
       await p.locator('#notes').scrollIntoViewIfNeeded(); await p.mouse.move(5, 5); await p.waitForTimeout(300); await p.screenshot({ path: out('notes-1440') });
       await p.click('#notes [data-w=all]'); await p.waitForTimeout(200);
-      ok(await p.locator('#lp-list > li').count() === 12 && (await p.innerText('#lp-count')) === '12 notes', 'read all notes: 12, incl. the two counting notes');
+      ok(await p.locator('#lp-list > li').count() === 20 && (await p.innerText('#lp-count')) === '20 notes', 'read all notes: 20, incl. the two counting notes');
       ok((await p.innerText('#lp-list')).includes('big 0%'), 'full list has the 0% note');
       await p.locator('.lp-chip:has-text("From the build")').click(); ok((await p.innerText('#lp-count')) === '6 notes', 'notes filter');
       await p.screenshot({ path: out('notes-all') }); await p.keyboard.press('Escape'); await p.waitForTimeout(150);
@@ -72,7 +76,7 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
       const long = await p.locator('#notes .lp-card:not(.is-clone)').evaluateAll((cs) => cs.every((c) => c.scrollHeight <= c.clientHeight + 1)); ok(long, 'notes: long cards not clipped');
     } else {
       ok(N.mode === 'swipe' && !N.moving.some(Boolean), 'notes phone: swipe row, no motion');
-      ok(N.topics.slice(0, 4).join('|') === 'Using the site|From the build|Using the site|From the build', 'notes phone: interleaved, label on each card');
+      ok(N.topics.slice(0, 4).join('|') === 'Using the site|From the build|On UCAT forums (our summary)|Using the site', 'notes phone: interleaved, label on each card');
       const t = p.locator('#notes .lp-track'); const box = await t.boundingBox();
       await p.touchscreen.tap(box.x + 50, box.y + 50); await t.evaluate((e) => e.scrollBy({ left: 300 })); await p.waitForTimeout(400);
       ok(await t.evaluate((e) => e.scrollLeft > 0), 'notes phone: swipe scrolls');

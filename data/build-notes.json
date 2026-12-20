@@ -1,7 +1,8 @@
 {
  "rows": {
   "site": "Using the site",
-  "build": "From the build"
+  "build": "From the build",
+  "forums": "On UCAT forums (our summary)"
  },
  "notes": [
   {
@@ -77,6 +78,54 @@
    "title": "Four questions or a whole passage?",
    "body": "We asked for four VR questions and got three. They belonged to the same passage. Keeping the group together made sense. We wanted the question count to make just as much sense before you hit Start.",
    "wall": false
+  },
+  {
+   "id": "forum-1",
+   "row": "forums",
+   "title": "Check-in takes longer than you’d think",
+   "body": "A lot of people say the ID check, photo and pocket checks ate into the time they’d planned to sit and calm down. Getting there early is the boring advice that comes up again and again."
+  },
+  {
+   "id": "forum-2",
+   "row": "forums",
+   "title": "You don’t get paper",
+   "body": "You get a laminated notebook and a marker. People suggest testing the marker before you start and practising your working on something similar, because it’s not the same as scribbling on paper."
+  },
+  {
+   "id": "forum-3",
+   "row": "forums",
+   "title": "Breaks don’t stop the clock",
+   "body": "If you put your hand up mid-section, the timer keeps going. Most people hold on until the gap between subtests."
+  },
+  {
+   "id": "forum-4",
+   "row": "forums",
+   "title": "VR is the one people don’t finish",
+   "body": "Verbal Reasoning comes up most often as the section people ran out of time in. The usual tip is to never leave a blank, flag the dense passages and come back if you can."
+  },
+  {
+   "id": "forum-5",
+   "row": "forums",
+   "title": "The calculator is on screen",
+   "body": "Clicking through a calculator is slower than a real one. People who practised with an on-screen calculator say it made QR feel a lot less rushed."
+  },
+  {
+   "id": "forum-6",
+   "row": "forums",
+   "title": "SJT comes when you’re tired",
+   "body": "Situational Judgement is last, and plenty of people say they rushed it because they were flat by then. Doing full-length practice helps you find out how you go at the two-hour mark."
+  },
+  {
+   "id": "forum-7",
+   "row": "forums",
+   "title": "It didn’t feel like the practice banks",
+   "body": "Some people found the real QR easier than the question banks they’d used, and some found VR harder. Practice difficulty varies, so a bad practice score isn’t a prediction."
+  },
+  {
+   "id": "forum-8",
+   "row": "forums",
+   "title": "Don’t cram for months",
+   "body": "Burnout is a common theme. Several people say a focused few weeks, building up to timed sets and full mocks, worked better than grinding for a whole term."
   }
  ]
 }

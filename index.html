@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="/css/site.css?v=5" />
+  <link rel="stylesheet" href="/css/site.css?v=6" />
 </head>
 <body class="lp">
   <a class="lp-skip" href="#main">Skip to content</a>
@@ -40,18 +40,19 @@
         <h2 id="lp-sample-h" class="lp-sample-h">Try one from Quantitative Reasoning</h2>
         <div class="lp-exam">
           <div class="lp-exam-bar">
-            <span class="lp-exam-title"><span class="lp-long">Quantitative Reasoning</span><span class="lp-short" aria-hidden="true">QR</span></span>
-            <span class="lp-exam-meta"><span class="lp-exam-time" title="Time on this question"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span id="lp-timer">0:00</span></span><span id="lp-q-count"></span></span>
+            <span class="lp-exam-title">Quantitative Reasoning</span>
+            <span class="lp-exam-meta"><span class="lp-exam-time" title="Time on this question"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span id="lp-timer">0:00</span></span><span class="lp-exam-count"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span id="lp-q-count"></span></span></span>
           </div>
           <div class="lp-exam-tools">
-            <button type="button" class="lp-exam-tool" id="lp-flag" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H5"/></svg><span>Flag for review</span></button>
+            <button type="submit" class="lp-exam-tool" id="lp-check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Check Answer</span></button>
+            <button type="button" class="lp-exam-tool" id="lp-calc" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg><span>Calculator</span></button>
+            <button type="button" class="lp-exam-tool lp-exam-flag" id="lp-flag" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H5"/></svg><span>Flag for Review</span></button>
           </div>
           <div class="lp-exam-body">
             <div class="lp-stim">
-              <p class="lp-stim-h">Clinic supplies</p>
-              <p class="lp-stim-p">A clinic orders supplies in whole boxes only.</p>
+              <p class="lp-stim-p">A clinic orders supplies in whole boxes only. The table shows the box sizes and prices.</p>
               <table>
-                <caption class="lp-sr">Box sizes and prices</caption>
+                <caption class="lp-sr">Clinic supplies: box sizes and prices</caption>
                 <thead><tr><th scope="col">Item</th><th scope="col">Per box</th><th scope="col">Price per box</th></tr></thead>
                 <tbody>
                   <tr><td>Gloves</td><td>100</td><td>$8.40</td></tr>
@@ -67,9 +68,8 @@
             <div class="lp-feedback" id="lp-feedback" role="status" aria-live="polite"></div>
           </div>
           <div class="lp-exam-foot">
-            <button type="button" class="lp-exam-nav" id="lp-prev"><span aria-hidden="true">‹</span> Previous</button>
-            <button type="submit" class="lp-btn lp-btn-primary lp-btn-sm" id="lp-check">Check answer</button>
-            <button type="button" class="lp-exam-nav" id="lp-another">Next <span aria-hidden="true">›</span></button>
+            <button type="button" class="lp-exam-nav" id="lp-prev"><span aria-hidden="true">◀</span> <u>P</u>revious</button>
+            <button type="button" class="lp-exam-nav" id="lp-another"><u>N</u>ext <span aria-hidden="true">▶</span></button>
           </div>
         </div>
       </form>
@@ -78,7 +78,7 @@
     <section class="lp-stories" id="notes" data-section="notes" aria-labelledby="lp-notes-h" hidden>
       <div class="lp-stories-intro">
         <h2 id="lp-notes-h">Questions and notes from the build</h2>
-        <p>We asked current medical students and recent medicine offer holders what sitting the UCAT was like. We also put our own practice sets through their paces. Here are a few of the decisions that came out of building and testing the site.</p>
+        <p>We asked current medical students and recent medicine offer holders what sitting the UCAT was like. We also put our own practice sets through their paces. Here are a few of the decisions that came out of building and testing the site, plus the things people mention most on UCAT forums.</p>
         <div class="lp-wall-ctrls" role="group" aria-label="Questions and notes controls">
           <button type="button" class="lp-ctrl" data-w="prev" aria-label="Previous card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
           <button type="button" class="lp-ctrl" data-w="toggle" aria-label="Pause" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" class="lp-i-pause"><path d="M9 6v12M15 6v12"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="lp-i-play"><path d="M8 6l10 6-10 6z"/></svg></button>
@@ -196,7 +196,8 @@
     <div id="lp-one-body"></div>
   </dialog>
 
+  <script src="/js/ucat/calculator.js?v=1"></script>
   <script src="/js/ucat-landing-config.js?v=1"></script>
-  <script src="/js/ucat-landing.js?v=3"></script>
+  <script src="/js/ucat-landing.js?v=5"></script>
 </body>
 </html>
