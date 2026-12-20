@@ -1,0 +1,82 @@
+{
+ "rows": {
+  "site": "Using the site",
+  "build": "From the build"
+ },
+ "notes": [
+  {
+   "id": "site-1",
+   "row": "site",
+   "title": "Can I just do syllogisms?",
+   "body": "Yes. Open Decision Making, tick Syllogisms and choose how many sets you want. One set is four questions. That’s handy if you’re still figuring out what “some” actually lets you conclude."
+  },
+  {
+   "id": "site-2",
+   "row": "site",
+   "title": "I got it right, but it took me two minutes.",
+   "body": "That’s worth looking at again. Open the time chart after a set and find the question that took the longest. Sometimes it’s a green bar."
+  },
+  {
+   "id": "site-3",
+   "row": "site",
+   "title": "Do I need the timer on?",
+   "body": "Only if you want it. Tutor lets you check an answer as you go. Untimed lets you finish the whole set first. Timed is there for when you want to see what you can get through under pressure."
+  },
+  {
+   "id": "site-4",
+   "row": "site",
+   "title": "What do I even write in the notes box?",
+   "body": "Try something you’ll understand a week from now. “I worked out the price of one box and forgot they wanted seven” is a lot more useful than “careless mistake”."
+  },
+  {
+   "id": "site-5",
+   "row": "site",
+   "title": "What happens if I skip a question?",
+   "body": "It’ll still be there when you review your set. You can go through the ones you left blank alongside the ones you got wrong, without clicking through everything you got right."
+  },
+  {
+   "id": "site-6",
+   "row": "site",
+   "title": "Can I come back to a question I guessed?",
+   "body": "Flag it while you’re in the set. When you’re going through the answers afterwards, bookmark it if you want to keep it in your Notebook. You can save a question even if you got it right."
+  },
+  {
+   "id": "build-refresh",
+   "row": "build",
+   "title": "Why we tried refreshing mid-question",
+   "body": "We changed an answer, flagged it, moved on and refreshed the page. When we went back, the new answer and the flag were still there. A pretty boring test, right up until it’s your set."
+  },
+  {
+   "id": "build-minus",
+   "row": "build",
+   "title": "The minus sign",
+   "body": "One of our QR tests asked how much the class average had changed. We deliberately picked +6.4 instead of −6.4. Then we followed that mistake all the way into the Notebook to check the explanation, bookmark and note stayed together."
+  },
+  {
+   "id": "build-survey",
+   "row": "build",
+   "title": "What we wanted to ask people who’d sat it",
+   "body": "You can look up how many minutes you get. What’s harder to find out is how those minutes feel when you’re halfway through a passage and you’re deciding whether to move on. That’s the part we wanted to understand better."
+  },
+  {
+   "id": "build-smallest",
+   "row": "build",
+   "title": "The smallest practice set we tried",
+   "body": "One question. Five yes-or-no decisions. We changed our answers one row at a time. The Check answer button stayed grey until we’d filled in the very last row."
+  },
+  {
+   "id": "build-nearly",
+   "row": "build",
+   "title": "The question we nearly got right",
+   "body": "In one of our tests, we got four of the five statements in a syllogism right. The feedback gave us one mark out of two. The next screen showed a big 0% because we hadn’t got the whole question right. Both numbers made sense once we dug into them. You shouldn’t have to dig.",
+   "wall": false
+  },
+  {
+   "id": "build-passage",
+   "row": "build",
+   "title": "Four questions or a whole passage?",
+   "body": "We asked for four VR questions and got three. They belonged to the same passage. Keeping the group together made sense. We wanted the question count to make just as much sense before you hit Start.",
+   "wall": false
+  }
+ ]
+}

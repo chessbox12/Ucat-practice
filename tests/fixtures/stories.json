@@ -82,15 +82,6 @@
   "excerpt": "Example text. This is a deliberately long placeholder response. It exists to test the excerpt and the Read full response button."
  },
  {
-  "id": "fixture-10",
-  "kind": "platform",
-  "topic": "Quantitative Reasoning",
-  "quote": "Example text. Platform review placeholder: identifies itself as a review of the site, kept apart from exam experiences.",
-  "name": "Example student 10",
-  "status": "Medicine offer holder",
-  "year": 2025
- },
- {
   "id": "fixture-11",
   "kind": "experience",
   "topic": "Time pressure",
@@ -173,12 +164,19 @@
   "excerpt": "Example text 19. This is a deliberately long placeholder response. It exists to test the excerpt and the Read full response button."
  },
  {
-  "id": "fixture-20",
-  "kind": "platform",
-  "topic": "Verbal Reasoning",
-  "quote": "Example text 20. Platform review placeholder: identifies itself as a review of the site, kept apart from exam experiences.",
+  "id": "fixture-21",
+  "kind": "experience",
+  "topic": "Time pressure",
+  "quote": "Example text 19. One more placeholder so the full set has twenty items for layout testing.",
+  "name": "Example student 19",
+  "status": "Medical student"
+ },
+ {
+  "id": "fixture-22",
+  "kind": "experience",
+  "topic": "Time pressure",
+  "quote": "Example text 20. One more placeholder so the full set has twenty items for layout testing.",
   "name": "Example student 20",
-  "status": "Medicine offer holder",
-  "year": 2025
+  "status": "Medical student"
  }
 ]

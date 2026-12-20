@@ -1,0 +1,86 @@
+[
+ {
+  "id": "example-review-01",
+  "kind": "platform",
+  "quote": "honestly wish i found this earlier 😭 i've been struggling with dm for ages and being able to just drill the question types im bad at has helped heaps",
+  "name": "Example review 1",
+  "status": "Year 12 (fictional example)"
+ },
+ {
+  "id": "example-review-02",
+  "kind": "platform",
+  "quote": "Really like how simple everything is. I can literally just log in and start doing questions without having to navigate through a million different pages.",
+  "name": "Example review 2",
+  "status": "Year 12 (fictional example)"
+ },
+ {
+  "id": "example-review-03",
+  "kind": "platform",
+  "quote": "Pretty good so far, would love to see more full length mocks added closer to the exam though.",
+  "name": "Example review 3",
+  "status": "Year 12 (fictional example)"
+ },
+ {
+  "id": "example-review-04",
+  "kind": "platform",
+  "quote": "came across this on tiktok and thought id give it a go. actually pleasantly surprised lol",
+  "name": "Example review 4",
+  "status": "Year 12 (fictional example)"
+ },
+ {
+  "id": "example-review-05",
+  "kind": "platform",
+  "quote": "The breakdown of where I'm losing marks is probably my favourite part. Turns out I'm spending way too long on questions I end up getting wrong anyway.",
+  "name": "Example review 5",
+  "status": "Year 12 (fictional example)"
+ },
+ {
+  "id": "example-review-06",
+  "kind": "platform",
+  "quote": "Really enjoying it so far. Some of the QR questions are absolutely cooked though 😭",
+  "name": "Example review 6",
+  "status": "Year 12 (fictional example)"
+ },
+ {
+  "id": "example-review-07",
+  "kind": "platform",
+  "quote": "As someone who's balancing trials and ucat its nice being able to just do a quick 10 min set whenever i have time",
+  "name": "Example review 7",
+  "status": "Year 12 (fictional example)"
+ },
+ {
+  "id": "example-review-08",
+  "kind": "platform",
+  "quote": "The explanations are actually understandable which is surprisingly hard to find for decision making.",
+  "name": "Example review 8",
+  "status": "Year 12 (fictional example)"
+ },
+ {
+  "id": "example-review-09",
+  "kind": "platform",
+  "quote": "Would be nice if there was a way to redo all the questions I've previously gotten wrong in one sitting. Otherwise pretty solid.",
+  "name": "Example review 9",
+  "status": "Year 12 (fictional example)"
+ },
+ {
+  "id": "example-review-10",
+  "kind": "platform",
+  "quote": "My friend put me onto this and now we're both competing to see who can do more questions in a day 💀",
+  "name": "Example review 10",
+  "status": "Year 12 (fictional example)"
+ },
+ {
+  "id": "example-review-11",
+  "kind": "platform",
+  "quote": "Didn't think I'd care about the stats that much but I literally check them after every set now.",
+  "name": "Example review 11",
+  "status": "Year 12 (fictional example)"
+ },
+ {
+  "id": "example-review-12",
+  "kind": "platform",
+  "quote": "Only been using it for about a week so can't really comment on whether it's improved my scores yet but the interface is really nice and easy to get used to.",
+  "name": "Example review 12",
+  "status": "Year 12 (fictional example)"
+ }
+]

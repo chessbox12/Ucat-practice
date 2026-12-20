@@ -84,11 +84,10 @@
   });
   renderSample();
 
-  /* ---------- 2. Student stories ---------- */
+  /* ---------- 2. Card walls: build notes, student stories, reviews ---------- */
   const KINDS = ["experience", "platform"];
-  const LONG = 300; // characters: above this a card shows the approved excerpt
 
-  // Keep only well-formed, approved, non-withdrawn items. Each id appears once.
+  // Student material: keep only well-formed, approved, non-withdrawn items. Each id appears once.
   function normalise(raw) {
     const list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.stories) ? raw.stories : []);
     const seen = new Set(); const out = [];
@@ -109,6 +108,16 @@
         portrait: typeof s.portrait === "string" ? s.portrait : "", video, transcript: typeof s.transcript === "string" ? s.transcript : "" });
     }
     return out;
+  }
+  // Editorial notes from the team: plain title + body, a row, and whether they ride the moving wall.
+  function normaliseNotes(raw) {
+    const rows = (raw && raw.rows) || {}; const seen = new Set(); const out = [];
+    ((raw && raw.notes) || []).forEach((n) => {
+      if (!n || typeof n.id !== "string" || seen.has(n.id) || !rows[n.row] || !n.title || !n.body) return;
+      seen.add(n.id);
+      out.push({ id: n.id, kind: "note", row: n.row, topic: rows[n.row], title: String(n.title), body: String(n.body), wall: n.wall !== false });
+    });
+    return { rows, notes: out };
   }
 
   function quoteNode(text, hl) {
@@ -136,12 +145,19 @@
     if (s.kind === "platform") t.append(el("span", "lp-kind", "Platform review"));
     return t;
   }
+  function noteBody(s, head) { const f = document.createDocumentFragment(); f.append(el(head, "lp-note-t", s.title), el("p", "lp-note-b", s.body)); return f; }
   function card(s) {
     const li = el("li", "lp-card");
     li.dataset.id = s.id;
+    li.append(topicNode(s));
+    if (s.kind === "note") {
+      li.classList.add("lp-card-note");
+      li.dataset.len = s.body.length < 170 ? "s" : s.body.length < 250 ? "m" : "l";
+      li.append(noteBody(s, "h3"));
+      return li;
+    }
     const len = (s.excerpt || s.quote).length;
     li.dataset.len = s.video ? "v" : len < 120 ? "s" : len < 220 ? "m" : "l";
-    li.append(topicNode(s));
     if (s.video) {
       li.classList.add("lp-card-video");
       const b = el("button", "lp-play"); b.type = "button"; b.dataset.story = s.id; b.dataset.open = "video";
@@ -157,134 +173,155 @@
     return li;
   }
 
-  const W = { items: [], rows: [], paused: false, hold: new Set(), visible: true, raf: 0, last: 0, mode: "" };
-  const wall = $("#lp-wall");
   const SPEEDS = [18, 14]; // px per second: row 1 left, row 2 right
-  const running = () => !W.paused && !W.hold.size && W.visible && !document.hidden && W.rows.some((r) => r.moving);
+  const walls = {};
+  let activeWall = null; // the wall whose dialog is open
 
-  function pickMode() {
-    const n = W.items.length, w = innerWidth;
-    if (n <= 2) return "still";
-    if (w < 720) return "swipe";
-    return n >= 8 && w >= 1024 ? "two" : "one";
-  }
-  function build() {
-    cancelAnimationFrame(W.raf); W.raf = 0;
-    const n = W.items.length;
-    $("#stories").hidden = !n; show("stories", !!n); $("#lp-founder").hidden = !!n;
-    wall.textContent = ""; W.rows = [];
-    if (!n) return;
-    W.mode = pickMode();
-    wall.className = "lp-wall is-" + W.mode;
-    const rowsN = W.mode === "two" ? 2 : 1;
-    for (let r = 0; r < rowsN; r++) {
-      const ul = el("ul", "lp-row");
-      ul.setAttribute("aria-label", rowsN === 2 ? `Student stories, row ${r + 1}` : "Student stories");
-      W.items.forEach((s, i) => { if (i % rowsN === r) ul.append(card(s)); });
-      const vp = el("div", "lp-track"); vp.append(ul); wall.append(vp);
-      W.rows.push({ vp, ul, dir: r === 0 ? 1 : -1, speed: SPEEDS[r], pos: 0, set: 0, moving: false });
+  // opts: { rows: [{ key, label }] | null, minTwo: n }  rows = fixed labelled rows (notes)
+  function makeWall(section, opts = {}) {
+    const q = (s) => section.querySelector(`[data-w="${s}"]`);
+    const wall = q("wall");
+    const W = { items: [], rows: [], paused: false, hold: new Set(), visible: true, raf: 0, last: 0, mode: "", section, opts };
+    const running = () => !W.paused && !W.hold.size && W.visible && !document.hidden && W.rows.some((r) => r.moving);
+    const onWall = () => W.items.filter((s) => s.wall !== false);
+
+    function pickMode() {
+      const n = onWall().length, w = innerWidth;
+      if (n <= 2) return "still";
+      if (w < 720) return "swipe";
+      if (opts.rows) return "two";
+      return n >= 8 && w >= 1024 ? "two" : "one";
     }
-    // Clone a row only when it can loop seamlessly and motion is wanted.
-    const canMove = !reduceMQ.matches && (W.mode === "one" || W.mode === "two");
-    W.rows.forEach((row, r) => {
-      const origs = Array.from(row.ul.children);
-      if (canMove && row.ul.scrollWidth > row.vp.clientWidth + 160) {
-        origs.forEach((c) => { const k = c.cloneNode(true); k.setAttribute("aria-hidden", "true"); k.inert = true; k.classList.add("is-clone"); row.ul.append(k); });
-        row.set = row.ul.children[origs.length].offsetLeft - origs[0].offsetLeft;
-        row.moving = true;
-        row.pos = r === 0 ? 0 : row.set - origs[0].offsetWidth / 3; // stagger row two by a third of a card
-        if (r === 1) row.pos = Math.max(row.pos, 1);
-        row.vp.scrollLeft = row.pos;
-      } else if (r === 1) {
-        row.vp.scrollLeft = origs[0].offsetWidth / 3;
+    function groups() {
+      const items = onWall();
+      if (opts.rows) {
+        const byRow = opts.rows.map((r) => items.filter((s) => s.row === r.key));
+        if (W.mode !== "swipe" && W.mode !== "still") return byRow.map((list, i) => ({ list, label: opts.rows[i].label }));
+        const mixed = []; // phones: interleave the two kinds of card
+        for (let i = 0; i < Math.max(...byRow.map((l) => l.length)); i++) byRow.forEach((l) => { if (l[i]) mixed.push(l[i]); });
+        return [{ list: mixed }];
       }
-      row.vp.classList.toggle("is-snap", !row.moving);
-    });
-    syncToggle();
-    W.last = 0; W.raf = requestAnimationFrame(tick);
-  }
-  function tick(t) {
-    const dt = W.last ? Math.min((t - W.last) / 1000, 0.1) : 0; W.last = t;
-    if (running()) {
+      const rowsN = W.mode === "two" ? 2 : 1;
+      return Array.from({ length: rowsN }, (_, r) => ({ list: items.filter((_, i) => i % rowsN === r) }));
+    }
+    function build() {
+      cancelAnimationFrame(W.raf); W.raf = 0;
+      const n = W.items.length;
+      section.hidden = !n; show(section.dataset.section, !!n);
+      wall.textContent = ""; W.rows = [];
+      if (!n) return;
+      W.mode = pickMode();
+      wall.className = "lp-wall is-" + W.mode + (opts.rows ? " is-labelled" : "");
+      const gs = groups();
+      gs.forEach((g, r) => {
+        if (g.label) wall.append(el("p", "lp-row-label", g.label));
+        const ul = el("ul", "lp-row");
+        ul.setAttribute("aria-label", g.label || (gs.length === 2 ? `Row ${r + 1}` : section.querySelector("h2").textContent));
+        g.list.forEach((s) => ul.append(card(s)));
+        const vp = el("div", "lp-track"); vp.append(ul); wall.append(vp);
+        W.rows.push({ vp, ul, dir: r === 0 ? 1 : -1, speed: SPEEDS[r] || 14, pos: 0, set: 0, moving: false });
+      });
+      // Clone a row only when it can loop seamlessly and motion is wanted.
+      const canMove = !reduceMQ.matches && (W.mode === "one" || W.mode === "two");
+      W.rows.forEach((row, r) => {
+        const origs = Array.from(row.ul.children); if (!origs.length) return;
+        if (canMove && row.ul.scrollWidth > row.vp.clientWidth + 160) {
+          origs.forEach((c) => { const k = c.cloneNode(true); k.setAttribute("aria-hidden", "true"); k.inert = true; k.classList.add("is-clone"); row.ul.append(k); });
+          row.set = row.ul.children[origs.length].offsetLeft - origs[0].offsetLeft;
+          row.moving = true;
+          row.pos = r === 0 ? 0 : Math.max(1, row.set - origs[0].offsetWidth / 3); // stagger row two by a third of a card
+          row.vp.scrollLeft = row.pos;
+        }
+        row.vp.classList.toggle("is-snap", !row.moving);
+      });
+      syncToggle();
+      W.last = 0; W.raf = requestAnimationFrame(tick);
+    }
+    function tick(t) {
+      const dt = W.last ? Math.min((t - W.last) / 1000, 0.1) : 0; W.last = t;
+      if (running()) {
+        W.rows.forEach((row) => {
+          if (!row.moving) return;
+          row.pos += row.dir * row.speed * dt;
+          if (row.dir > 0 && row.pos >= row.set) row.pos -= row.set;
+          if (row.dir < 0 && row.pos <= 0) row.pos += row.set;
+          row.vp.scrollLeft = row.pos;
+        });
+      }
+      W.raf = requestAnimationFrame(tick);
+    }
+    function syncToggle() {
+      const tg = q("toggle");
+      tg.hidden = !W.rows.some((r) => r.moving);
+      tg.setAttribute("aria-pressed", String(W.paused));
+      tg.setAttribute("aria-label", W.paused ? "Play" : "Pause");
+      tg.classList.toggle("is-paused", W.paused);
+      const still = W.mode === "still" && W.items.length === onWall().length;
+      section.querySelector(".lp-wall-ctrls").hidden = still;
+      q("prev").hidden = q("next").hidden = W.mode === "still";
+    }
+    function userPause() {
+      if (!W.paused) { W.paused = true; syncToggle(); }
+      W.rows.forEach((r) => { r.pos = r.vp.scrollLeft; });
+    }
+    function step(dir) {
+      userPause();
+      const smooth = reduceMQ.matches ? "auto" : "smooth";
       W.rows.forEach((row) => {
-        if (!row.moving) return;
-        row.pos += row.dir * row.speed * dt;
-        if (row.dir > 0 && row.pos >= row.set) row.pos -= row.set;
-        if (row.dir < 0 && row.pos <= 0) row.pos += row.set;
-        row.vp.scrollLeft = row.pos;
+        const first = row.ul.children[0]; if (!first) return;
+        const gap = parseFloat(getComputedStyle(row.ul).columnGap) || 20;
+        const d = first.offsetWidth + gap;
+        if (row.moving) {
+          if (dir < 0 && row.vp.scrollLeft < d) row.vp.scrollLeft += row.set;
+          if (dir > 0 && row.vp.scrollLeft + d > row.set + 1) row.vp.scrollLeft -= row.set;
+        }
+        row.vp.scrollBy({ left: dir * d, behavior: smooth });
+        row.pos = row.vp.scrollLeft + dir * d;
       });
     }
-    W.raf = requestAnimationFrame(tick);
-  }
-  function syncToggle() {
-    const any = W.rows.some((r) => r.moving);
-    const tg = $('[data-wall="toggle"]');
-    tg.hidden = !any;
-    tg.setAttribute("aria-pressed", String(W.paused));
-    tg.setAttribute("aria-label", W.paused ? "Play stories" : "Pause stories");
-    tg.classList.toggle("is-paused", W.paused);
-    const still = W.mode === "still";
-    $$('[data-wall="prev"],[data-wall="next"],[data-wall="all"]').forEach((b) => { b.hidden = still; });
-    $(".lp-wall-ctrls").hidden = still;
-  }
-  function userPause() {
-    if (!W.paused) { W.paused = true; syncToggle(); }
-    W.rows.forEach((r) => { r.pos = r.vp.scrollLeft; });
-  }
-  function step(dir) {
-    userPause();
-    const smooth = reduceMQ.matches ? "auto" : "smooth";
-    W.rows.forEach((row) => {
-      const first = row.ul.children[0]; if (!first) return;
-      const gap = parseFloat(getComputedStyle(row.ul).columnGap) || 20;
-      const d = first.offsetWidth + gap;
-      if (row.moving) {
-        if (dir < 0 && row.vp.scrollLeft < d) row.vp.scrollLeft += row.set;
-        if (dir > 0 && row.vp.scrollLeft + d > row.set + 1) row.vp.scrollLeft -= row.set;
-      }
-      row.vp.scrollBy({ left: dir * d, behavior: smooth });
-      row.pos = row.vp.scrollLeft + dir * d;
+    q("prev").addEventListener("click", () => step(-1));
+    q("next").addEventListener("click", () => step(1));
+    q("toggle").addEventListener("click", () => {
+      W.paused = !W.paused;
+      if (!W.paused) W.rows.forEach((r) => { r.pos = r.vp.scrollLeft || r.pos; if (r.moving && r.pos <= 0) r.pos = r.set; });
+      syncToggle();
     });
+    q("all").addEventListener("click", (e) => openAll(W, e.currentTarget));
+    wall.addEventListener("mouseenter", () => W.hold.add("hover"));
+    wall.addEventListener("mouseleave", () => W.hold.delete("hover"));
+    wall.addEventListener("focusin", () => { W.hold.add("focus"); wall.classList.add("has-focus"); });
+    wall.addEventListener("focusout", (e) => { if (!wall.contains(e.relatedTarget)) { W.hold.delete("focus"); wall.classList.remove("has-focus"); W.rows.forEach((r) => { r.pos = r.vp.scrollLeft; }); } });
+    // Any hands-on scrolling (drag, touch, trackpad, arrow keys) counts as manual navigation.
+    wall.addEventListener("pointerdown", (e) => { if (!e.target.closest("button")) userPause(); });
+    wall.addEventListener("touchstart", userPause, { passive: true });
+    wall.addEventListener("wheel", (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) userPause(); }, { passive: true });
+    wall.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); step(e.key === "ArrowLeft" ? -1 : 1); } });
+    if ("IntersectionObserver" in window) new IntersectionObserver((ents) => { W.visible = ents[0].isIntersecting; W.last = 0; }).observe(wall);
+    let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (W.items.length && pickMode() !== W.mode) build(); }, 150); });
+    reduceMQ.addEventListener && reduceMQ.addEventListener("change", () => W.items.length && build());
+    document.addEventListener("visibilitychange", () => { W.last = 0; });
+    W.set = (items, fixture) => { W.items = items; W.paused = false; W.hold.delete("dialog"); const d = q("devnote"); if (d) d.hidden = !fixture; build(); return items.length; };
+    return W;
   }
-  $('[data-wall="prev"]').addEventListener("click", () => step(-1));
-  $('[data-wall="next"]').addEventListener("click", () => step(1));
-  $('[data-wall="toggle"]').addEventListener("click", () => {
-    W.paused = !W.paused;
-    if (!W.paused) W.rows.forEach((r) => { r.pos = r.vp.scrollLeft || r.pos; if (r.moving && r.pos <= 0) r.pos = r.set; });
-    syncToggle();
-  });
-  wall.addEventListener("mouseenter", () => W.hold.add("hover"));
-  wall.addEventListener("mouseleave", () => W.hold.delete("hover"));
-  wall.addEventListener("focusin", () => { W.hold.add("focus"); wall.classList.add("has-focus"); });
-  wall.addEventListener("focusout", (e) => { if (!wall.contains(e.relatedTarget)) { W.hold.delete("focus"); wall.classList.remove("has-focus"); W.rows.forEach((r) => { r.pos = r.vp.scrollLeft; }); } });
-  // Any hands-on scrolling (drag, touch, trackpad, arrow keys) counts as manual navigation.
-  wall.addEventListener("pointerdown", (e) => { if (!e.target.closest("button")) userPause(); });
-  wall.addEventListener("touchstart", userPause, { passive: true });
-  wall.addEventListener("wheel", (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) userPause(); }, { passive: true });
-  wall.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); step(e.key === "ArrowLeft" ? -1 : 1); } });
-  document.addEventListener("visibilitychange", () => { W.last = 0; });
-  if ("IntersectionObserver" in window) new IntersectionObserver((ents) => { W.visible = ents[0].isIntersecting; W.last = 0; }).observe(wall);
-  let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (W.items.length && pickMode() !== W.mode) build(); }, 150); });
-  reduceMQ.addEventListener && reduceMQ.addEventListener("change", () => W.items.length && build());
 
-  // Dialogs: all stories (filterable) and a single full response / video.
+  // Dialogs: the full stationary list (filterable) and a single full response / video.
   const dlgAll = $("#lp-all"), dlgOne = $("#lp-one");
   let returnTo = null, returnY = 0;
   function openDialog(d, from) {
     returnTo = from || document.activeElement; returnY = scrollY;
-    W.hold.add("dialog"); d.showModal();
+    if (activeWall) activeWall.hold.add("dialog");
+    d.showModal();
   }
   [dlgAll, dlgOne].forEach((d) => {
     d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("[data-close]")) d.close(); });
     d.addEventListener("close", () => {
       $$("video", d).forEach((v) => v.pause());
       if (d === dlgOne) $("#lp-one-body").textContent = "";
-      if (!dlgAll.open && !dlgOne.open) W.hold.delete("dialog");
+      if (!dlgAll.open && !dlgOne.open && activeWall) activeWall.hold.delete("dialog");
       if (scrollY !== returnY) scrollTo(0, returnY);
       if (returnTo && document.contains(returnTo)) returnTo.focus({ preventScroll: true });
     });
   });
-  const byId = (id) => W.items.find((s) => s.id === id);
   function fullBody(s) {
     const wrap = el("div", "lp-one");
     if (s.video) {
@@ -300,7 +337,10 @@
   }
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-open]"); if (!b) return;
-    const s = byId(b.dataset.story); if (!s) return;
+    const sec = b.closest("[data-section]");
+    const w = sec ? walls[sec.dataset.section] : activeWall; if (!w) return;
+    const s = w.items.find((x) => x.id === b.dataset.story); if (!s) return;
+    activeWall = w;
     $("#lp-one-h").textContent = s.topic;
     $("#lp-one-body").textContent = ""; $("#lp-one-body").append(fullBody(s));
     openDialog(dlgOne, b);
@@ -308,11 +348,13 @@
   });
 
   let filter = "all";
-  function renderList() {
+  const NOUN = { notes: ["note", "notes"], stories: ["story", "stories"], reviews: ["review", "reviews"] };
+  function renderList(W) {
     const list = $("#lp-list"); list.textContent = "";
     const shown = W.items.filter((s) => filter === "all" || s.topic === filter);
     shown.forEach((s) => {
       const li = el("li", "lp-item"); li.append(topicNode(s));
+      if (s.kind === "note") { li.classList.add("lp-item-note"); li.append(noteBody(s, "h3")); list.append(li); return; }
       if (s.video) {
         const b = el("button", "lp-textbtn", "Watch video"); b.type = "button"; b.dataset.story = s.id; b.dataset.open = "video"; li.append(b);
         if (s.transcript || s.quote) li.append(el("p", "lp-caption", s.transcript || s.quote));
@@ -327,40 +369,57 @@
       }
       li.append(byline(s)); list.append(li);
     });
-    $("#lp-count").textContent = `${shown.length} ${shown.length === 1 ? "story" : "stories"}`;
+    const [one, many] = NOUN[W.section.dataset.section] || ["item", "items"];
+    $("#lp-count").textContent = `${shown.length} ${shown.length === 1 ? one : many}`;
   }
-  function renderFilters() {
+  function renderFilters(W) {
     const box = $("#lp-filters"); box.textContent = "";
     const topics = [...new Set(W.items.map((s) => s.topic))];
     box.hidden = topics.length < 2;
     [["all", "All"], ...topics.map((t) => [t, t])].forEach(([v, label]) => {
       const lab = el("label", "lp-chip"); const inp = el("input"); inp.type = "radio"; inp.name = "lp-filter"; inp.value = v; inp.checked = v === filter;
-      inp.addEventListener("change", () => { filter = v; renderList(); });
+      inp.addEventListener("change", () => { filter = v; renderList(W); });
       lab.append(inp, el("span", null, label)); box.append(lab);
     });
   }
-  $('[data-wall="all"]').addEventListener("click", (e) => { filter = "all"; renderFilters(); renderList(); openDialog(dlgAll, e.currentTarget); $("#lp-all [data-close]").focus(); });
+  function openAll(W, from) {
+    activeWall = W; filter = "all";
+    $("#lp-all-h").textContent = W.section.querySelector("h2").textContent;
+    renderFilters(W); renderList(W); openDialog(dlgAll, from); $("#lp-all [data-close]").focus();
+  }
 
   function setSurvey(raw) {
     const sv = raw && !Array.isArray(raw) && raw.survey; if (!sv) return;
-    const body = $("#lp-about-body");
+    const body = walls.stories.section.querySelector('[data-w="about"]');
     const add = (label, v) => { if (v) { const p = el("p"); p.append(el("strong", null, label + ": "), document.createTextNode(String(v))); body.prepend(p); } };
     add("Respondents", sv.respondents); add("Collected", sv.period); add("We asked", sv.question);
   }
+  // Experience stories and platform reviews come from the same approved file but never share a section.
   function setStories(raw, opts = {}) {
-    W.items = normalise(raw); W.paused = false; W.hold.delete("dialog");
-    $("#lp-devnote").hidden = !opts.fixture;
-    setSurvey(raw); build();
-    return W.items.length;
+    const all = normalise(raw);
+    setSurvey(raw);
+    walls.stories.set(all.filter((s) => s.kind === "experience"), opts.fixture);
+    walls.reviews.set(all.filter((s) => s.kind === "platform"), opts.fixture);
+    return all.length;
   }
-  async function loadStories() {
+  function setNotes(raw) {
+    const { rows, notes } = normaliseNotes(raw);
+    walls.notes.opts.rows = Object.keys(rows).map((key) => ({ key, label: rows[key] }));
+    return walls.notes.set(notes);
+  }
+  async function getJSON(url, fallback) { try { const r = await fetch(url, { cache: "no-cache" }); return r.ok ? await r.json() : fallback; } catch (_) { return fallback; } }
+  async function loadWalls() {
+    setNotes(await getJSON("data/build-notes.json", {}));
     const n = Number(params.get("fixtures") || document.documentElement.dataset.fixtures || 0);
-    try {
-      if (DEV && n) { const r = await fetch("tests/fixtures/stories.json"); setStories((await r.json()).slice(0, n), { fixture: true }); return; }
-      const r = await fetch("data/student-stories.json", { cache: "no-cache" });
-      setStories(r.ok ? await r.json() : []);
-    } catch (_) { setStories([]); }
+    if (DEV && n) {
+      const [st, rv] = await Promise.all([getJSON("tests/fixtures/stories.json", []), getJSON("tests/fixtures/reviews.json", [])]);
+      setStories([...st.slice(0, n), ...rv.slice(0, n)], { fixture: true }); return;
+    }
+    setStories(await getJSON("data/student-stories.json", []));
   }
+  walls.notes = makeWall($('[data-section="notes"]'), { rows: [] });
+  walls.stories = makeWall($('[data-section="stories"]'));
+  walls.reviews = makeWall($('[data-section="reviews"]'));
 
   /* ---------- 3. How practice works ---------- */
   const HOW = {
@@ -394,6 +453,7 @@
     const endpoint = (CFG.contactEndpoint || "").trim(), email = (CFG.contactEmail || "").trim();
     const on = !!(endpoint || email || DEV);
     $("#contact").hidden = !on; show("contact", on);
+    show("contact-live", !!(endpoint || email)); show("no-contact", !(endpoint || email));
     if (!on) return;
     if (CFG.privacyHref) { const p = $("#lp-privacy"); p.hidden = false; p.append("Read the "); const a = el("a", null, "privacy policy"); a.href = CFG.privacyHref; p.append(a, "."); }
     const f = $("#lp-contact-form");
@@ -433,6 +493,6 @@
   }
 
   initContact();
-  loadStories();
-  window.UCATLanding = { setStories, normalise, state: W };
+  loadWalls();
+  window.UCATLanding = { setStories, setNotes, normalise, walls, get state() { return walls.stories; } };
 })();

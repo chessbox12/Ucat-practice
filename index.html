@@ -9,13 +9,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="/css/site.css?v=3" />
+  <link rel="stylesheet" href="/css/site.css?v=4" />
 </head>
 <body class="lp">
   <a class="lp-skip" href="#main">Skip to content</a>
   <header class="lp-nav">
     <a class="lp-brand" href="/"><span class="lp-mark" aria-hidden="true">U</span>UCAT Mentor</a>
     <nav class="lp-links" aria-label="Sections">
+      <a href="#notes" data-needs="notes" hidden>Notes</a>
       <a href="#stories" data-needs="stories" hidden>Student stories</a>
       <a href="#how">How it works</a>
       <a href="#contact" data-needs="contact" hidden>Contact</a>
@@ -63,30 +64,60 @@
       </form>
     </section>
 
-    <!-- Shown only when there are no approved student stories yet. -->
-    <section class="lp-note" id="lp-founder" aria-label="Why we're asking students">
-      <p>I'm a medical student. We're asking current med students and recent medicine offer holders what sitting the UCAT was actually like, and how well their practice prepared them for it.</p>
+    <section class="lp-stories" id="notes" data-section="notes" aria-labelledby="lp-notes-h" hidden>
+      <div class="lp-stories-intro">
+        <h2 id="lp-notes-h">Questions and notes from the build</h2>
+        <p>We asked current medical students and recent medicine offer holders what sitting the UCAT was like. We also put our own practice sets through their paces. Here are a few of the decisions that came out of building and testing the site.</p>
+        <div class="lp-wall-ctrls" role="group" aria-label="Questions and notes controls">
+          <button type="button" class="lp-ctrl" data-w="prev" aria-label="Previous card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button type="button" class="lp-ctrl" data-w="toggle" aria-label="Pause" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" class="lp-i-pause"><path d="M9 6v12M15 6v12"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="lp-i-play"><path d="M8 6l10 6-10 6z"/></svg></button>
+          <button type="button" class="lp-ctrl" data-w="next" aria-label="Next card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="lp-btn lp-btn-quiet lp-btn-sm" data-w="all">Read all notes</button>
+        </div>
+      </div>
+      <div class="lp-wall" data-w="wall"></div>
+      <div class="lp-close">
+        <h3>Sat the UCAT recently?</h3>
+        <p>What surprised you on the day? We’d love to hear what felt different from practice.</p>
+        <a class="lp-btn lp-btn-primary" href="#contact" data-needs="contact-live" hidden>Share your experience</a>
+        <a class="lp-btn lp-btn-quiet" href="/practice#/signup" data-needs="no-contact">Start a practice set</a>
+      </div>
     </section>
 
-    <section class="lp-stories" id="stories" aria-labelledby="lp-stories-h" hidden>
+    <section class="lp-stories" id="stories" data-section="stories" aria-labelledby="lp-stories-h" hidden>
       <div class="lp-stories-intro">
-        <h2 id="lp-stories-h">What was the UCAT actually like?</h2>
+        <h2 id="lp-stories-h">What sitting the UCAT felt like</h2>
         <p>We asked current medical students and recent medicine offer holders to think back to test day. We wanted to understand what sitting the exam felt like and how well practice prepared them.</p>
         <details class="lp-about">
           <summary>About the survey</summary>
-          <div class="lp-about-body" id="lp-about-body">
+          <div class="lp-about-body" data-w="about">
             <p>These are individual experiences, shared in each student's own words. They aren't meant to speak for everyone who sat the UCAT.</p>
           </div>
         </details>
-        <p class="lp-devnote" id="lp-devnote" hidden>Layout preview: example cards, not real students. The public page hides this wall until real responses are added.</p>
+        <p class="lp-devnote" data-w="devnote" hidden>Layout preview: fictional examples, not real people. The public page hides this section until real, approved responses are added.</p>
         <div class="lp-wall-ctrls" role="group" aria-label="Student stories controls">
-          <button type="button" class="lp-ctrl" data-wall="prev" aria-label="Previous story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-          <button type="button" class="lp-ctrl" data-wall="toggle" aria-label="Pause stories" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" class="lp-i-pause"><path d="M9 6v12M15 6v12"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="lp-i-play"><path d="M8 6l10 6-10 6z"/></svg></button>
-          <button type="button" class="lp-ctrl" data-wall="next" aria-label="Next story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-          <button type="button" class="lp-btn lp-btn-quiet lp-btn-sm" data-wall="all">Read all stories</button>
+          <button type="button" class="lp-ctrl" data-w="prev" aria-label="Previous card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button type="button" class="lp-ctrl" data-w="toggle" aria-label="Pause" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" class="lp-i-pause"><path d="M9 6v12M15 6v12"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="lp-i-play"><path d="M8 6l10 6-10 6z"/></svg></button>
+          <button type="button" class="lp-ctrl" data-w="next" aria-label="Next card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="lp-btn lp-btn-quiet lp-btn-sm" data-w="all">Read all stories</button>
         </div>
       </div>
-      <div class="lp-wall" id="lp-wall"></div>
+      <div class="lp-wall" data-w="wall"></div>
+    </section>
+
+    <section class="lp-stories" id="reviews" data-section="reviews" aria-labelledby="lp-reviews-h" hidden>
+      <div class="lp-stories-intro">
+        <h2 id="lp-reviews-h">Reviews of UCAT Mentor</h2>
+        <p>From people who used the site and agreed to share their feedback.</p>
+        <p class="lp-devnote" data-w="devnote" hidden>Layout preview: fictional examples, not real people. The public page hides this section until real, approved responses are added.</p>
+        <div class="lp-wall-ctrls" role="group" aria-label="Reviews controls">
+          <button type="button" class="lp-ctrl" data-w="prev" aria-label="Previous card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button type="button" class="lp-ctrl" data-w="toggle" aria-label="Pause" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" class="lp-i-pause"><path d="M9 6v12M15 6v12"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="lp-i-play"><path d="M8 6l10 6-10 6z"/></svg></button>
+          <button type="button" class="lp-ctrl" data-w="next" aria-label="Next card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="lp-btn lp-btn-quiet lp-btn-sm" data-w="all">Read all reviews</button>
+        </div>
+      </div>
+      <div class="lp-wall" data-w="wall"></div>
     </section>
 
     <section class="lp-how" id="how" aria-labelledby="lp-how-h">
@@ -138,7 +169,7 @@
 
   <dialog class="lp-dialog" id="lp-all" aria-labelledby="lp-all-h">
     <div class="lp-dialog-head">
-      <h2 id="lp-all-h">All student stories</h2>
+      <h2 id="lp-all-h">All stories</h2>
       <button type="button" class="lp-ctrl" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="lp-filters" id="lp-filters" role="radiogroup" aria-label="Filter by topic"></div>
@@ -155,6 +186,6 @@
   </dialog>
 
   <script src="/js/ucat-landing-config.js?v=1"></script>
-  <script src="/js/ucat-landing.js?v=1"></script>
+  <script src="/js/ucat-landing.js?v=2"></script>
 </body>
 </html>
