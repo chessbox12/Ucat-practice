@@ -17,8 +17,8 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
   for (const w of [375, 768, 1024, 1440]) {
     const p = await page(b, w, w < 800 ? 800 : 900); await p.goto(B); await p.waitForTimeout(400);
     ok(await p.locator('#stories').isHidden() && await p.locator('#reviews').isHidden(), `${w}: empty stories + reviews hidden`);
-    ok(await p.locator('#notes').isVisible(), `${w}: build notes shown`);
-    ok(await p.locator('#notes [data-needs=contact-live]').isHidden() && await p.locator('#notes [data-needs=no-contact]').isVisible(), `${w}: no Share button without contact route`);
+    ok(await p.locator('#notes, #reviews').count() === 0, `${w}: notes and reviews sliders removed`);
+    ok(await p.locator('#share').isHidden(), `${w}: share box hidden without a send route`);
     ok(await p.locator('a[href="#stories"]:visible').count() === 0, `${w}: no stories links`);
     ok(await p.locator('#contact').isHidden() && await p.locator('a[href="#contact"]:visible').count() === 0, `${w}: unconfigured contact hidden`);
     ok(await noHScroll(p), `${w}: no horizontal scroll`);
@@ -54,40 +54,6 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
     ok(await p.locator('.lp-how-subs').count() === 0, 'jump-to links removed');
     await p.context().close(); }
 
-  // Build notes
-  for (const w of [1440, 375]) {
-    const p = await page(b, w, 900, w === 375 ? { hasTouch: true, isMobile: true } : {}); await p.goto(B); await p.waitForTimeout(600);
-    const N = await p.evaluate(() => { const W = UCATLanding.walls.notes; return { mode: W.mode, labels: [...document.querySelectorAll('#notes .lp-row-label')].map((x) => x.textContent), rows: W.rows.map((r) => [...r.ul.children].filter((c) => !c.classList.contains('is-clone')).map((c) => c.dataset.id)), moving: W.rows.map((r) => r.moving), topics: [...document.querySelectorAll('#notes .lp-card:not(.is-clone) .lp-topic')].map((t) => t.textContent) }; });
-    const flat = N.rows.flat();
-    ok(!flat.includes('build-nearly') && !flat.includes('build-passage'), `notes ${w}: counting notes kept off the wall`);
-    ok(new Set(flat).size === flat.length && flat.length === 18, `notes ${w}: 18 wall cards, no duplicates`);
-    if (w === 1440) {
-      ok(N.mode === 'two' && N.labels.join('|') === 'Using the site|From the build|On UCAT forums (our summary)', 'notes: three labelled rows ' + N.labels);
-      ok(N.rows[1].slice(0, 3).join() === 'build-refresh,build-minus,build-survey', 'notes: row two leads with refresh, Notebook, survey');
-      ok(await p.locator('#notes .lp-by, #notes blockquote, #notes .lp-av').count() === 0, 'notes: no bylines, quotes or avatars');
-      await p.locator('#notes').scrollIntoViewIfNeeded(); await p.mouse.move(5, 5); await p.waitForTimeout(300); await p.screenshot({ path: out('notes-1440') });
-      await p.click('#notes [data-w=all]'); await p.waitForTimeout(200);
-      ok(await p.locator('#lp-list > li').count() === 20 && (await p.innerText('#lp-count')) === '20 notes', 'read all notes: 20, incl. the two counting notes');
-      ok((await p.innerText('#lp-list')).includes('big 0%'), 'full list has the 0% note');
-      await p.locator('.lp-chip:has-text("From the build")').click(); ok((await p.innerText('#lp-count')) === '6 notes', 'notes filter');
-      await p.screenshot({ path: out('notes-all') }); await p.keyboard.press('Escape'); await p.waitForTimeout(150);
-      ok(await p.evaluate(() => document.activeElement.closest('#notes') && document.activeElement.dataset.w === 'all'), 'focus back on Read all notes');
-      await p.focus('#notes [data-w=all]'); await p.keyboard.press('Tab'); ok(await p.evaluate(() => !!document.activeElement.closest('#notes .lp-wall')), 'notes: keyboard reaches cards');
-      await p.keyboard.press('ArrowRight'); await p.waitForTimeout(200); ok(await p.evaluate(() => UCATLanding.walls.notes.paused), 'notes: arrow key = manual nav pauses');
-      const long = await p.locator('#notes .lp-card:not(.is-clone)').evaluateAll((cs) => cs.every((c) => c.scrollHeight <= c.clientHeight + 1)); ok(long, 'notes: long cards not clipped');
-    } else {
-      ok(N.mode === 'swipe' && !N.moving.some(Boolean), 'notes phone: swipe row, no motion');
-      ok(N.topics.slice(0, 4).join('|') === 'Using the site|From the build|On UCAT forums (our summary)|Using the site', 'notes phone: interleaved, label on each card');
-      const t = p.locator('#notes .lp-track'); const box = await t.boundingBox();
-      await p.touchscreen.tap(box.x + 50, box.y + 50); await t.evaluate((e) => e.scrollBy({ left: 300 })); await p.waitForTimeout(400);
-      ok(await t.evaluate((e) => e.scrollLeft > 0), 'notes phone: swipe scrolls');
-      ok(await noHScroll(p), 'notes phone: no page h-scroll');
-      await p.locator('#notes').scrollIntoViewIfNeeded(); await p.screenshot({ path: out('notes-375') });
-    }
-    ok(!p.errs.length, `notes ${w}: no errors ${p.errs}`); await p.context().close();
-  }
-  { const p = await page(b, 1440, 900, { reducedMotion: 'reduce' }); await p.goto(B); await p.waitForTimeout(400);
-    ok(await p.evaluate(() => UCATLanding.walls.notes.rows.every((r) => !r.moving)) && await p.locator('#notes [data-w=toggle]').isHidden(), 'notes reduced motion: stationary'); await p.context().close(); }
   // Stories with fixtures.
   for (const [n, w] of [[1, 1440], [2, 1440], [8, 1440], [20, 1440], [20, 1024], [20, 768], [20, 375], [8, 375]]) {
     const p = await page(b, w); await p.goto(`${B}?dev=1&fixtures=${n}`); await p.waitForTimeout(700);
@@ -153,8 +119,13 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
       await p.route('**/__contact', async (r) => { hits++; await new Promise((s) => setTimeout(s, 300)); r.fulfill({ status: mode === 'ok' ? 200 : 500, body: '{}' }); });
     }
     await p.goto(mode === 'dev' ? `${B}?dev=1` : B); await p.waitForTimeout(300);
-    ok(await p.locator('#contact').isVisible(), `contact ${mode}: shown`);
-    if (mode !== 'dev') ok(await p.locator('#notes [data-needs=contact-live]').isVisible() && await p.locator('#notes [data-needs=no-contact]').isHidden(), `contact ${mode}: Share your experience shown`);
+    ok(await p.locator('#contact').isVisible() && await p.locator('#share').isVisible(), `contact ${mode}: contact + share shown`);
+    await p.click('#lp-share-send'); ok((await p.innerText('#lp-exp-err')).length > 0, `share ${mode}: needs text`);
+    await p.fill('#lp-exp', 'VR felt quicker than practice and I ran out of time.'); await p.fill('#lp-exp-year', '25'); await p.click('#lp-share-send'); ok((await p.innerText('#lp-exp-year-err')).includes('2025'), `share ${mode}: year check`);
+    await p.fill('#lp-exp-year', '2025'); await p.check('#lp-share-form input[name=consent]'); await p.click('#lp-share-send'); await p.waitForTimeout(600);
+    { const st = await p.innerText('#lp-share-status'); ok(mode === 'dev' ? st.includes("isn't connected") : mode === 'ok' ? st.includes('Thanks') && (await p.inputValue('#lp-exp')) === '' : st.includes("didn't send") && (await p.inputValue('#lp-exp')).length > 0, `share ${mode}: ${st}`); }
+    if (mode === 'dev') await p.locator('#share').screenshot({ path: out('share') });
+    if (mode !== 'dev' && p.hits) p.base = p.hits();
     await p.click('#lp-send'); ok((await p.innerText('#lp-name-err')).length > 0 && (await p.innerText('#lp-email-err')).length > 0, `contact ${mode}: validation`);
     await p.fill('#lp-name', 'Sam'); await p.fill('#lp-email', 'bad'); await p.fill('#lp-msg', 'Q12 answer looks off'); await p.click('#lp-send');
     ok((await p.innerText('#lp-email-err')).includes('valid'), `contact ${mode}: bad email`);
@@ -162,7 +133,7 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
     if (mode === 'dev') { await p.click('#lp-send'); ok((await p.innerText('#lp-form-status')).includes("isn't connected"), 'contact dev: honest not-sent'); await p.screenshot({ path: out('contact'), fullPage: false, clip: await p.locator('#contact').boundingBox() }); }
     else {
       await p.click('#lp-send'); await p.click('#lp-send', { force: true }).catch(() => {}); await p.waitForTimeout(700);
-      ok(p.hits() === 1, `contact ${mode}: one request (${p.hits()})`);
+      ok(p.hits() - p.base === 1, `contact ${mode}: one request (${p.hits() - p.base})`);
       const s = await p.innerText('#lp-form-status');
       if (mode === 'ok') ok(s.includes('sent') && (await p.inputValue('#lp-msg')) === '', 'contact ok: success + cleared');
       else ok(s.includes("didn't send") && (await p.inputValue('#lp-msg')) === 'Q12 answer looks off', 'contact fail: message kept');

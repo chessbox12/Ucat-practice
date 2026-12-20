@@ -238,18 +238,6 @@ html:has(body.lp) { scroll-behavior: smooth; scroll-padding-top: 80px; }
   .lp-how-tabs [role=tab] { padding: 8px 6px; font-size: .85rem; border-radius: 14px; line-height: 1.25; }
 }
 
-/* Build notes: labelled rows, plain-text question cards, closing invite */
-.lp-row-label { margin: 0 0 -8px; padding-inline: max(var(--pad), calc((100vw - var(--wrap)) / 2 + var(--pad))); font-weight: 600; font-size: .95rem; color: var(--ink); }
-.lp-wall.is-labelled .lp-row-label:not(:first-child) { margin-top: 10px; }
-.lp-card-note { min-height: 280px; }
-.lp .lp-note-t { margin: 0 0 10px; font-size: clamp(1.1875rem, 1.4vw, 1.3125rem); line-height: 1.35; font-weight: 600; letter-spacing: -.01em; }
-.lp-note-b { margin: 0; color: var(--muted); font-size: 1rem; line-height: 1.6; }
-.lp-wall.is-swipe .lp-card-note .lp-note-t { font-size: 1.0625rem; }
-.lp-item-note .lp-note-t { font-size: 1.08rem; }
-.lp-close { max-width: 640px; margin: clamp(40px, 5vw, 56px) auto 0; padding: 0 var(--pad); text-align: center; }
-.lp-close h3 { font-size: clamp(1.3rem, 2.4vw, 1.6rem); }
-.lp-close p { margin: 10px 0 20px; color: var(--muted); font-size: 1.05rem; }
-
 /* Exam-screen frame around the sample question: blue title bar, toolbar,
    plain radio list and a navigation bar, like a computer-based test. */
 .lp-sample { padding: 0; background: none; border: 0; box-shadow: none; }
@@ -323,3 +311,14 @@ html:has(body.lp) { scroll-behavior: smooth; scroll-padding-top: 80px; }
 .lp-exam .lp-stim tr:last-child td { border-bottom: 1px solid #9AA8B8; }
 .lp-exam-tool { white-space: nowrap; }
 @media (max-width: 480px) { .lp-exam-tool svg { display: none; } .lp-exam-tool { padding: 4px 8px; font-size: .8rem; } }
+
+/* Share your UCAT experience */
+.lp-share { max-width: 720px; margin: 0 auto; padding: clamp(40px, 6vw, 72px) var(--pad) clamp(24px, 4vw, 40px); text-align: center; }
+.lp-share h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.lp-share-sub { margin: 10px auto 0; color: var(--muted); font-size: 1.05rem; max-width: 32em; }
+.lp-share-form { margin-top: 24px; padding: clamp(20px, 3vw, 32px); border-radius: 24px; background: var(--card); text-align: left; }
+.lp-share-form .lp-devnote { margin: 0 0 16px; max-width: none; }
+.lp-share-form textarea { min-height: 120px; }
+.lp-opt-tag { color: var(--muted); font-weight: 400; font-size: .82rem; }
+.lp-check { display: flex; align-items: flex-start; gap: 10px; margin: 4px 0 18px; font-size: .92rem; color: var(--muted); cursor: pointer; }
+.lp-check input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--blue); flex: none; }

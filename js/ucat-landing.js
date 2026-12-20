@@ -137,17 +137,6 @@
     }
     return out;
   }
-  // Editorial notes from the team: plain title + body, a row, and whether they ride the moving wall.
-  function normaliseNotes(raw) {
-    const rows = (raw && raw.rows) || {}; const seen = new Set(); const out = [];
-    ((raw && raw.notes) || []).forEach((n) => {
-      if (!n || typeof n.id !== "string" || seen.has(n.id) || !rows[n.row] || !n.title || !n.body) return;
-      seen.add(n.id);
-      out.push({ id: n.id, kind: "note", row: n.row, topic: rows[n.row], title: String(n.title), body: String(n.body), wall: n.wall !== false });
-    });
-    return { rows, notes: out };
-  }
-
   function quoteNode(text, hl) {
     const p = el("p");
     const i = hl ? text.indexOf(hl) : -1;
@@ -427,27 +416,17 @@
     const all = normalise(raw);
     setSurvey(raw);
     walls.stories.set(all.filter((s) => s.kind === "experience"), opts.fixture);
-    walls.reviews.set(all.filter((s) => s.kind === "platform"), opts.fixture);
     return all.length;
-  }
-  function setNotes(raw) {
-    const { rows, notes } = normaliseNotes(raw);
-    walls.notes.opts.rows = Object.keys(rows).map((key) => ({ key, label: rows[key] }));
-    return walls.notes.set(notes);
   }
   async function getJSON(url, fallback) { try { const r = await fetch(url, { cache: "no-cache" }); return r.ok ? await r.json() : fallback; } catch (_) { return fallback; } }
   async function loadWalls() {
-    setNotes(await getJSON("data/build-notes.json", {}));
     const n = Number(params.get("fixtures") || document.documentElement.dataset.fixtures || 0);
     if (DEV && n) {
-      const [st, rv] = await Promise.all([getJSON("tests/fixtures/stories.json", []), getJSON("tests/fixtures/reviews.json", [])]);
-      setStories([...st.slice(0, n), ...rv.slice(0, n)], { fixture: true }); return;
+      setStories((await getJSON("tests/fixtures/stories.json", [])).slice(0, n), { fixture: true }); return;
     }
     setStories(await getJSON("data/student-stories.json", []));
   }
-  walls.notes = makeWall($('[data-section="notes"]'), { rows: [] });
   walls.stories = makeWall($('[data-section="stories"]'));
-  walls.reviews = makeWall($('[data-section="reviews"]'));
 
   /* ---------- 3. How practice works ---------- */
   const HOW = {
@@ -481,7 +460,6 @@
     const endpoint = (CFG.contactEndpoint || "").trim(), email = (CFG.contactEmail || "").trim();
     const on = !!(endpoint || email || DEV);
     $("#contact").hidden = !on; show("contact", on);
-    show("contact-live", !!(endpoint || email)); show("no-contact", !(endpoint || email));
     if (!on) return;
     if (CFG.privacyHref) { const p = $("#lp-privacy"); p.hidden = false; p.append("Read the "); const a = el("a", null, "privacy policy"); a.href = CFG.privacyHref; p.append(a, "."); }
     const f = $("#lp-contact-form");
@@ -520,7 +498,37 @@
     });
   }
 
+  /* ---------- 5. Share your UCAT experience (kept private; nothing is published automatically) ---------- */
+  function initShare() {
+    const endpoint = (CFG.contactEndpoint || "").trim();
+    const sec = $("#share"); sec.hidden = !(endpoint || DEV);
+    if (sec.hidden) return;
+    $("#lp-share-dev").hidden = !!endpoint;
+    const f = $("#lp-share-form"), status = $("#lp-share-status"), btn = $("#lp-share-send");
+    let sending = false;
+    const err = (inp, p, msg) => { p.textContent = msg || ""; inp.setAttribute("aria-invalid", msg ? "true" : "false"); if (msg) inp.setAttribute("aria-describedby", p.id); else inp.removeAttribute("aria-describedby"); return !msg; };
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault(); if (sending) return;
+      const d = { type: "ucat-experience", experience: f.elements.experience.value.trim(), name: f.elements.name.value.trim(), year: f.elements.year.value.trim(), consentToQuote: f.elements.consent.checked };
+      const ok = [
+        err(f.elements.experience, $("#lp-exp-err"), d.experience.length >= 10 ? null : "Tell us a little more (a sentence or two)."),
+        err(f.elements.year, $("#lp-exp-year-err"), !d.year || /^20\d\d$/.test(d.year) ? null : "Use a year like 2025."),
+      ];
+      if (ok.includes(false)) { f.querySelector("[aria-invalid=true]").focus(); status.textContent = ""; return; }
+      if (!endpoint) { status.className = "lp-form-status is-err"; status.textContent = "This form isn't connected yet, so nothing was sent."; return; }
+      sending = true; btn.disabled = true; btn.textContent = "Sending…"; status.className = "lp-form-status"; status.textContent = "";
+      try {
+        const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(d) });
+        if (!res.ok) throw new Error(String(res.status));
+        f.reset(); status.className = "lp-form-status is-ok"; status.textContent = "Thanks for sharing. It stays private unless you said we can quote it.";
+      } catch (_) {
+        status.className = "lp-form-status is-err"; status.textContent = "That didn't send. Your answer is still here, so try again in a moment.";
+      } finally { sending = false; btn.disabled = false; btn.textContent = "Share"; }
+    });
+  }
+
   initContact();
+  initShare();
   loadWalls();
-  window.UCATLanding = { setStories, setNotes, normalise, walls, get state() { return walls.stories; } };
+  window.UCATLanding = { setStories, normalise, walls, get state() { return walls.stories; } };
 })();
