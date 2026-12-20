@@ -43,8 +43,9 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
     ok((await p.innerText('.ucat-calc-out')).startsWith('43.75'), 'calculator works: ' + await p.innerText('.ucat-calc-out'));
     await p.click('.ucat-calc-close'); ok(await p.locator('.ucat-calc').isHidden() && await p.getAttribute('#lp-calc', 'aria-pressed') === 'false', 'calculator closes');
     ok(await p.evaluate(() => Object.keys(localStorage).length === 0), 'sample: nothing stored');
-    await p.goto(B); await p.click('[data-act=try]'); await p.waitForTimeout(500);
-    ok(await p.evaluate(() => document.activeElement.name === 'lp-ans'), 'hero CTA focuses sample');
+    await p.goto(B); ok(await p.getAttribute('.lp-actions .lp-btn-primary', 'href') === '/practice#/signup' && (await p.innerText('.lp-actions .lp-btn-primary')) === 'Start practising', 'hero: Start practising -> sign up');
+    ok(await p.getAttribute('.lp-actions .lp-textlink', 'href') === '/practice#/login', 'hero: I already have an account -> sign in');
+    await p.click('.lp-actions .lp-btn-primary'); await p.waitForTimeout(500); ok(p.url().includes('#/signup') && await p.locator('#su-email').count() === 1, 'sign up page opens'); await p.goto(B);
     // How tabs
     await p.click('[data-how=review]'); ok((await p.getAttribute('#lp-how-img', 'src')).includes('review'), 'how: tab switches image');
     await p.focus('[data-how=review]'); await p.keyboard.press('ArrowRight'); ok(await p.evaluate(() => document.activeElement.dataset.how === 'choose'), 'how: arrow keys');

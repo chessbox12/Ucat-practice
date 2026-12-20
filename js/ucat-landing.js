@@ -102,12 +102,6 @@
     if (flags.has(qi)) flags.delete(qi); else flags.add(qi);
     e.currentTarget.setAttribute("aria-pressed", String(flags.has(qi)));
   });
-  $('[data-act="try"]').addEventListener("click", (e) => {
-    e.preventDefault();
-    form.scrollIntoView({ behavior: reduceMQ.matches ? "auto" : "smooth", block: "center" });
-    const first = form.querySelector("input[name=lp-ans]:not(:disabled)") || $("#lp-another");
-    if (first) first.focus({ preventScroll: true });
-  });
   let calc = null;
   $("#lp-calc").addEventListener("click", (e) => {
     if (!window.UCATCalc) return;
