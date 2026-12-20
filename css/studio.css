@@ -862,3 +862,38 @@ a.ucat-mod:hover .ucat-mod-foot .ucat-i { transform: translateX(3px); color: var
   .ucat-auth-note { margin: 20px -22px 0; padding: 14px 22px 0; flex-wrap: wrap; }
 }
 .ucat-auth-card .ucat-auth-alt { margin: 22px 0 0; } .ucat-auth-card .ucat-auth-note { margin-top: 22px; }
+
+/* ------------------------------------------------------------ leaderboard */
+.ucat-lb { display: flex; flex-direction: column; gap: 14px; }
+.ucat-lb-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ucat-lb-metric { margin: -4px 0 0; }
+.ucat-lb-status { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; font-weight: 600; color: var(--u-muted); }
+.ucat-lb-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--u-mute2); }
+.ucat-lb-status.is-live { color: var(--u-good); } .ucat-lb-status.is-live .ucat-lb-dot { background: var(--u-good); animation: ucat-lb-pulse 1.8s ease-out infinite; }
+.ucat-lb-status.is-warn .ucat-lb-dot { background: var(--u-warn); } .ucat-lb-status.is-bad .ucat-lb-dot { background: var(--u-bad); }
+@keyframes ucat-lb-pulse { 0% { box-shadow: 0 0 0 0 rgba(4, 120, 87, .45); } 100% { box-shadow: 0 0 0 8px rgba(4, 120, 87, 0); } }
+.ucat-lb-podium { list-style: none; margin: 0; padding: 8px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: end; }
+.ucat-lb-podium li { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; min-width: 0; }
+.ucat-lb-podium .ucat-avatar { width: 48px; height: 48px; font-size: 1rem; }
+.ucat-lb-podium .is-gold .ucat-avatar { width: 58px; height: 58px; box-shadow: 0 0 0 3px #F5C542; }
+.ucat-lb-podium .is-silver .ucat-avatar { box-shadow: 0 0 0 3px #C0C7D2; } .ucat-lb-podium .is-bronze .ucat-avatar { box-shadow: 0 0 0 3px #D69A6A; }
+.ucat-lb-pname { font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ucat-lb-podium strong { font-variant-numeric: tabular-nums; }
+.ucat-lb-step { width: 100%; display: grid; place-items: center; margin-top: 4px; border-radius: 12px 12px 0 0; background: var(--u-surface-2); color: var(--u-muted); font-weight: 800; font-size: 1.1rem; height: 44px; }
+.ucat-lb-podium .is-gold .ucat-lb-step { height: 68px; background: var(--u-primary-soft); color: var(--u-primary); }
+.ucat-lb-podium .is-bronze .ucat-lb-step { height: 32px; }
+.ucat-lb-me { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-radius: var(--u-radius); background: var(--u-primary-soft); font-size: .95rem; }
+.ucat-lb-me strong { font-variant-numeric: tabular-nums; }
+.ucat-lb-list { list-style: none; margin: 0; padding: 4px 0; }
+.ucat-lb-row { display: grid; grid-template-columns: 34px 32px minmax(0, 1fr) auto 90px; align-items: center; gap: 12px; padding: 10px 16px; }
+.ucat-lb-row + .ucat-lb-row { border-top: 1px solid var(--u-line); }
+.ucat-lb-row.is-me { background: var(--u-primary-soft); }
+.ucat-lb-rank { font-weight: 700; color: var(--u-muted); text-align: center; font-variant-numeric: tabular-nums; }
+.ucat-lb-rank.is-gold, .ucat-lb-rank.is-silver, .ucat-lb-rank.is-bronze { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #3B2A00; justify-self: center; }
+.ucat-lb-rank.is-gold { background: #F5C542; } .ucat-lb-rank.is-silver { background: #D9DEE6; color: #2A3340; } .ucat-lb-rank.is-bronze { background: #E2B38B; color: #3A2410; }
+.ucat-lb-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ucat-lb-sub { color: var(--u-mute2); font-size: .82rem; white-space: nowrap; }
+.ucat-lb-val { text-align: right; font-variant-numeric: tabular-nums; }
+@keyframes ucat-lb-bump { 0% { background: var(--u-good-soft); } 100% { background: transparent; } }
+.ucat-lb-row.is-bump { animation: ucat-lb-bump 1.6s var(--u-ease); }
+@media (max-width: 560px) { .ucat-lb-row { grid-template-columns: 28px 32px minmax(0, 1fr) auto; gap: 10px; padding: 10px 12px; } .ucat-lb-sub { display: none; } .ucat-lb-head .ucat-seg { width: 100%; overflow-x: auto; } .ucat-lb-head .ucat-seg > * { flex: 1; justify-content: center; padding: 8px 8px; white-space: nowrap; font-size: .85rem; } }

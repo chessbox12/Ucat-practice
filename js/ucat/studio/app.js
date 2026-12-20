@@ -22,7 +22,7 @@
     ["/login", "login"], ["/signup", "signup"], ["/forgot", "forgot"], ["/onboarding", "onboarding"],
     ["/app/overview", "overview"], ["/app/practice", "practice"], ["/app/practice/session/:id", "player"],
     ["/app/results/:id", "results"], ["/app/results/:id/question/:qid", "review"],
-    ["/app/mocks", "mocks"], ["/app/mocks/:id", "mock"], ["/app/notebook", "notebook"], ["/app/progress", "progress"],
+    ["/app/mocks", "mocks"], ["/app/mocks/:id", "mock"], ["/app/notebook", "notebook"], ["/app/progress", "progress"], ["/app/leaderboard", "leaderboard"],
     ["/app/learn", "learn"], ["/app/learn/:lessonId", "lesson"], ["/app/planner", "planner"],
     ["/app/settings", "settings"], ["/app/help", "help"], ["/app/admin", "admin"],
   ];
@@ -85,6 +85,7 @@
     ["mocks", "Mocks", "/app/mocks", ["mocks", "mock"]],
     ["notebook", "Notebook", "/app/notebook", ["notebook"]],
     ["progress", "Progress", "/app/progress", ["progress"]],
+    ["leaderboard", "Leaderboard", "/app/leaderboard", ["leaderboard"]],
     ["learn", "Learn", "/app/learn", ["learn", "lesson"]],
     ["planner", "Planner", "/app/planner", ["planner"]],
   ];
