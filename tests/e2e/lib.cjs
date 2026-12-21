@@ -1,7 +1,8 @@
-const { chromium } = require('playwright');
-const B = 'http://localhost:3111/practice';
+const pw = require('playwright');
+// BASE lets the suite run against the deployed sub-path, e.g. UCAT_BASE=http://localhost:3111/Ucat-practice/practice.html
+const B = process.env.UCAT_BASE || 'http://localhost:3111/practice';
 async function setup(opts = {}) {
-  const b = await chromium.launch(); const ctx = await b.newContext(Object.assign({ viewport: { width: 1360, height: 900 } }, opts.ctx || {}));
+  const b = await (pw[opts.browser || process.env.UCAT_BROWSER || 'chromium']).launch(); const ctx = await b.newContext(Object.assign({ viewport: { width: 1360, height: 900 } }, opts.ctx || {}));
   const p = await ctx.newPage(); const errs = [];
   await p.route(/^(?!http:\/\/localhost)/, r => r.abort());
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message + ' ' + (e.stack || '').split('\n')[1])); p.on('console', m => { if (m.type() === 'error') errs.push('CONSOLE ' + m.text()); });

@@ -42,6 +42,10 @@
     const q = query ? Object.entries(query).filter(([, v]) => v != null && v !== "" && v !== false).map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&") : "";
     return "#" + path + (q ? "?" + q : "");
   };
+  /* Only in-app destinations survive sign-in (no open redirects through ?next=). */
+  function safeNext(raw) { return typeof raw === "string" && /^\/app\/[\w\-/?=&%.,:]*$/.test(raw) && raw !== "/app/overview" ? raw : null; }
+  A.safeNext = safeNext;
+  A.goNext = (next, fallback) => { const n = safeNext(next); if (n) location.hash = "#" + n; else A.go(fallback || "/app/overview"); };
   A.go = (path, query, o) => {
     const h = A.href(path, query);
     if (o && o.replace) { history.replaceState(null, "", h); render(); }
@@ -109,7 +113,7 @@
       <div class="ucat-drawer-backdrop" data-act="drawer-close" hidden></div>
       <aside class="ucat-sidebar" id="ucatSidebar" aria-label="Main navigation">
         <div class="ucat-side-top">
-          <a class="ucat-logo" href="${A.href("/app/overview")}" data-nav><span class="ucat-logo-mark" aria-hidden="true">U</span><span class="ucat-nav-label">UCAT Studio</span></a>
+          <a class="ucat-logo" href="${A.href("/app/overview")}" data-nav><span class="ucat-logo-mark" aria-hidden="true">U</span><span class="ucat-nav-label">UCAT Mentor</span></a>
           <button type="button" class="ucat-iconbtn ucat-collapse-btn" data-act="collapse" aria-label="${collapsed ? "Expand navigation" : "Collapse navigation"}" aria-expanded="${!collapsed}">${ic(collapsed ? "expand" : "collapse")}</button>
           <button type="button" class="ucat-iconbtn ucat-drawer-close" data-act="drawer-close" aria-label="Close navigation">${ic("close")}</button>
         </div>
@@ -172,6 +176,7 @@
   }
 
   // ================================================================ render
+  const prefs0 = () => A.db.prefsSync();
   async function render(o) {
     if (!el) return;
     const seq = ++renderSeq;
@@ -179,10 +184,10 @@
     const user = A.auth.current();
     const publicPages = ["login", "signup", "forgot"];
     // Guards
-    if (!user && !publicPages.includes(route.name)) { A.go("/login", { next: route.raw !== "/app/overview" ? route.raw : null }, { replace: true }); return; }
-    if (user && publicPages.includes(route.name)) { A.go("/app/overview", null, { replace: true }); return; }
+    if (!user && !publicPages.includes(route.name)) { A.go("/login", { next: safeNext(route.raw) }, { replace: true }); return; }
+    if (user && publicPages.includes(route.name)) { if (safeNext(route.query.next) && prefs0().onboarded) A.goNext(route.query.next); else A.go("/app/overview", null, { replace: true }); return; }
     const prefs = user ? A.db.prefsSync() : {};
-    if (user && !prefs.onboarded && route.name !== "onboarding") { A.go("/onboarding", null, { replace: true }); return; }
+    if (user && !prefs.onboarded && route.name !== "onboarding") { A.go("/onboarding", { next: safeNext(route.raw) }, { replace: true }); return; }
     if (route.name === "admin" && user && user.role !== "admin") route.name = "forbidden";
 
     const page = A.pages[route.name] || A.pages.notfound;
@@ -198,7 +203,7 @@
     const focusId = o && o.keepScroll && document.activeElement && el.contains(document.activeElement) ? document.activeElement.id : null;
     UI.reset();
     view.innerHTML = page.bare || !user ? body : shellHtml(route, page, body, user, prefs);
-    document.title = (typeof page.title === "function" ? page.title(ctx) : page.title || "UCAT Studio") + " · UCAT Studio";
+    document.title = (typeof page.title === "function" ? page.title(ctx) : page.title || "UCAT Mentor") + " · UCAT Mentor";
     // Soft slide-in when the page itself changes (not on filter/query re-renders), like MMI Mentor.
     const pageKey = route.name + "|" + JSON.stringify(route.params || {});
     if (pageKey !== lastPageKey) { const m = view.querySelector(".ucat-main") || view.firstElementChild; if (m) m.classList.add("ucat-enter"); }
@@ -272,7 +277,7 @@
   // ================================================================ auth pages
   function authFrame(inner) {
     return `<div class="ucat-auth"><div class="ucat-auth-card">
-      <div class="ucat-logo ucat-logo-auth"><span class="ucat-logo-mark" aria-hidden="true">U</span><span>UCAT Studio</span></div>
+      <div class="ucat-logo ucat-logo-auth"><span class="ucat-logo-mark" aria-hidden="true">U</span><span>UCAT Mentor</span></div>
       ${inner}
       <p class="ucat-auth-note">${ic("info")} Saved on this device. ${opts.homeHref ? `<a href="${esc(opts.homeHref)}">Back to home</a>` : ""}</p>
     </div></div>`;
@@ -299,7 +304,7 @@
 
   A.pages.signup = {
     title: "Create account", bare: true,
-    render: () => authFrame(`<h1>Create your account</h1><p class="ucat-muted">Free UCAT practice with original questions.</p>
+    render: (ctx) => authFrame(`<h1>Create your account</h1><p class="ucat-muted">Free UCAT practice with original questions.</p>
       <form class="ucat-form" data-form="signup" novalidate>
         ${UI.field({ id: "su-name", label: "Name", attrs: 'name="name" autocomplete="name" required', required: true })}
         ${UI.field({ id: "su-email", label: "Email", type: "email", attrs: 'name="email" autocomplete="email" required', required: true })}
@@ -308,8 +313,8 @@
         ${UI.field({ id: "su-pw2", label: "Confirm password", type: "password", attrs: 'name="password2" autocomplete="new-password" required', required: true })}
         <button type="submit" class="ucat-btn ucat-btn-primary ucat-btn-block">Create account</button>
       </form>
-      <p class="ucat-auth-alt">Already have an account? <a href="${A.href("/login")}">Sign in</a></p>`),
-    after(root) {
+      <p class="ucat-auth-alt">Already have an account? <a href="${A.href("/login", { next: safeNext(ctx.query.next) })}">Sign in</a></p>`),
+    after(root, ctx) {
       const f = root.querySelector("form");
       f.querySelector("[name=password]").addEventListener("input", (e) => { root.querySelector("#su-pw-rules").outerHTML = pwRules(e.target.value); });
       f.addEventListener("submit", async (e) => {
@@ -324,7 +329,7 @@
         err("password2", !d.password2 ? "Confirm your password." : d.password2 !== d.password ? "Passwords don't match." : null);
         if (first) { f.querySelector(`[name=${first}]`).focus(); return; }
         busy(btn, true, "Creating account…");
-        try { await A.auth.signUp(d); A.go("/onboarding"); }
+        try { await A.auth.signUp(d); A.go("/onboarding", { next: safeNext(ctx.query.next) }); }
         catch (ex) { busy(btn, false); err(ex.code === "email_taken" ? "email" : "password", ex.message); f.querySelector(`[name=${first}]`).focus(); }
       });
     },
@@ -340,7 +345,7 @@
         <button type="submit" class="ucat-btn ucat-btn-primary ucat-btn-block">Sign in</button>
         <p class="ucat-form-error" role="alert" hidden></p>
       </form>
-      <p class="ucat-auth-alt">New here? <a href="${A.href("/signup", { next: ctx.query.next })}">Create an account</a></p>`),
+      <p class="ucat-auth-alt">New here? <a href="${A.href("/signup", { next: safeNext(ctx.query.next) })}">Create an account</a></p>`),
     actions: {
       "toggle-pw": (b) => { const i = el.querySelector("#li-pw"); const show = i.type === "password"; i.type = show ? "text" : "password"; b.textContent = show ? "Hide" : "Show"; b.setAttribute("aria-pressed", String(show)); },
     },
@@ -354,7 +359,7 @@
         setFieldError(f, "password", d.password ? null : "Enter your password.");
         const bad = f.querySelector("[aria-invalid=true]"); if (bad) { bad.focus(); return; }
         busy(btn, true, "Signing in…");
-        try { await A.auth.signIn(d); const next = ctx.query.next; if (next) location.hash = "#" + next; else A.go("/app/overview"); }
+        try { await A.auth.signIn(d); A.goNext(ctx.query.next); }
         catch (ex) { busy(btn, false); alert.textContent = ex.message; alert.hidden = false; f.querySelector("[name=password]").focus(); }
       });
     },
@@ -440,7 +445,9 @@
         try {
           await A.db.savePrefs({ onboarded: true, region: d.region, examYear: Number(d.examYear), examDate: d.notBooked ? null : d.examDate || null, notBooked: !!d.notBooked, accommodation: d.accommodation, studyDays: d.studyDays, weeklyMinutes: Number(d.weeklyMinutes), weakSections: d.weakSections });
           A.ls.del(OB_KEY);
-          if (d.start === "diagnostic") A.go("/app/mocks/diagnostic"); else A.go("/app/overview");
+          // A deep link the student followed (e.g. QR setup) wins over the start choice.
+          if (safeNext(ctx.query.next)) A.goNext(ctx.query.next);
+          else if (d.start === "diagnostic") A.go("/app/mocks/diagnostic"); else A.go("/app/overview");
         } catch (ex) { busy(btn, false); const a = f.querySelector(".ucat-form-error"); a.textContent = "Couldn't save: " + ex.message; a.hidden = false; }
       });
     },
@@ -518,7 +525,7 @@
           <ul>${c.notes.map((n) => `<li>${esc(n)}</li>`).join("")}<li>${esc(c.navigation)}</li></ul>
           <p class="ucat-muted">Sources: <a href="${c.sources.format}" target="_blank" rel="noopener">test format</a>, <a href="${c.sources.extended}" target="_blank" rel="noopener">extended tests</a>, <a href="${c.sources.tools}" target="_blank" rel="noopener">test tools</a>, <a href="${c.sources.marking}" target="_blank" rel="noopener">marking (UCAT UK page)</a>.</p></section>
         <section class="ucat-card" id="shortcuts"><h2>Keyboard shortcuts</h2><h3>Official test shortcuts</h3><dl class="ucat-dl ucat-keys-dl">${c.shortcuts.map((s) => `<dt><kbd>${esc(s.keys)}</kbd></dt><dd>${esc(s.action)}</dd>`).join("")}</dl>
-          <h3>UCAT Studio extras</h3><dl class="ucat-dl ucat-keys-dl"><dt><kbd>Esc</kbd></dt><dd>Close a dialog, menu or the navigation drawer</dd><dt><kbd>?</kbd></dt><dd>Show shortcuts during a session</dd></dl>
+          <h3>UCAT Mentor extras</h3><dl class="ucat-dl ucat-keys-dl"><dt><kbd>Esc</kbd></dt><dd>Close a dialog, menu or the navigation drawer</dd><dt><kbd>?</kbd></dt><dd>Show shortcuts during a session</dd></dl>
           <p class="ucat-muted">Shortcuts are switched off while you type in a note or use the calculator.</p></section>
         <section class="ucat-card"><h2>How marks and stats work</h2><ul>
           <li><strong>Raw marks</strong> add up marks earned, including partial credit (Decision Making Yes/No sets, Situational Judgement).</li>

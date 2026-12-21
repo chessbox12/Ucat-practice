@@ -1,6 +1,6 @@
 // Landing page checks: node tests/e2e/landing.cjs  (server on :3111)
 const { chromium } = require('playwright');
-const B = 'http://localhost:3111/';
+const B = process.env.UCAT_HOME || 'http://localhost:3111/';
 const out = (n) => `/tmp/uct/lp-${n}.png`;
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 async function page(b, w, h = 900, extra = {}) {
@@ -43,14 +43,14 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
     ok((await p.innerText('.ucat-calc-out')).startsWith('43.75'), 'calculator works: ' + await p.innerText('.ucat-calc-out'));
     await p.click('.ucat-calc-close'); ok(await p.locator('.ucat-calc').isHidden() && await p.getAttribute('#lp-calc', 'aria-pressed') === 'false', 'calculator closes');
     ok(await p.evaluate(() => Object.keys(localStorage).length === 0), 'sample: nothing stored');
-    await p.goto(B); ok(await p.getAttribute('.lp-actions .lp-btn-primary', 'href') === '/practice#/signup' && (await p.innerText('.lp-actions .lp-btn-primary')) === 'Start practising', 'hero: Start practising -> sign up');
-    ok(await p.getAttribute('.lp-actions .lp-textlink', 'href') === '/practice#/login', 'hero: I already have an account -> sign in');
+    await p.goto(B); ok(await p.getAttribute('.lp-actions .lp-btn-primary', 'href') === 'practice.html#/signup' && (await p.innerText('.lp-actions .lp-btn-primary')) === 'Start practising', 'hero: Start practising -> sign up');
+    ok(await p.getAttribute('.lp-actions .lp-textlink', 'href') === 'practice.html#/login', 'hero: I already have an account -> sign in');
     await p.click('.lp-actions .lp-btn-primary'); await p.waitForTimeout(500); ok(p.url().includes('#/signup') && await p.locator('#su-email').count() === 1, 'sign up page opens'); await p.goto(B);
     // How tabs
     await p.click('[data-how=review]'); ok((await p.getAttribute('#lp-how-img', 'src')).includes('review'), 'how: tab switches image');
     await p.focus('[data-how=review]'); await p.keyboard.press('ArrowRight'); ok(await p.evaluate(() => document.activeElement.dataset.how === 'choose'), 'how: arrow keys');
     // Links
-    ok(await p.getAttribute('.lp-login', 'href') === '/practice#/login', 'login link');
+    ok(await p.getAttribute('.lp-login', 'href') === 'practice.html#/login', 'login link');
     ok(await p.locator('.lp-how-subs').count() === 0, 'jump-to links removed');
     await p.context().close(); }
 

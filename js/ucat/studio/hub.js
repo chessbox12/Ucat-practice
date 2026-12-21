@@ -159,13 +159,13 @@
         </section>
         <section class="ucat-kpis" aria-label="Your numbers">
           <div>${UI.tip("Questions answered in finished sessions.", "About answered")}<strong>${answeredRecs.length}</strong><span>answered</span></div>
-          <div>${UI.tip("Fully right on your first try.", "About accuracy")}<strong>${acc}</strong><span>accuracy</span></div>
+          <div>${UI.tip("Fully right on your first try.", "About accuracy")}<strong>${acc}</strong><span>fully correct</span></div>
           <div>${UI.tip("Practice time since Monday.", "About this week")}<strong>${U.dur(weekSec)}</strong><span>this week</span></div>
         </section>
         <section aria-label="Sections"><div class="ucat-sec-grid">${SECTIONS().filter((x) => A.published(x.id).length).map((x) => sectionCard(x, records)).join("")}</div></section>
         ${todays.length ? `<section class="ucat-card" aria-labelledby="ov-tasks"><div class="ucat-card-head"><h2 id="ov-tasks">Today</h2><a class="ucat-linkbtn" href="${A.href("/app/planner", { date: today })}">Planner</a></div>
           <ul class="ucat-tasklist">${todays.map((t) => `<li class="ucat-today-row ${t.done ? "is-done" : ""}"><label class="ucat-today-check"><input type="checkbox" data-task="${t.id}" ${t.done ? "checked" : ""}><span class="ucat-today-title">${esc(t.title)}</span></label><span class="ucat-today-min">${t.minutes} min</span>${!t.done && A.taskLink ? A.taskLink(t) : ""}</li>`).join("")}</ul></section>` : ""}
-        ${recent.length ? `<section aria-labelledby="ov-recent"><div class="ucat-card-head"><h2 id="ov-recent" class="ucat-section-h">Recent</h2></div><div class="ucat-recent">${recent.map((x) => `<a class="ucat-recent-row" href="${A.href("/app/results/" + x.id, x.kind === "mock" ? { from: "mocks" } : null)}"><span>${esc(x.title)}<small>${U.fmtDate(x.submittedAt, { day: "numeric", month: "short" })}</small></span><strong>${x.result ? U.pct(x.result.correct, x.result.total) + "%" : ""}</strong>${ic("expand")}</a>`).join("")}</div></section>` : ""}
+        ${recent.length ? `<section aria-labelledby="ov-recent"><div class="ucat-card-head"><h2 id="ov-recent" class="ucat-section-h">Recent</h2></div><div class="ucat-recent">${recent.map((x) => `<a class="ucat-recent-row" href="${A.href("/app/results/" + x.id, x.kind === "mock" ? { from: "mocks" } : null)}"><span>${esc(x.title)}<small>${U.fmtDate(x.submittedAt, { day: "numeric", month: "short" })}</small></span><strong title="Marks">${x.result ? U.pct(x.result.marks, x.result.max) + "%" : ""}</strong>${ic("expand")}</a>`).join("")}</div></section>` : ""}
       </div>`;
     },
     after(root) {
@@ -249,7 +249,7 @@
         const st = s.status === "submitted" ? UI.badge("Completed", "good") : s.status === "abandoned" ? UI.badge("Abandoned", "muted") : UI.badge("In progress", "warn");
         const act = s.status === "submitted" ? `<a class="ucat-btn ucat-btn-sm" href="${A.href("/app/results/" + s.id, s.kind === "mock" ? { from: "mocks" } : null)}">Review</a>` : s.status === "abandoned" ? `<a class="ucat-btn ucat-btn-sm" href="${A.href("/app/results/" + s.id)}">View summary</a>` : `<a class="ucat-btn ucat-btn-sm" href="${A.href("/app/practice/session/" + s.id)}">Resume</a>`;
         return `<tr><td>${U.fmtDate(s.submittedAt || s.lastActivity || s.createdAt, { day: "numeric", month: "short" })}</td><td>${esc(s.title)}</td><td>${s.kind === "mock" ? "Mock" : esc(R.modes[s.mode].name)}${s.retryOf ? " · retry" : ""}</td>
-          <td>${s.result ? `${U.fmtMarks(s.result.marks)}/${s.result.max} (${U.pct(s.result.correct, s.result.total)}%)` : "–"}</td><td>${s.elapsedSeconds != null ? U.dur(s.elapsedSeconds) : "–"}</td><td>${st}</td><td>${act}</td></tr>`;
+          <td>${s.result ? `${U.fmtMarks(s.result.marks)}/${s.result.max} marks (${U.pct(s.result.marks, s.result.max)}%) · ${s.result.correct}/${s.result.total} fully correct` : "–"}</td><td>${s.elapsedSeconds != null ? U.dur(s.elapsedSeconds) : "–"}</td><td>${st}</td><td>${act}</td></tr>`;
       }).join("")}</tbody></table></div>`;
   }
 

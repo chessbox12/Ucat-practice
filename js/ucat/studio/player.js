@@ -85,14 +85,25 @@
   async function persist(quiet) {
     if (!P || P.readOnly || P.s.status !== "active") return;
     if (!quiet) setSaveState("saving");
-    try { await A.db.saveSession(P.s); P.lastPersist = Date.now(); if (!quiet || P.save === "failed") setSaveState("saved"); }
+    try { await A.db.saveSession(P.s); P.lastPersist = Date.now(); if (P.save === "failed") A.ls.del("ucatPending:" + P.s.id); if (!quiet || P.save === "failed") setSaveState("saved"); }
     catch (ex) {
       if (ex.code === "locked") { reload(); return; }
-      try { A.ls.set("ucatPending:" + P.s.id, P.s); } catch (e) {}
+      try { A.ls.set("ucatPending:" + P.s.id, Object.assign({}, P.s, { pendingAt: Date.now() })); } catch (e) {}
       setSaveState("failed");
     }
   }
   async function reload() { const s = await A.db.getSession(P.s.id); P.s = s; if (s.status === "submitted") A.go("/app/results/" + s.id, null, { replace: true }); else renderPlayer(); }
+
+  /* A save that failed (offline backend, full storage) leaves a pending copy. On the next
+     load, answers newer than the stored session are restored and saved again. */
+  async function recoverPending(s) {
+    const key = "ucatPending:" + s.id, pend = A.ls.get(key, null);
+    if (!pend) return s;
+    if (s.status !== "active" || pend.userId !== s.userId || !(pend.pendingAt > (s.lastActivity || 0))) { A.ls.del(key); return s; }
+    s.responses = pend.responses; s.cur = pend.cur; if (pend.mock) s.mock = pend.mock;
+    try { await A.db.saveSession(s); A.ls.del(key); setTimeout(() => UI.toast("Recovered answers that hadn't saved."), 0); } catch (e) {}
+    return s;
+  }
 
   // ================================================================ page
   A.pages.player = {
@@ -106,6 +117,7 @@
         else await A.db.saveSession(s);
         if (s.status === "submitted") { setTimeout(() => A.go("/app/results/" + s.id, { from: "mocks" }, { replace: true }), 0); return ""; }
       }
+      s = await recoverPending(s);
       ctx.state.s = s;
       if (!P || P.s.id !== s.id) { if (A.calc) { A.calc.reset(); A.calc.close(); } P = { s, stimScroll: {}, save: "", warned: {} }; }
       else P.s = s;
@@ -379,7 +391,10 @@
       timeUpDialog(true, () => A.go("/app/results/" + done.id));
     } catch (ex) { P.expiring = false; setSaveState("failed"); UI.toast("Time is up, but submitting failed: " + ex.message + ". Your answers are kept; retrying…"); setTimeout(expirePractice, 3000); }
   }
-  function timeUpDialog(final, after) {
+  function timeUpDialog(final, after0) {
+    // Only move on if the student is still on this session (the auto-close timer outlives navigation).
+    const here = location.hash.split("?")[0];
+    const after = after0 && (() => { if (location.hash.split("?")[0] === here) after0(); });
     const d = UI.dialog(`<h2 id="ucatDlgTitle">${ic("clock")} Time is up</h2><p>${final ? "Your answers have been submitted." : "This subtest has ended and your answers were saved. The next part has started."}</p>
       <div class="ucat-dlg-actions"><button type="button" class="ucat-btn ucat-btn-primary" data-dlg="close" data-autofocus>${final ? "See results" : "Continue"}</button></div>`, { alert: true, onClose: () => { if (after) after(); } });
     if (final && after) setTimeout(() => d.close(), 4000);
@@ -548,7 +563,7 @@
   function shortcutsDialog() {
     UI.dialog(`<h2 id="ucatDlgTitle">Keyboard shortcuts</h2><h3>Official UCAT shortcuts</h3>
       <dl class="ucat-dl ucat-keys-dl">${A.examConfig.shortcuts.map((x) => `<dt><kbd>${esc(x.keys)}</kbd></dt><dd>${esc(x.action)}</dd>`).join("")}</dl>
-      <h3>UCAT Studio extras</h3><dl class="ucat-dl ucat-keys-dl"><dt><kbd>?</kbd></dt><dd>Show this list</dd><dt><kbd>Esc</kbd></dt><dd>Close a dialog</dd></dl>
+      <h3>UCAT Mentor extras</h3><dl class="ucat-dl ucat-keys-dl"><dt><kbd>?</kbd></dt><dd>Show this list</dd><dt><kbd>Esc</kbd></dt><dd>Close a dialog</dd></dl>
       <p class="ucat-muted">Shortcuts pause while the calculator is open or you're typing.</p>
       <div class="ucat-dlg-actions"><button type="button" class="ucat-btn ucat-btn-primary" data-dlg="close">Close</button></div>`);
   }

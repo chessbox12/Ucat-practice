@@ -862,3 +862,9 @@ a.ucat-mod:hover .ucat-mod-foot .ucat-i { transform: translateX(3px); color: var
   .ucat-auth-note { margin: 20px -22px 0; padding: 14px 22px 0; flex-wrap: wrap; }
 }
 .ucat-auth-card .ucat-auth-alt { margin: 22px 0 0; } .ucat-auth-card .ucat-auth-note { margin-top: 22px; }
+
+/* Week 1: category bulk actions sit side by side after the "x of n" count. */
+.ucat-root .ucat-cat-acts { display: inline-flex; gap: 14px; margin-left: 12px; }
+.ucat-root .ucat-cat-acts .ucat-step-act { margin-left: 0; }
+.ucat-root .ucat-cat-acts .ucat-linkbtn:disabled { opacity: .45; cursor: default; text-decoration: none; }
+.ucat-root .ucat-res-counts { margin: 2px 0 0; color: var(--u-muted); font-size: .9rem; }
