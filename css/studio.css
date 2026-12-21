@@ -868,3 +868,7 @@ a.ucat-mod:hover .ucat-mod-foot .ucat-i { transform: translateX(3px); color: var
 .ucat-root .ucat-cat-acts .ucat-step-act { margin-left: 0; }
 .ucat-root .ucat-cat-acts .ucat-linkbtn:disabled { opacity: .45; cursor: default; text-decoration: none; }
 .ucat-root .ucat-res-counts { margin: 2px 0 0; color: var(--u-muted); font-size: .9rem; }
+/* Week 1: wide admin tables and tab rows scroll inside their card on phones instead of widening the page. */
+.ucat-root .ucat-main, .ucat-root .ucat-page { min-width: 0; }
+.ucat-root .ucat-table-wrap { max-width: 100%; position: relative; } /* contains .ucat-sr labels in scrolled tables */
+.ucat-root .ucat-tabs { overflow-x: auto; max-width: 100%; }
