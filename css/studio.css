@@ -596,6 +596,8 @@
 .ucat-btn-ghost-light { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .35); min-height: 46px; }
 .ucat-btn-ghost-light:hover:not([disabled]) { background: rgba(255, 255, 255, .1); }
 .ucat-chipbtn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .08); color: #fff; font: inherit; font-size: .85rem; cursor: pointer; transition: background .2s var(--u-ease); }
+.ucat-hero-chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+a.ucat-chipbtn { text-decoration: none; }
 .ucat-chipbtn:hover { background: rgba(255, 255, 255, .16); }
 .ucat-chipbtn .ucat-i { width: 16px; height: 16px; }
 .ucat-kpis { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--u-surface); border: 1px solid var(--u-line); border-radius: var(--u-radius); }

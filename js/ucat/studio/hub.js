@@ -128,6 +128,12 @@
   };
 
   // ================================================================ overview
+  /* Day streak chip linking to the leaderboard (hidden until there's a streak). */
+  function lbChip(answered) {
+    if (!A.leaderboard) return "";
+    const st = A.leaderboard.streaks(Array.from(new Set(answered.map((r) => U.dayKey(r.at)))).sort()).streak;
+    return `<a class="ucat-chipbtn" href="${A.href("/app/leaderboard", { by: "streak" })}" aria-label="${plural(st, "day")} streak. Open leaderboard">${ic("leaderboard")} ${st ? plural(st, "day") : "Leaderboard"}</a>`;
+  }
   A.pages.overview = {
     title: "Overview",
     async render(ctx) {
@@ -151,7 +157,7 @@
       return `<div class="ucat-page ucat-overview ucat-narrow-lg">
         <section class="ucat-hero">
           <div class="ucat-hero-top"><h2>Hi ${esc(first)}</h2>
-            <button type="button" class="ucat-chipbtn" data-act="o-date">${ic("planner")} ${days != null ? (days > 0 ? plural(days, "day") + " to go" : days === 0 ? "Exam today" : "Exam passed") : "Set exam date"}</button></div>
+            <span class="ucat-hero-chips">${lbChip(answeredRecs)}<button type="button" class="ucat-chipbtn" data-act="o-date">${ic("planner")} ${days != null ? (days > 0 ? plural(days, "day") + " to go" : days === 0 ? "Exam today" : "Exam passed") : "Set exam date"}</button></span></div>
           ${resume ? `<p class="ucat-hero-k">Continue</p><p class="ucat-hero-title">${esc(resume.title)}</p><p class="ucat-hero-sub">${resume.answered} of ${resume.count} answered</p>
             <div class="ucat-row"><a class="ucat-btn ucat-btn-hero" href="${A.href("/app/practice/session/" + resume.id)}">Resume</a><button type="button" class="ucat-btn ucat-btn-ghost-light" data-act="o-discard" data-id="${resume.id}" data-title="${esc(resume.title)}">Discard</button></div>`
           : `<p class="ucat-hero-k">Up next</p><p class="ucat-hero-title">${esc(sug.title)}</p><p class="ucat-hero-sub">${esc(sug.sub)}</p>

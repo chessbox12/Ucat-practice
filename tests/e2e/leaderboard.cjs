@@ -22,6 +22,11 @@ async function signOut(p) { await p.evaluate(() => { localStorage.removeItem('uc
   // Account 1
   await signupOnboard(p, 'a@example.com', 'overview');
   await practise(p, 4);
+  await p.goto(B + '#/app/overview'); await p.waitForTimeout(400);
+  ok((await p.locator('.ucat-hero a.ucat-chipbtn').innerText()).includes('1 day'), 'overview streak chip');
+  await p.setViewportSize({ width: 390, height: 844 }); await p.screenshot({ path: '/tmp/uct/lb0-overview-phone.png' }); await p.setViewportSize({ width: 1360, height: 900 });
+  await p.click('.ucat-hero a.ucat-chipbtn'); await p.waitForTimeout(400);
+  ok(/by=streak/.test(p.url()), 'chip opens streak tab');
   await p.goto(B + '#/app/leaderboard'); await p.waitForTimeout(500);
   let t = await txt(p);
   ok(/This device/.test(t), 'local status badge');
