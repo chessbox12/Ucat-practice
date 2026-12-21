@@ -184,38 +184,42 @@
     const lockedNow = locked(s, i);
     const timer = timerInfo(s);
     const lastInRange = i === b - 1;
-    const mockLabel = s.kind === "mock" ? ` <span class="ucat-muted">· Subtest ${s.mock.sectionIndex + 1} of ${s.sections.length}</span>` : "";
-    return `<div class="ucat-player" data-mode="${s.mode}">
+    const mockLabel = s.kind === "mock" ? `<span class="ucat-p-sub">Subtest ${s.mock.sectionIndex + 1} of ${s.sections.length}</span>` : "";
+    const canCheck = tutor && !checked && !P.readOnly, complete = M.isComplete(q, resp.answer);
+    return `<div class="ucat-player ucat-exam" data-mode="${s.mode}">
       <header class="ucat-p-head">
-        <div class="ucat-p-title"><strong title="${esc(sec.name)}">${esc(sec.short || sec.name)}</strong>${mockLabel}<span class="ucat-p-count"><span class="ucat-sr">Question </span>${pos}<span aria-hidden="true">/</span><span class="ucat-sr"> of </span>${n}</span></div>
-        <div class="ucat-p-tools">
+        <div class="ucat-p-title"><strong>${esc(sec.name)}</strong>${mockLabel}</div>
+        <div class="ucat-p-meta">
           <span id="ucatSave" class="ucat-save is-${P.save}" role="status" aria-live="polite"></span>
           ${timer ? `<span class="ucat-p-timer ${timer.low ? "is-low" : ""}" id="ucatTimer" title="${timer.title}">${ic("clock")}<span class="ucat-sr">${timer.title}: </span><span id="ucatTimerVal">${timer.text}</span></span>` : ""}
-          ${sec.calculator ? `<button type="button" class="ucat-iconbtn" data-act="p-calc" aria-label="Calculator" data-tip="Calculator (Alt+C)">${ic("calc")}</button>` : ""}
-          <button type="button" class="ucat-iconbtn ${resp.flagged ? "is-flagged" : ""}" data-act="p-flag" aria-pressed="${resp.flagged}" aria-label="Flag for review" data-tip="Flag (Alt+F)" ${P.readOnly ? "disabled" : ""}>${ic("flag")}</button>
-          <button type="button" class="ucat-iconbtn ucat-hide-sm" data-act="p-keys" aria-label="Keyboard shortcuts" data-tip="Shortcuts (?)">${ic("keyboard")}</button>
-          <button type="button" class="ucat-iconbtn" data-act="p-exit" aria-label="Exit" data-tip="Save and exit">${ic("close")}</button>
+          <span class="ucat-p-count">${ic("list")}<span class="ucat-sr">Question </span>${pos} of ${n}</span>
         </div>
       </header>
+      <div class="ucat-p-tools" role="toolbar" aria-label="Exam tools">
+        ${tutor ? `<button type="button" class="ucat-p-tool" data-act="p-check" ${canCheck && complete ? "" : "disabled"} title="${checked ? "Checked" : complete ? "Check answer" : q.format === "multi" ? "Answer all five statements to check" : "Choose an answer to check it"}">${ic("bulb")}<span>Check Answer</span></button>` : ""}
+        ${sec.calculator ? `<button type="button" class="ucat-p-tool" data-act="p-calc" title="Calculator (Alt+C)">${ic("calc")}<span><u>C</u>alculator</span></button>` : ""}
+        <button type="button" class="ucat-p-tool" data-act="p-nav" title="Navigator (Alt+V)">${ic("grid")}<span>Na<u>v</u>igator</span></button>
+        <span class="ucat-spacer"></span>
+        <button type="button" class="ucat-p-tool ucat-hide-sm" data-act="p-keys" aria-label="Keyboard shortcuts" title="Shortcuts (?)">${ic("keyboard")}</button>
+        <button type="button" class="ucat-p-tool ${resp.flagged ? "is-flagged" : ""}" data-act="p-flag" aria-pressed="${resp.flagged}" title="Flag (Alt+F)" ${P.readOnly ? "disabled" : ""}>${ic("flag")}<span><u>F</u>lag for Review</span></button>
+        <button type="button" class="ucat-p-tool" data-act="p-exit" aria-label="Save and exit" title="Save and exit">${ic("close")}</button>
+      </div>
       <div class="ucat-sr" aria-live="assertive" id="ucatAnnounce"></div>
       ${P.readOnly ? `<div class="ucat-banner is-warn" role="alert">${ic("warn")} This session is open in another tab, so it's read-only here. <button type="button" class="ucat-btn ucat-btn-sm" data-act="p-takeover">Continue in this tab</button></div>` : ""}
-      ${P.save === "failed" ? "" : ""}
       <div class="ucat-p-split" style="--ucat-split:${A.ls.get("ucatSplit", 52)}%">
         <section class="ucat-p-stim" aria-label="Passage or data"><h2 class="ucat-stim-title">${esc(it.stim ? it.stim.title : "")}</h2><div class="ucat-p-stim-body ucat-stim-body" data-stim="${esc(it.stimulusId)}" tabindex="0">${it.stim ? it.stim.html : ""}</div></section>
         <div class="ucat-p-divider" role="separator" aria-orientation="vertical" aria-label="Resize panels" aria-valuemin="25" aria-valuemax="75" aria-valuenow="${A.ls.get("ucatSplit", 52)}" tabindex="0"></div>
         <section class="ucat-p-q" aria-labelledby="ucatPrompt">
           <h2 class="ucat-prompt" id="ucatPrompt" tabindex="-1" data-pfocus>${esc(q.prompt)}</h2>
           <div class="ucat-p-answers">${answerHtml(q, resp.answer, lockedNow, checked)}</div>
-          ${tutor && !checked && !P.readOnly ? `<button type="button" class="ucat-btn ucat-btn-primary ucat-p-check" data-act="p-check" ${M.isComplete(q, resp.answer) ? "" : 'disabled aria-describedby="ucatCheckWhy"'}>Check answer</button>${M.isComplete(q, resp.answer) ? "" : `<p class="ucat-help" id="ucatCheckWhy">${q.format === "multi" ? "Answer all five statements to check." : "Choose an answer to check it."}</p>`}` : ""}
           ${checked ? feedbackHtml(q, resp.answer, it.qid) : ""}
         </section>
       </div>
       <footer class="ucat-p-foot">
-        <button type="button" class="ucat-btn ucat-btn-ghost" data-act="p-finish">${s.kind === "mock" ? "End subtest" : "Finish"}</button>
+        <button type="button" class="ucat-p-nav" data-act="p-prev" ${i <= a ? "disabled" : ""} title="Previous (Alt+P)"><span aria-hidden="true">◀</span> <u>P</u>revious</button>
         <span class="ucat-spacer"></span>
-        <button type="button" class="ucat-btn" data-act="p-prev" ${i <= a ? "disabled" : ""} title="Previous (Alt+P)" aria-label="Previous">‹<span class="ucat-hide-sm"> Back</span></button>
-        <button type="button" class="ucat-btn" data-act="p-nav" title="Navigator (Alt+V)" aria-label="Navigator">${ic("grid")}</button>
-        <button type="button" class="ucat-btn ucat-btn-primary" data-act="${lastInRange ? "p-review" : "p-next"}" title="Next (Alt+N)">${lastInRange ? "Review" : "Next ›"}</button>
+        <button type="button" class="ucat-p-nav" data-act="p-finish">${s.kind === "mock" ? "End subtest" : "Finish"}</button>
+        <button type="button" class="ucat-p-nav" data-act="${lastInRange ? "p-review" : "p-next"}" title="Next (Alt+N)">${lastInRange ? "Review" : "<u>N</u>ext"} <span aria-hidden="true">▶</span></button>
       </footer>
     </div>`;
   }
@@ -284,9 +288,10 @@
     const sec = mockSection(s), info = A.section(sec.section), t = timerInfo(s);
     const k = s.mock.sectionIndex, n = sec.end - sec.start;
     const expired = (s.mock.expired || []).includes(k - 1);
-    return shellBare(`<div class="ucat-player ucat-instr">
-      <header class="ucat-p-head"><div class="ucat-p-title"><strong>${esc(info.name)}</strong> <span class="ucat-muted">· Instructions · Subtest ${k + 1} of ${s.sections.length}</span></div>
-        <div class="ucat-p-tools"><span class="ucat-p-timer ${t.low ? "is-low" : ""}"><span class="ucat-sr">Instruction time remaining: </span><span id="ucatTimerVal">${t.text}</span></span><button type="button" class="ucat-btn ucat-btn-sm" data-act="p-exit">Exit</button></div></header>
+    return shellBare(`<div class="ucat-player ucat-exam ucat-instr">
+      <header class="ucat-p-head"><div class="ucat-p-title"><strong>${esc(info.name)}</strong> <span class="ucat-p-sub">Instructions · Subtest ${k + 1} of ${s.sections.length}</span></div>
+        <div class="ucat-p-meta"><span class="ucat-p-timer ${t.low ? "is-low" : ""}">${ic("clock")}<span class="ucat-sr">Instruction time remaining: </span><span id="ucatTimerVal">${t.text}</span></span></div></header>
+      <div class="ucat-p-tools"><span class="ucat-spacer"></span><button type="button" class="ucat-p-tool" data-act="p-exit">${ic("close")}<span>Exit</span></button></div>
       <div class="ucat-instr-body"><div class="ucat-card">
         ${expired ? `<p class="ucat-note is-warn">${ic("clock")} Time expired on the previous subtest. Your answers there were saved.</p>` : ""}
         <h1 data-pfocus tabindex="-1">${esc(info.name)}</h1>
@@ -296,7 +301,7 @@
         <p>The subtest starts automatically when the instruction time ends, or press Next to start now.</p>
         ${P.readOnly ? `<div class="ucat-banner is-warn">${ic("warn")} Open in another tab. <button type="button" class="ucat-btn ucat-btn-sm" data-act="p-takeover">Continue in this tab</button></div>` : ""}
       </div></div>
-      <footer class="ucat-p-foot"><span class="ucat-spacer"></span><button type="button" class="ucat-btn ucat-btn-primary" data-act="p-start-section" ${P.readOnly ? "disabled" : ""}>Next ›</button></footer>
+      <footer class="ucat-p-foot"><span class="ucat-spacer"></span><button type="button" class="ucat-p-nav" data-act="p-start-section" ${P.readOnly ? "disabled" : ""}><u>N</u>ext <span aria-hidden="true">▶</span></button></footer>
     </div>`);
   }
   function instructionText(id) {
@@ -309,9 +314,9 @@
   }
   function breakHtml(s) {
     const t = timerInfo(s);
-    return shellBare(`<div class="ucat-player ucat-instr"><header class="ucat-p-head"><div class="ucat-p-title"><strong>Rest break</strong></div><div class="ucat-p-tools"><span class="ucat-p-timer"><span class="ucat-sr">Break time remaining: </span><span id="ucatTimerVal">${t.text}</span></span></div></header>
+    return shellBare(`<div class="ucat-player ucat-exam ucat-instr"><header class="ucat-p-head"><div class="ucat-p-title"><strong>Rest break</strong></div><div class="ucat-p-meta"><span class="ucat-p-timer">${ic("clock")}<span class="ucat-sr">Break time remaining: </span><span id="ucatTimerVal">${t.text}</span></span></div></header>
       <div class="ucat-instr-body"><div class="ucat-card"><h1 data-pfocus tabindex="-1">Rest break</h1><p>Your next subtest is ${esc(A.section(s.sections[s.mock.sectionIndex + 1].section).name)}. Its instructions start when the break ends.</p></div></div>
-      <footer class="ucat-p-foot"><span class="ucat-spacer"></span><button type="button" class="ucat-btn ucat-btn-primary" data-act="p-end-break" ${P.readOnly ? "disabled" : ""}>End break now</button></footer></div>`);
+      <footer class="ucat-p-foot"><span class="ucat-spacer"></span><button type="button" class="ucat-p-nav" data-act="p-end-break" ${P.readOnly ? "disabled" : ""}>End break <span aria-hidden="true">▶</span></button></footer></div>`);
   }
 
   // ================================================================ ticking
@@ -434,7 +439,7 @@
     if (ms) el.querySelectorAll(`[name="${e.target.name}"]`).forEach((x) => x.closest(".ucat-yn").classList.toggle("is-on", x.checked));
     else el.querySelectorAll(".ucat-opt").forEach((lab) => lab.classList.toggle("is-on", lab.querySelector("input").checked));
     const chk = el.querySelector("[data-act=p-check]");
-    if (chk) { const ok = M.isComplete(q, r.answer); chk.disabled = !ok; const why = el.querySelector("#ucatCheckWhy"); if (why) why.hidden = ok; if (ok) chk.removeAttribute("aria-describedby"); }
+    if (chk && !r.checked && !P.readOnly) { const ok = M.isComplete(q, r.answer); chk.disabled = !ok; chk.title = ok ? "Check answer" : q.format === "multi" ? "Answer all five statements to check" : "Choose an answer to check it"; }
     persist();
   }
   function selectLetter(k) {
