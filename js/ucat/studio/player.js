@@ -85,7 +85,7 @@
   async function persist(quiet) {
     if (!P || P.readOnly || P.s.status !== "active") return;
     if (!quiet) setSaveState("saving");
-    try { await A.db.saveSession(P.s); P.lastPersist = Date.now(); if (P.save === "failed") A.ls.del("ucatPending:" + P.s.id); if (!quiet || P.save === "failed") setSaveState("saved"); }
+    try { await A.db.saveSession(P.s); P.lastPersist = Date.now(); const hadFail = P.save === "failed" || A.ls.get("ucatPending:" + P.s.id, null); if (hadFail) A.ls.del("ucatPending:" + P.s.id); if (!quiet || P.save === "failed") setSaveState("saved"); }
     catch (ex) {
       if (ex.code === "locked") { reload(); return; }
       try { A.ls.set("ucatPending:" + P.s.id, Object.assign({}, P.s, { pendingAt: Date.now() })); } catch (e) {}
@@ -112,12 +112,12 @@
     async render(ctx) {
       let s = await A.db.getSession(ctx.params.id);
       if (s.status === "submitted") { setTimeout(() => A.go("/app/results/" + s.id, s.kind === "mock" ? { from: "mocks" } : null, { replace: true }), 0); return ""; }
+      { const owner = lockOwner(s.id); if (!(owner && owner !== TAB)) s = await recoverPending(s); }
       if (s.kind === "mock" && catchUp(s, Date.now())) {
         if (s.mock.phase === "done") s = await A.db.submitSession(s.id, s);
         else await A.db.saveSession(s);
         if (s.status === "submitted") { setTimeout(() => A.go("/app/results/" + s.id, { from: "mocks" }, { replace: true }), 0); return ""; }
       }
-      s = await recoverPending(s);
       ctx.state.s = s;
       if (!P || P.s.id !== s.id) { if (A.calc) { A.calc.reset(); A.calc.close(); } P = { s, stimScroll: {}, save: "", warned: {} }; }
       else P.s = s;

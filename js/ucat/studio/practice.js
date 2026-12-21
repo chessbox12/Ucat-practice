@@ -165,6 +165,7 @@
     crumbs: null,
     async render(ctx) {
       ctx.state.data = await builderData();
+      if ("types" in ctx.query) { const st = builderState(ctx); const saved = ((ctx.prefs.lastPractice || {})[st.section] || {}).types || ""; if (saved !== (st.types === "all" ? "" : st.types)) remember(ctx, Object.assign(st, { types: st.types === "all" ? "" : st.types })); }
       ctx.state.seed = ctx.state.seed || (Date.now() >>> 0);
       return builderHtml(ctx);
     },
@@ -250,7 +251,7 @@
       ${step(2, "Categories", c.rows.length ? `<span class="ucat-step-hint" id="ucatCatCount" aria-live="polite">${c.selTypes.length} of ${c.rows.length}</span><span class="ucat-cat-acts"><button type="button" class="ucat-linkbtn ucat-step-act" data-act="b-all" data-fk="b-all" ${typeAll ? "disabled" : ""}>Select all</button><button type="button" class="ucat-linkbtn ucat-step-act" data-act="b-clear" data-fk="b-clear" ${c.selTypes.length ? "" : "disabled"}>Clear all</button></span>` : "",
         c.rows.length ? `<div class="ucat-cat-grid" role="group" aria-label="Categories">${c.rows.map((r) => { const on = c.selTypes.includes(r.t.id); return `<label class="ucat-cat ${on ? "is-on" : ""}"><input type="checkbox" name="types" value="${r.t.id}" ${on ? "checked" : ""} data-fk="t-${r.t.id}"><span class="ucat-cat-box" aria-hidden="true">${ic("check")}</span><span class="ucat-cat-name">${esc(r.t.name)}</span>${r.acc == null ? "" : `<small class="ucat-cat-acc" title="Your first-try accuracy"><span class="ucat-sr">, your accuracy </span>${r.acc}%</small>`}<span class="ucat-cat-n" title="Questions available"><span class="ucat-sr">, available: </span>${r.available}</span></label>`; }).join("")}</div>` : `<p class="ucat-muted">No categories yet.</p>`)}
       ${step(3, "Mode", "", `<div class="ucat-mode-grid" role="radiogroup" aria-label="Mode">${Object.entries(R.modes).map(([id, m]) => `<label class="ucat-mode ${st.mode === id ? "is-on" : ""}"><input type="radio" class="ucat-sr" name="mode" value="${id}" ${st.mode === id ? "checked" : ""} data-fk="mode-${id}">${ic(MODE_ICONS[id] || "check")}<strong>${esc(m.name)}</strong><span>${esc(m.blurb)}</span></label>`).join("")}</div>`)}
-      ${step(4, perQ ? "Questions" : "Sets", perQ ? "" : `<span class="ucat-step-hint">${SET} questions each</span>`, `<div class="ucat-qcount">
+      ${step(4, perQ ? "Questions" : "Sets", perQ ? "" : `<span class="ucat-step-hint">${(() => { const sz = counts ? counts.map((x, i) => x - (counts[i - 1] || 0)) : [SET]; const lo = Math.min(...sz), hi = Math.max(...sz); return lo === hi ? lo : lo + "–" + hi; })()} questions each</span>`, `<div class="ucat-qcount">
           <button type="button" class="ucat-iconbtn ucat-qcount-btn" data-act="b-step" data-d="-1" aria-label="One ${unit(1)} fewer" ${sets <= 1 ? "disabled" : ""}>−</button>
           <input type="range" name="len" min="1" max="${maxSets}" step="1" value="${sets}" data-set="${SET}" data-perq="${perQ ? 1 : ""}" data-counts="${counts ? counts.join(",") : ""}" data-fk="len" aria-label="Number of ${unit(2)}" aria-valuetext="${perQ ? `${sets} ${unit(sets)}` : `${sets} ${unit(sets)}, ${actual} questions`}" ${c.qs.length ? "" : "disabled"}>
           <button type="button" class="ucat-iconbtn ucat-qcount-btn" data-act="b-step" data-d="1" aria-label="One ${unit(1)} more" ${sets >= maxSets ? "disabled" : ""}>+</button>
