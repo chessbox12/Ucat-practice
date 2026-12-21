@@ -5,7 +5,7 @@ Sanitised: synthetic accounts only (`*@example.test`), no real data, no secrets.
 ## State
 
 - Repo `chessbox12/ucat-practice`. Starting revision **c424a59** (main, PR #13), working tree clean, no dirty files.
-- Work is on local branch `claude/project-thread-htox8d`, commits `709692e`, `fadb389`, `3f36317` and the handover commit. **Not pushed, not merged, not deployed** (the brief says to keep remote branches unchanged). A git bundle and patch are saved in project files under `ucat/week-01/` so the work survives the cloud container.
+- Work is on local branch `claude/project-thread-htox8d`, commits `709692e`, `fadb389`, `3f36317` and the handover commit. Pushed only to its own working branch `claude/project-thread-htox8d` (environment rule); **not merged to main, not deployed**. A git bundle and patch are saved in project files under `ucat/week-01/` so the work survives the cloud container.
 - Not touched: PR #14 (leaderboard, another thread), PR #7 (older repair PR, still open, overlaps this work; see "Unfinished"), PR #3 (SJ, on hold).
 - UCAT Mentor kit (`ucat-ops/playbooks`, ucat-qa/repair/verifier) is not installed. An independent reviewer was run on the integrated diff instead.
 
@@ -79,5 +79,5 @@ Project files `ucat/week-01/evidence/`: category screen before/after at 1440 and
 
 - Last completed step: handover written, all suites green on repo and on `dist/`. First unfinished step: run the suites in Firefox and WebKit.
 - PR #7 overlaps (branding, guest preview, scoring). Decide whether to close it or cherry-pick guest preview onto this branch.
-- Nothing pushed. To publish this branch for review later: `git push -u origin claude/project-thread-htox8d` (needs Leo's go-ahead).
+- Branch is pushed but has no PR. Opening a PR or merging needs Leo's go-ahead.
 - **Next exact command:** `cd ucat-practice && PORT=3111 node server.js & node tests/e2e/journey.cjs firefox`
