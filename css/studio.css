@@ -862,3 +862,86 @@ a.ucat-mod:hover .ucat-mod-foot .ucat-i { transform: translateX(3px); color: var
   .ucat-auth-note { margin: 20px -22px 0; padding: 14px 22px 0; flex-wrap: wrap; }
 }
 .ucat-auth-card .ucat-auth-alt { margin: 22px 0 0; } .ucat-auth-card .ucat-auth-note { margin-top: 22px; }
+
+/* ---- Exam screen (Dec 21): same CBT look as the landing page sample ----
+   Blue title bar, lighter tool bar, plain white question area, blue footer. */
+.ucat-exam { --ex-bar: #2D67A6; --ex-tool: #4E7CC2; --ex-ink: #111; --ex-line: #B9C7D8; --ex-cell: #9AA8B8; --ex-th: #E8EEF6; --ex-hover: #F1F5FA; --ex-on: #E6EEF9; --ex-bg: #fff;
+  background: var(--ex-bg); color: var(--ex-ink); font-family: Arial, Helvetica, sans-serif; }
+.ucat-dark .ucat-exam { --ex-bar: #24528A; --ex-tool: #3A66A8; --ex-ink: #E6EAF2; --ex-line: #2E3A52; --ex-cell: #3C4A64; --ex-th: #232C42; --ex-hover: #1E2738; --ex-on: #22324F; --ex-bg: #161E2F; }
+.ucat-exam .ucat-p-head { min-height: 0; padding: 9px 16px 7px; gap: 12px; align-items: flex-end; flex-wrap: nowrap; background: var(--ex-bar); color: #fff; border: 0; }
+.ucat-exam .ucat-p-title { align-items: baseline; gap: 4px 14px; }
+.ucat-exam .ucat-p-title strong { font-size: 1.25rem; font-weight: 400; letter-spacing: 0; line-height: 1.2; }
+.ucat-exam .ucat-p-sub { font-size: .85rem; opacity: .85; }
+.ucat-p-meta { display: flex; align-items: center; gap: 16px; font-size: .95rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ucat-exam .ucat-p-timer, .ucat-exam .ucat-p-count { display: inline-flex; align-items: center; gap: 5px; padding: 0; background: none; border-radius: 0; font: inherit; color: inherit; font-weight: 400; }
+.ucat-exam .ucat-p-timer svg, .ucat-exam .ucat-p-count svg { width: 16px; height: 16px; opacity: 1; }
+.ucat-exam .ucat-p-timer.is-low { background: #FFE3E3; color: #9B1C1C; padding: 1px 8px; border-radius: 4px; }
+.ucat-exam .ucat-save { color: rgba(255, 255, 255, .8); }
+.ucat-exam .ucat-save.is-failed { color: #FFD3D3; }
+.ucat-exam .ucat-p-tools { display: flex; align-items: stretch; flex-wrap: nowrap; gap: 0; background: var(--ex-tool); overflow-x: auto; scrollbar-width: none; }
+.ucat-p-tool { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 4px 14px; border: 0; border-radius: 0; background: none; color: #fff; font: inherit; font-size: .95rem; white-space: nowrap; cursor: pointer; transition: background .15s; }
+.ucat-p-tool:hover:not(:disabled) { background: rgba(255, 255, 255, .14); }
+.ucat-p-tool:hover:not(:disabled) > span { text-decoration: underline; text-underline-offset: 3px; }
+.ucat-p-tool:focus-visible, .ucat-p-nav:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+.ucat-p-tool:disabled { opacity: .55; cursor: default; }
+.ucat-p-tool .ucat-i { width: 17px; height: 17px; stroke-width: 1.8; }
+.ucat-p-tool.is-flagged { background: rgba(0, 0, 0, .18); }
+.ucat-p-tool.is-flagged .ucat-i { fill: #FFC94D; stroke: #FFC94D; }
+.ucat-p-tool u, .ucat-p-nav u { text-underline-offset: 2px; }
+.ucat-exam .ucat-p-split { background: var(--ex-bg); }
+.ucat-exam .ucat-p-stim, .ucat-exam .ucat-p-q { background: var(--ex-bg); padding: 20px 24px; font-size: 1rem; line-height: 1.55; }
+.ucat-exam .ucat-p-divider { background: linear-gradient(var(--ex-line), var(--ex-line)) center / 1px 100% no-repeat; }
+.ucat-exam .ucat-p-divider:hover, .ucat-exam .ucat-p-divider:focus-visible { background: var(--ex-on); }
+.ucat-exam .ucat-p-divider::after { background: var(--ex-cell); }
+.ucat-exam .ucat-stim-title { font-size: 1.05rem; font-weight: 700; margin: 0 0 10px; }
+.ucat-exam .ucat-stim-title:empty { display: none; }
+.ucat-exam .ucat-stim-body table { border-collapse: collapse; width: auto; min-width: 60%; max-width: 100%; font-size: .95rem; }
+.ucat-exam .ucat-stim-body th, .ucat-exam .ucat-stim-body td { padding: 5px 14px 5px 8px; border: 1px solid var(--ex-cell); color: var(--ex-ink); text-align: left; }
+.ucat-exam .ucat-stim-body th { background: var(--ex-th); font-weight: 700; }
+.ucat-exam .ucat-prompt { font-size: 1rem; font-weight: 400; margin-bottom: 10px; }
+.ucat-exam .ucat-opts { gap: 2px; }
+.ucat-exam .ucat-opt { min-height: 0; gap: 12px; padding: 8px 8px 8px 14px; border: 1px solid transparent; border-radius: 4px; background: none; }
+.ucat-exam .ucat-opt:hover { border-color: transparent; background: var(--ex-hover); }
+.ucat-exam .ucat-opt input { position: static; opacity: 1; pointer-events: auto; -webkit-appearance: none; appearance: none; width: 18px; height: 18px; margin: 0; flex: none; border: 1.5px solid #6B7685; border-radius: 50%; background: var(--ex-bg); display: inline-grid; place-content: center; cursor: inherit; transition: border-color .15s; }
+.ucat-exam .ucat-opt input::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ex-bar); transform: scale(0); transition: transform .15s var(--u-ease); }
+.ucat-dark .ucat-exam .ucat-opt input::before { background: #8FB3F7; }
+.ucat-exam .ucat-opt input:checked { border-color: var(--ex-bar); }
+.ucat-dark .ucat-exam .ucat-opt input:checked { border-color: #8FB3F7; }
+.ucat-exam .ucat-opt input:checked::before { transform: scale(1); }
+.ucat-exam .ucat-opt:has(input:focus-visible) { outline: 2px solid var(--ex-bar); outline-offset: 0; }
+.ucat-exam .ucat-opt-letter { width: auto; height: auto; min-width: 2.4em; border: 0; border-radius: 0; background: none !important; color: inherit !important; display: inline; font-weight: 400; font-size: 1rem; }
+.ucat-exam .ucat-opt-letter::after { content: "."; }
+.ucat-exam .ucat-opt.is-on { background: var(--ex-on); border-color: transparent; }
+.ucat-exam .ucat-opt.is-key { background: var(--u-good-soft); border-color: var(--u-good); }
+.ucat-exam .ucat-opt.is-wrong { background: var(--u-bad-soft); border-color: var(--u-bad); }
+.ucat-exam .ucat-opt.is-key .ucat-opt-text::after { content: "  ✓"; color: var(--u-good); font-weight: 700; white-space: pre; }
+.ucat-exam .ucat-opt.is-wrong .ucat-opt-text::after { content: "  ✗"; color: var(--u-bad); font-weight: 700; white-space: pre; }
+.ucat-exam .ucat-ms th, .ucat-exam .ucat-ms td { border-bottom-color: var(--ex-line); }
+.ucat-exam .ucat-yn { border-radius: 4px; border-color: var(--ex-cell); background: var(--ex-bg); font-weight: 400; }
+.ucat-exam .ucat-yn.is-on { background: var(--ex-bar); border-color: var(--ex-bar); color: #fff; }
+.ucat-exam .ucat-feedback { border-radius: 4px; font-family: Inter, system-ui, sans-serif; font-size: .95rem; background: var(--ex-hover); }
+.ucat-exam .ucat-p-foot { padding: 0; gap: 0; flex-wrap: nowrap; background: var(--ex-bar); border: 0; }
+.ucat-p-nav { min-height: 44px; padding: 6px 18px; border: 0; background: none; color: #fff; font: inherit; font-size: 1rem; white-space: nowrap; cursor: pointer; transition: background .15s; }
+.ucat-p-nav span { font-size: .75em; }
+.ucat-p-nav:hover:not(:disabled) { background: rgba(255, 255, 255, .14); }
+.ucat-p-nav:disabled { opacity: .45; cursor: default; }
+.ucat-exam.ucat-instr .ucat-instr-body { flex: 1; max-height: none; padding: 24px; background: var(--ex-bg); }
+.ucat-exam.ucat-instr .ucat-card { max-width: 760px; border-radius: 4px; border-color: var(--ex-line); font-family: Inter, system-ui, sans-serif; }
+@media (max-width: 800px) {
+  .ucat-exam .ucat-p-stim, .ucat-exam .ucat-p-q { padding: 14px 14px; }
+  .ucat-exam .ucat-p-stim { border-bottom: 1px solid var(--ex-line); }
+  .ucat-exam .ucat-p-head { position: sticky; top: 0; z-index: 5; }
+}
+@media (max-width: 560px) {
+  .ucat-exam .ucat-p-title strong { font-size: 1rem; }
+  .ucat-exam .ucat-p-sub, .ucat-exam .ucat-save { display: none; }
+  .ucat-exam .ucat-p-title strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ucat-exam .ucat-p-head { align-items: center; }
+  .ucat-p-meta { gap: 10px; font-size: .85rem; }
+  .ucat-p-tool { padding: 4px 9px; font-size: .85rem; gap: 4px; }
+  .ucat-p-tool > .ucat-i { display: none; }
+  .ucat-p-tool:not(:has(span)) > .ucat-i { display: inline; }
+  .ucat-p-nav { padding: 6px 12px; font-size: .92rem; }
+}
+.ucat-exam.ucat-instr { display: flex; flex-direction: column; padding: 0; place-items: stretch; height: auto; min-height: 100vh; }
+.ucat-exam.ucat-instr .ucat-instr-body { display: grid; place-items: start center; }

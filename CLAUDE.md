@@ -63,4 +63,6 @@ node tests/e2e/routes.cjs [dark]; node tests/e2e/practice.cjs; node tests/e2e/mo
 
 **Dec 20 landing v2 (PR, leos approved "push"):** `index.html` + `css/site.css` + `js/ucat-landing.js` (+ `js/ucat-landing-config.js`). Hero: "Start practising" -> `#/signup`, "I already have an account" -> `#/login`; interactive exam-screen QR sample (blue bars, timer, Check Answer, working calculator via `js/ucat/calculator.js`, flag, prev/next; nothing saved). Student stories wall reads `data/student-stories.json` (empty = hidden; see `data/README.md`; never invent quotes). "Sat the UCAT recently?" share box + contact form only show when `contactEndpoint` is set in `js/ucat-landing-config.js` (none yet). Dev preview: `?dev=1&fixtures=20` loads labelled fixtures from `tests/fixtures/`. Test: `node tests/e2e/landing.cjs`. gh-pages build must also copy `img/` and `data/`.
 
+**Dec 21 exam screen (leos):** the player (practice, mocks, instructions, breaks) uses the landing page's CBT look: `.ucat-exam` in `css/studio.css` (blue title bar with timer + "N of M", lighter tool bar with Check Answer / Calculator / Navigator / Flag for Review, plain white body with A./B. radio options, blue Previous/Finish/Next footer; dark variant). Tutor Check Answer lives in the tool bar.
+
 **Not done / next:** Supabase backend; leos to add question sets; Render service + domain still pending.
